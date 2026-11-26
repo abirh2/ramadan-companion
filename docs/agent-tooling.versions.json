@@ -1,0 +1,53 @@
+{
+  "recordedAt": "2026-11-26",
+  "agents": { "codex": "codex-cli 0.146.0", "claudeCode": "2.1.216", "kiro": "Kiro IDE 1.4.86 (no kiro-cli installed)" },
+  "projectLocalDirsAreGitignored": [".agents/", ".codex/", ".kiro/"],
+  "repositories": {
+    "agent-skills": {
+      "source": "https://github.com/addyosmani/agent-skills", "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74", "version": "0.6.18",
+      "codex": "plugin agent-skills@agent-skills (user scope, marketplace snapshot e997ac5)",
+      "claude": "plugin agent-skills@addy-agent-skills (local scope, this project)",
+      "kiro": "copies of skills/* (26) in .kiro/skills"
+    },
+    "ponytail": {
+      "source": "https://github.com/DietrichGebert/ponytail", "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10", "version": "5.3.3",
+      "codex": "plugin ponytail@ponytail 5.3.3 (unchanged; hook scripts differ from upstream HEAD, update pending approval)",
+      "claude": "plugin ponytail@ponytail 4.8.4 (unchanged; update to 5.3.3 pending approval)",
+      "kiro": "copies of skills/ponytail* (6) at ebd8654 in .kiro/skills; no steering file, no hooks"
+    },
+    "graphify": {
+      "source": "https://github.com/Graphify-Labs/graphify", "commit": "0f22ae762e3e3d0b689fc7ad2b8192740628413b", "pypiPackage": "graphifyy==0.9.121",
+      "cli": "uv tool, ~/.local/bin/graphify (upgraded from 0.9.99)",
+      "codex": ".codex/skills/graphify (codex variant, 0.9.121)",
+      "claude": ".claude/skills/graphify (claude variant, 0.9.121; global ~/.claude/skills/graphify still 0.9.99)",
+      "kiro": ".kiro/skills/graphify (kiro variant, 0.9.121)"
+    },
+    "caveman": {
+      "source": "https://github.com/JuliusBrussee/caveman", "commit": "e74a11ccdb38b98d15c9f9545787c907dd15f0ab", "version": "4.2.0",
+      "installed": ["caveman", "ultracave", "megacave"], "method": "npx skills@1.9.0 add (skills only, no hooks, no runtime, no telemetry)",
+      "codex": ".agents/skills (real dirs)", "claude": ".claude/skills (symlinks to .agents/skills)", "kiro": ".kiro/skills (copies)"
+    },
+    "impeccable": {
+      "source": "https://github.com/pbakaus/impeccable", "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf", "latestVersion": "4.11.1",
+      "installedVersion": "4.2.2 (unchanged)", "status": "update pending approval (hooks already installed; update changes hook-executed code)"
+    },
+    "karpathy-guidelines": {
+      "source": "https://github.com/multica-ai/andrej-karpathy-skills", "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2", "skillPath": "skills/karpathy-guidelines",
+      "codex": ".agents/skills/karpathy-guidelines", "claude": "existing user plugin andrej-karpathy-skills@karpathy-skills 1.0.0 (identical SKILL.md, same commit)", "kiro": ".kiro/skills/karpathy-guidelines (copy)"
+    },
+    "taste-skill": {
+      "source": "https://github.com/Leonxlnx/taste-skill", "commit": "d1a2bb41d927083ac7118f60cfc9cdf711810ea0", "version": "2.5.1", "skillName": "design-taste-frontend",
+      "codex": "plugin taste-skill@taste-skill 2.5.1 (existing, content identical to upstream HEAD)",
+      "claude": "plugin taste-skill@taste-skill 2.5.1 (local scope, this project)",
+      "kiro": ".kiro/skills/design-taste-frontend (copy of skills/taste-skill)"
+    },
+    "awesome-design-md": {
+      "source": "https://github.com/VoltAgent/awesome-design-md", "commit": "fcc70284932276d085f01ef9f83edde90b1258cb",
+      "path": ".agents/references/awesome-design-md", "kind": "reference library, not a skill"
+    },
+    "design-review": {
+      "source": "https://github.com/Superfuture/design-review", "commit": "d4d2609b53fccb475d11490e2c6261e5eb2f0c5d",
+      "path": ".agents/skills/design-review", "adapted": true, "adaptations": ["removed usage ping", "removed Pro/remote report service", "tool-neutral wording for URL/file reads"]
+    }
+  }
+}
