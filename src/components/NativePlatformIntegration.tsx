@@ -20,8 +20,9 @@ export function NativePlatformIntegration() {
     }
 
     void (async () => {
-      const { purgeDeprecatedPrivateWidgetData } = await import('@/lib/widgetBridge')
+      const { purgeDeprecatedPrivateWidgetData, syncHijriWidgetFromDevice } = await import('@/lib/widgetBridge')
       await purgeDeprecatedPrivateWidgetData()
+      void syncHijriWidgetFromDevice()
 
       const [{ App }, { LocalNotifications }, { PushNotifications }, { StatusBar, Style }] = await Promise.all([
         import('@capacitor/app'),
@@ -48,7 +49,10 @@ export function NativePlatformIntegration() {
       const registeredHandles = await Promise.all([
         App.addListener('appUrlOpen', ({ url }) => navigate(getNativeRouteFromUrl(url))),
         App.addListener('appStateChange', ({ isActive }) => {
-          if (isActive) window.dispatchEvent(new Event('deen:native-foreground'))
+          if (isActive) {
+            void syncHijriWidgetFromDevice()
+            window.dispatchEvent(new Event('deen:native-foreground'))
+          }
         }),
         LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
           navigate(getNativeRouteFromPayload(notification.extra?.url))

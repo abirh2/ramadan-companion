@@ -94,6 +94,10 @@ object WidgetPrefs {
     fun hijriWeekday(context: Context): String =
         prefs(context).getString("widget_hijri_weekday", "") ?: ""
 
+    /** Manual Hijri day correction chosen by the user (whole days, usually 0). */
+    fun hijriOffsetDays(context: Context): Int =
+        (prefs(context).getString("widget_hijri_offset", "0") ?: "0").toIntOrNull() ?: 0
+
     // --- Qibla ---
     fun qiblaDirection(context: Context): String =
         prefs(context).getString("widget_qibla_direction", "") ?: ""

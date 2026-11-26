@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit, PUBLIC_LIMIT } from '@/lib/rateLimit'
 import { getSurahByNumber, isValidSurahNumber } from '@/lib/quranData'
+import { fetchBismillahReference, stripBismillahPrefix, surahHasBismillahHeader } from '@/lib/bismillah'
 import type { 
   AlQuranCloudSurahMultiResponse, 
   QuranTranslationId,
@@ -77,14 +78,29 @@ export async function GET(
     }
     
     // Pair up Arabic, Transliteration, and Translation ayahs
+    // Ayah 1 of surahs 2-114 (except 9) arrives with the Bismillah attached; separate it.
+    const bismillahReference = surahHasBismillahHeader(surahNumber)
+      ? await fetchBismillahReference()
+      : null
+    let bismillah: string | undefined
+
     const ayahPairs: AyahPair[] = arabicSurah.ayahs.map((arabicAyah, index) => {
       const transliterationAyah = transliterationSurah.ayahs[index]
       const translationAyah = translationSurah.ayahs[index]
-      
+      const strippedText = stripBismillahPrefix(
+        arabicAyah.text,
+        surahNumber,
+        arabicAyah.numberInSurah,
+        bismillahReference
+      )
+      if (strippedText !== arabicAyah.text && bismillahReference) {
+        bismillah = bismillahReference
+      }
+
       return {
         numberInSurah: arabicAyah.numberInSurah,
         globalNumber: arabicAyah.number,
-        arabic: arabicAyah,
+        arabic: strippedText === arabicAyah.text ? arabicAyah : { ...arabicAyah, text: strippedText },
         transliteration: transliterationAyah,
         translation: translationAyah,
       }
@@ -105,6 +121,7 @@ export async function GET(
       surah,
       ayahs: ayahPairs,
       translation,
+      ...(bismillah ? { bismillah } : {}),
     }
     
     return NextResponse.json(formattedResponse)

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit, PUBLIC_LIMIT } from '@/lib/rateLimit'
+import { fetchBismillahReference, stripBismillahPrefix, surahHasBismillahHeader } from '@/lib/bismillah'
 import type { 
   AlQuranCloudMultiResponse, 
   DailyQuranResponse,
@@ -128,7 +129,19 @@ export async function GET(request: NextRequest) {
     }
 
     // First element is Arabic, second is translation
-    const [arabic, translationAyah] = data.data
+    const [rawArabic, translationAyah] = data.data
+
+    // Ayah 1 of surahs 2-114 (except 9) arrives with the Bismillah attached; remove it.
+    const reference = rawArabic.numberInSurah === 1 && surahHasBismillahHeader(rawArabic.surah.number)
+      ? await fetchBismillahReference()
+      : null
+    const strippedText = stripBismillahPrefix(
+      rawArabic.text,
+      rawArabic.surah.number,
+      rawArabic.numberInSurah,
+      reference
+    )
+    const arabic = strippedText === rawArabic.text ? rawArabic : { ...rawArabic, text: strippedText }
 
     // Format response
     const formattedResponse: DailyQuranResponse = {

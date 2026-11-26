@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/hooks/useAuth'
-import { updateHijriWidget } from '@/lib/widgetBridge'
 import type { RamadanCountdown, HijriApiResponse, PrayerTime } from '@/types/ramadan.types'
 
 export function useRamadanCountdown(): RamadanCountdown {
@@ -46,7 +45,10 @@ export function useRamadanCountdown(): RamadanCountdown {
         const offset = localStorage.getItem('hijri_offset_days') || '0'
 
         // Fetch Hijri calendar data
-        const hijriResponse = await fetch(`/api/hijri?offset=${offset}`)
+        // Send the device's local date, so the server's time zone does not decide "today"
+        const local = new Date()
+        const localDate = `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`
+        const hijriResponse = await fetch(`/api/hijri?offset=${encodeURIComponent(offset)}&date=${localDate}`)
         if (!hijriResponse.ok) {
           throw new Error('Failed to fetch Hijri calendar')
         }
@@ -56,20 +58,6 @@ export function useRamadanCountdown(): RamadanCountdown {
         if (!mountedRef.current) {
           isFetchingRef.current = false
           return
-        }
-
-        // Push Hijri date to native widget
-        if (hijriData.currentHijri) {
-          const now = new Date()
-          const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-          updateHijriWidget({
-            day: String(hijriData.currentHijri.day),
-            monthName: hijriData.currentHijri.monthName || '',
-            year: String(hijriData.currentHijri.year),
-            gregorianDate: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            weekday: weekdays[now.getDay()],
-            updatedAt: now.toISOString(),
-          }).catch(() => {/* non-critical */})
         }
 
         // If not in Ramadan, show detailed countdown

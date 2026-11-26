@@ -14,11 +14,13 @@ import com.getcapacitor.PluginMethod;
 public class WidgetRefreshPlugin extends Plugin {
     private static final String PRAYER_WIDGET = "com.deencompanion.app.widgets.PrayerTimesWidget";
     private static final String ALL_PRAYERS_WIDGET = "com.deencompanion.app.widgets.AllPrayersWidget";
+    private static final String HIJRI_WIDGET = "com.deencompanion.app.widgets.HijriDateWidget";
 
     @PluginMethod
     public void refresh(PluginCall call) {
         refreshProvider(PRAYER_WIDGET);
         refreshProvider(ALL_PRAYERS_WIDGET);
+        refreshProvider(HIJRI_WIDGET);
         call.resolve(new JSObject());
     }
 

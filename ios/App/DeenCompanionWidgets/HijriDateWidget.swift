@@ -28,14 +28,57 @@ struct HijriProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HijriEntry>) -> Void) {
-        let entry = currentEntry()
-        // Refresh at midnight for the new day
+        // One entry per local midnight for the next week, computed on the device.
+        // The widget therefore shows the right Hijri date even if the app is not opened.
         let calendar = Calendar.current
-        let tomorrow = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date())
-        completion(Timeline(entries: [entry], policy: .after(tomorrow)))
+        let now = Date()
+        var entries: [HijriEntry] = [currentEntry(for: now)]
+        let todayStart = calendar.startOfDay(for: now)
+        for dayOffset in 1...7 {
+            guard let midnight = calendar.date(byAdding: .day, value: dayOffset, to: todayStart) else { continue }
+            entries.append(currentEntry(for: midnight))
+        }
+        let refreshAt = calendar.date(byAdding: .day, value: 7, to: todayStart) ?? now.addingTimeInterval(6 * 3600)
+        completion(Timeline(entries: entries, policy: .after(refreshAt)))
     }
 
-    private func currentEntry() -> HijriEntry {
+    private static let monthNames = [
+        "Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani",
+        "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban",
+        "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
+    ]
+
+    /// Umm al-Qura date for `date` in the device time zone, plus the user's manual day offset.
+    /// Returns nil if the calendar cannot produce a valid date, so the caller can fall back.
+    private func computedEntry(for date: Date) -> HijriEntry? {
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = TimeZone.current
+        let adjusted = Calendar.current.date(byAdding: .day, value: SharedDefaults.hijriOffsetDays, to: date) ?? date
+        let parts = hijri.dateComponents([.day, .month, .year], from: adjusted)
+        guard let day = parts.day, let month = parts.month, let year = parts.year,
+              (1...12).contains(month) else { return nil }
+
+        let dayFormat = DateFormatter()
+        dayFormat.locale = Locale(identifier: "en_US")
+        dayFormat.timeZone = TimeZone.current
+        dayFormat.dateFormat = "MMM d"
+        let weekdayFormat = DateFormatter()
+        weekdayFormat.locale = Locale(identifier: "en_US")
+        weekdayFormat.timeZone = TimeZone.current
+        weekdayFormat.dateFormat = "EEEE"
+
+        return HijriEntry(
+            date: date,
+            hijriDay: String(day),
+            hijriMonthName: HijriProvider.monthNames[month - 1],
+            hijriYear: String(year),
+            gregorianDate: dayFormat.string(from: date),
+            weekday: weekdayFormat.string(from: date)
+        )
+    }
+
+    private func currentEntry(for date: Date = Date()) -> HijriEntry {
+        if let computed = computedEntry(for: date) { return computed }
         let day = SharedDefaults.hijriDay
         if day.isEmpty {
             return HijriEntry(

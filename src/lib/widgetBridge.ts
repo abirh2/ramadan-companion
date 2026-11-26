@@ -15,6 +15,7 @@
  */
 
 import { Capacitor } from '@capacitor/core'
+import { getHijriDateParts } from '@/lib/hijriDate'
 import {
   PRAYER_WIDGET_SNAPSHOT_KEY,
   type PrayerWidgetSnapshot,
@@ -60,6 +61,8 @@ export interface ZikrWidgetData {
 }
 
 export interface HijriWidgetData {
+  /** Manual day correction. Native widgets apply it when they compute the date themselves. */
+  offsetDays?: number
   /** Day of the Hijri month, e.g. "14" */
   day: string
   /** Hijri month name, e.g. "Ramadan" */
@@ -265,10 +268,37 @@ export async function updateHijriWidget(data: HijriWidgetData): Promise<void> {
       widget_hijri_gregorian_date: data.gregorianDate,
       widget_hijri_weekday: data.weekday,
       widget_hijri_update: data.updatedAt,
+      widget_hijri_offset: String(Math.trunc(data.offsetDays ?? 0)),
     })
+    await refreshAndroidPrayerWidgets()
   } catch (err) {
     console.warn('[widgetBridge] updateHijriWidget failed:', err)
   }
+}
+
+/**
+ * Compute today's Hijri date on the device (Umm al-Qura, device time zone) and
+ * push it to the widgets. Safe to call often: it is cheap and works offline.
+ * Native widgets also recompute the date themselves after midnight; this call
+ * keeps their stored fallback values and the day offset current.
+ */
+export async function syncHijriWidgetFromDevice(): Promise<void> {
+  if (!isNative()) return
+  const stored = Number.parseInt(localStorage.getItem('hijri_offset_days') ?? '0', 10)
+  const offsetDays = Number.isFinite(stored) ? stored : 0
+  const now = new Date()
+  const hijri = getHijriDateParts(now, offsetDays)
+  if (!hijri) return
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  await updateHijriWidget({
+    day: String(hijri.day),
+    monthName: hijri.monthName,
+    year: String(hijri.year),
+    gregorianDate: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    weekday: weekdays[now.getDay()],
+    updatedAt: now.toISOString(),
+    offsetDays,
+  })
 }
 
 /**

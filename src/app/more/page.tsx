@@ -18,6 +18,7 @@ import {
   Palette,
   ScrollText,
   Settings2,
+  Shield,
   ShieldCheck,
   UserRound,
   Utensils,
@@ -25,6 +26,7 @@ import {
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { LoginModal } from '@/components/auth/LoginModal'
 import { useAuth } from '@/hooks/useAuth'
+import { useAdmin } from '@/hooks/useAdmin'
 
 const moreSections = [
   {
@@ -88,6 +90,7 @@ function MoreLink({ item }: { item: MoreItem }) {
 
 export default function MorePage() {
   const { user, profile, loading } = useAuth()
+  const { isAdmin } = useAdmin()
   const { resolvedTheme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false)
   const [loginOpen, setLoginOpen] = useState(false)
@@ -123,6 +126,9 @@ export default function MorePage() {
               <Link href="/profile" className="more-row group"><RowContent icon={UserRound} label="Profile" description={accountValue || 'Manage your account'} /></Link>
             ) : (
               <button type="button" className="more-row group w-full text-left" onClick={() => setLoginOpen(true)}><RowContent icon={LogIn} label="Sign In" description="Optional — sync protected features across devices" chevron={false} /></button>
+            )}
+            {isAdmin && (
+              <Link href="/admin" className="more-row group"><RowContent icon={Shield} label="Admin Dashboard" description="Review feedback and usage" /></Link>
             )}
           </div>
         </section>

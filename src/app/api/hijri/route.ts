@@ -10,13 +10,23 @@ export async function GET(request: NextRequest) {
 
   try {
     const searchParams = request.nextUrl.searchParams
-    const offset = parseInt(searchParams.get('offset') || '0', 10)
+    const parsedOffset = parseInt(searchParams.get('offset') || '0', 10)
+    const offset = Number.isFinite(parsedOffset) ? Math.max(-3, Math.min(3, parsedOffset)) : 0
 
-    // Get current date
-    const today = new Date()
-    const year = today.getFullYear()
-    const month = today.getMonth() + 1
-    const day = today.getDate()
+    // "Today" is the client's local date (YYYY-MM-DD). The server clock is only a fallback,
+    // because the server runs in a different time zone than the user.
+    const dateParam = searchParams.get('date')
+    const clientDate = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? new Date(`${dateParam}T00:00:00Z`) : null
+    const today = clientDate && !Number.isNaN(clientDate.getTime())
+      ? clientDate
+      : new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()))
+
+    // The manual offset moves the Gregorian date before conversion, so month and
+    // year rollovers come from the calendar itself.
+    today.setUTCDate(today.getUTCDate() + offset)
+    const year = today.getUTCFullYear()
+    const month = today.getUTCMonth() + 1
+    const day = today.getUTCDate()
     const dateString = `${day}-${month}-${year}`
 
     // Fetch current Hijri date
@@ -37,19 +47,8 @@ export async function GET(request: NextRequest) {
       monthName: hijriData.data.hijri.month.en,
     }
 
-    // Apply offset if provided
-    const adjustedHijri = { ...currentHijri }
-    if (offset !== 0) {
-      adjustedHijri.day += offset
-      // Simple day adjustment (proper month rollover would be more complex)
-      if (adjustedHijri.day < 1) {
-        adjustedHijri.day = 29 + adjustedHijri.day
-        adjustedHijri.month -= 1
-      } else if (adjustedHijri.day > 30) {
-        adjustedHijri.day = adjustedHijri.day - 30
-        adjustedHijri.month += 1
-      }
-    }
+    // The offset is already applied to the date above.
+    const adjustedHijri = currentHijri
 
     // Find the NEXT Ramadan (must be in the future)
     // Ramadan is Hijri month 9 - use hToGCalendar to convert Hijri to Gregorian

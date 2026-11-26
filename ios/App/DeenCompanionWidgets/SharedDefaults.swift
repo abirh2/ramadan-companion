@@ -49,6 +49,8 @@ enum SharedDefaults {
     static var hijriYear: String { store?.string(forKey: "widget_hijri_year") ?? "" }
     static var hijriGregorianDate: String { store?.string(forKey: "widget_hijri_gregorian_date") ?? "" }
     static var hijriWeekday: String { store?.string(forKey: "widget_hijri_weekday") ?? "" }
+    /// Manual Hijri day correction chosen by the user (whole days, usually 0).
+    static var hijriOffsetDays: Int { Int(store?.string(forKey: "widget_hijri_offset") ?? "0") ?? 0 }
 
     // MARK: - Qibla Widget
 

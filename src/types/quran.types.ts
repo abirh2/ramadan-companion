@@ -132,6 +132,8 @@ export interface FullSurahResponse {
   surah: QuranSurah
   ayahs: AyahPair[]
   translation: QuranTranslationId
+  /** Bismillah shown as a header before ayah 1. Absent for surahs 1 and 9, or if it could not be separated. */
+  bismillah?: string
 }
 
 // Ayah pair (Arabic + Transliteration + Translation)

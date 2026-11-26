@@ -54,5 +54,18 @@ describe('MorePage', () => {
 
     expect(screen.getByRole('link', { name: /^Profile/ })).toHaveAttribute('href', '/profile')
     expect(screen.getByText('Reader')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Admin Dashboard/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the admin dashboard link only for admins', () => {
+    mockUseAuth.mockReturnValue({
+      user: { email: 'admin@example.com' },
+      profile: { display_name: 'Admin', is_admin: true },
+      loading: false,
+    })
+
+    render(<MorePage />)
+
+    expect(screen.getByRole('link', { name: /^Admin Dashboard/ })).toHaveAttribute('href', '/admin')
   })
 })

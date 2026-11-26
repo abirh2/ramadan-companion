@@ -57,6 +57,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         "widget_hijri_gregorian_date",
         "widget_hijri_weekday",
         "widget_hijri_update",
+        "widget_hijri_offset",
         "widget_qibla_direction",
         "widget_qibla_compass",
         "widget_qibla_city",

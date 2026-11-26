@@ -191,6 +191,16 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
 
       {/* Ayahs — reading canvas region (warm ivory / tinted midnight, never teal) */}
       <div className="bg-canvas">
+        {surahData.bismillah && (
+          <p
+            dir="rtl"
+            lang="ar"
+            data-testid="bismillah-header"
+            className="type-quran-arabic py-6 text-center text-text-primary"
+          >
+            {surahData.bismillah}
+          </p>
+        )}
         {surahData.ayahs.map((ayahPair, index) => (
           <div
             key={ayahPair.numberInSurah}
