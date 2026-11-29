@@ -10,7 +10,7 @@ jest.mock('@/components/auth/LoginModal', () => ({ LoginModal: () => null }))
 jest.mock('@/components/FeedbackButton', () => ({ FeedbackButton: () => null }))
 jest.mock('@/components/charity/CurrencyViewToggle', () => ({ CurrencyViewToggle: () => <div>Currency view</div> }))
 jest.mock('@/components/charity/CurrencyPreferenceSelector', () => ({ CurrencyPreferenceSelector: () => <div>Preferred currency</div> }))
-jest.mock('@/components/charity/ZakatCalculator', () => ({ ZakatCalculator: () => <div>Zakat calculator</div> }))
+jest.mock('@/components/charity/ZakatCalculator', () => ({ ZakatCalculator: ({ logLabel }: { logLabel?: string }) => <div>Zakat calculator {logLabel}</div> }))
 jest.mock('@/components/charity/DonationForm', () => ({
   DonationForm: ({ open }: { open: boolean }) => open ? <div role="dialog" aria-label="Contribution form">Contribution form</div> : null,
 }))
@@ -60,15 +60,16 @@ describe('CharityPage', () => {
     mockUseDonations.mockReturnValue(donationsResult())
   })
 
-  it('keeps the signed-out state concise and explains why an account is needed', () => {
+  it('keeps the signed-out state concise and explains why an account is needed, while the calculator stays open', () => {
     mockUseAuth.mockReturnValue({ user: null, loading: false } as ReturnType<typeof useAuth>)
     render(<CharityPage />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Charity' })).toBeInTheDocument()
     expect(screen.getByText('Giving, simplified.')).toBeInTheDocument()
-    expect(screen.getByText('Keep a private record of your giving')).toBeInTheDocument()
+    expect(screen.getByText('Track your giving')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument()
     expect(screen.queryByText('This year')).not.toBeInTheDocument()
+    expect(screen.getByText('Zakat calculator Sign in to save')).toBeInTheDocument()
   })
 
   it('shows one calm summary, grouped history, and opens the add flow', async () => {

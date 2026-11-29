@@ -11,6 +11,7 @@ import type { CurrencyCode } from '@/types/currency.types'
 
 interface ZakatCalculatorProps {
   onLogAsDonation: (amount: number, currency: string) => void
+  logLabel?: string
 }
 
 const inputFields: Array<{ key: keyof ZakatCalculationInputs; label: string }> = [
@@ -22,7 +23,7 @@ const inputFields: Array<{ key: keyof ZakatCalculationInputs; label: string }> =
   { key: 'debts', label: 'Outstanding debts' },
 ]
 
-export function ZakatCalculator({ onLogAsDonation }: ZakatCalculatorProps) {
+export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving history' }: ZakatCalculatorProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>(getPreferredCurrency())
   const [inputs, setInputs] = useState<ZakatCalculationInputs>({
@@ -117,7 +118,7 @@ export function ZakatCalculator({ onLogAsDonation }: ZakatCalculatorProps) {
               </div>
               <Button onClick={() => onLogAsDonation(calculation.zakatAmount, selectedCurrency)} disabled={calculation.zakatAmount <= 0}>
                 <Plus className="size-4" aria-hidden="true" />
-                Add to giving history
+                {logLabel}
               </Button>
             </div>
           </div>

@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   LineChart,
@@ -26,6 +28,7 @@ interface ChartsSectionProps {
 }
 
 export function ChartsSection({ donations, preferredCurrency }: ChartsSectionProps) {
+  const [showTable, setShowTable] = useState(false)
   if (donations.length === 0) {
     return (
       <Card className="rounded-xl">
@@ -41,6 +44,11 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
   // Prepare data for charts
   const monthlyData = prepareMonthlyData(donations)
   const typeData = prepareTypeData(donations)
+  const money = (n: number) => formatCurrency(n, preferredCurrency)
+  const typeTotal = typeData.reduce((sum, d) => sum + d.value, 0)
+  const topMonth = monthlyData.reduce((a, b) => (b.amount > a.amount ? b : a))
+  const topType = typeData.reduce((a, b) => (b.value > a.value ? b : a))
+  const summary = `You gave ${money(typeTotal)} across ${monthlyData.length} ${monthlyData.length === 1 ? 'month' : 'months'}. Your highest month was ${topMonth.month} at ${money(topMonth.amount)}. ${topType.name} is the largest type at ${Math.round((topType.value / typeTotal) * 100)}% of the total.`
 
   return (
     <div className="space-y-6">
@@ -49,12 +57,50 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
         All amounts shown in {preferredCurrency}
       </p>
 
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="type-body-secondary text-text-secondary">{summary}</p>
+        <Button variant="outline" className="shrink-0" aria-pressed={showTable} onClick={() => setShowTable((v) => !v)}>
+          {showTable ? 'View as charts' : 'View as table'}
+        </Button>
+      </div>
+      {showTable ? (
+        <Card className="rounded-xl">
+          <CardContent className="space-y-6 p-5">
+            <table className="w-full text-left text-sm">
+              <caption className="type-label mb-2 text-left text-text-primary">Giving by month</caption>
+              <thead><tr><th scope="col" className="py-1">Month</th><th scope="col" className="py-1 text-right">Total</th></tr></thead>
+              <tbody>
+                {monthlyData.map((m) => (
+                  <tr key={m.sortKey} className="border-t border-border-subtle">
+                    <th scope="row" className="py-1 font-normal">{m.month}</th>
+                    <td className="py-1 text-right tabular-nums">{money(m.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <table className="w-full text-left text-sm">
+              <caption className="type-label mb-2 text-left text-text-primary">Giving by type</caption>
+              <thead><tr><th scope="col" className="py-1">Type</th><th scope="col" className="py-1 text-right">Total</th><th scope="col" className="py-1 text-right">Share</th></tr></thead>
+              <tbody>
+                {typeData.map((t) => (
+                  <tr key={t.name} className="border-t border-border-subtle">
+                    <th scope="row" className="py-1 font-normal">{t.name}</th>
+                    <td className="py-1 text-right tabular-nums">{money(t.value)}</td>
+                    <td className="py-1 text-right tabular-nums">{Math.round((t.value / typeTotal) * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
       {/* Line Chart - Monthly Trends */}
       <Card className="rounded-xl">
         <CardHeader>
           <CardTitle className="text-lg">Monthly Donation Trends</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent role="img" aria-label={`Line chart of monthly giving totals. ${summary}`}>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={monthlyData}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -97,7 +143,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
           <CardHeader>
             <CardTitle className="text-lg">Last 12 Months</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent role="img" aria-label={`Bar chart of giving for the last 12 months. ${summary}`}>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={monthlyData.slice(-12)}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -130,7 +176,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
           <CardHeader>
             <CardTitle className="text-lg">Breakdown by Type</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent role="img" aria-label={`Pie chart of giving by type. ${summary}`}>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
@@ -161,6 +207,8 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
           </CardContent>
         </Card>
       </div>
+        </>
+      )}
     </div>
   )
 }

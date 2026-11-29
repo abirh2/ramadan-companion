@@ -12,6 +12,7 @@ import { ZakatCalculator } from '@/components/charity/ZakatCalculator'
 import { CurrencyViewToggle } from '@/components/charity/CurrencyViewToggle'
 import { CurrencyPreferenceSelector } from '@/components/charity/CurrencyPreferenceSelector'
 import { deleteDonation } from '@/lib/donations'
+import { LoginModal } from '@/components/auth/LoginModal'
 import { useAuth } from '@/hooks/useAuth'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { formatCurrency } from '@/lib/currency'
@@ -41,6 +42,7 @@ export default function CharityPage() {
     setPreferredCurrency,
     converting,
   } = useDonations()
+  const [loginOpen, setLoginOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [editingDonation, setEditingDonation] = useState<Donation | undefined>()
   const [formInitialValues, setFormInitialValues] = useState<Partial<DonationFormData> | undefined>()
@@ -106,7 +108,7 @@ export default function CharityPage() {
       </header>
 
       <ProtectedFeature
-        title="Keep a private record of your giving"
+        title="Track your giving"
         description="Sign in to save contributions securely and review them across devices."
       >
         {loading && (
@@ -219,10 +221,17 @@ export default function CharityPage() {
               )}
             </section>
 
-            <ZakatCalculator onLogAsDonation={handleLogZakat} />
           </div>
         )}
       </ProtectedFeature>
+      {/* The calculator runs locally, so it stays open to signed-out users. */}
+      <div className="mt-10">
+        <ZakatCalculator
+          onLogAsDonation={user ? handleLogZakat : () => setLoginOpen(true)}
+          logLabel={user ? undefined : 'Sign in to save'}
+        />
+      </div>
+      <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
 
       <FeedbackButton pagePath="/charity" />
 
