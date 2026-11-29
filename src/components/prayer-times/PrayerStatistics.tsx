@@ -96,28 +96,20 @@ export function PrayerStatistics({
   if (!isAuthenticated) {
     return (
       <Card variant="grouped" className="gap-0 py-0">
-        <CardHeader className="px-5 pb-3 pt-5">
-          <div className="flex items-center justify-between">
-            <CardTitle className="type-body flex items-center gap-2 font-semibold">
-              <TrendingUp className="size-5 text-teal" aria-hidden="true" />
-              Prayer Statistics
-            </CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="px-5 pb-5">
-          <div className="space-y-4 py-3 text-center">
-            <Calendar className="mx-auto size-8 text-text-tertiary" strokeWidth={1.6} aria-hidden="true" />
-            <div className="space-y-2">
-              <p className="type-body-secondary text-text-secondary">
-                Sign in to track prayer history and view your progress.
-              </p>
-              <Button asChild size="sm" className="mt-2">
-                <Link href="/profile">
-                  Sign In to Track Progress
-                </Link>
-              </Button>
+        <CardContent className="flex items-center justify-between gap-3 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <TrendingUp className="size-5 shrink-0 text-teal" aria-hidden="true" />
+            <div className="min-w-0">
+              <h3 className="type-body font-semibold">Prayer statistics</h3>
+              <p className="type-caption text-text-secondary">Sign in to track your history</p>
             </div>
           </div>
+          <Link
+            href="/profile"
+            className="inline-flex min-h-touch shrink-0 items-center px-2 text-sm font-medium text-teal underline-offset-4 hover:underline"
+          >
+            Sign in ›
+          </Link>
         </CardContent>
       </Card>
     )

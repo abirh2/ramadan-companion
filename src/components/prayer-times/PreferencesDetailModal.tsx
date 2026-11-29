@@ -202,7 +202,7 @@ export function PreferencesDetailModal({
 
           {/* Current Location Display */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Current Location</label>
+            <p className="text-sm font-medium">Current Location</p>
             {tempLocation && (
               <div className="type-body-secondary flex items-center gap-2 rounded-grouped bg-surface-grouped p-3">
                 <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -233,9 +233,10 @@ export function PreferencesDetailModal({
 
           {/* City Search */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Or Search for a City</label>
+            <label htmlFor="city-search" className="text-sm font-medium">Or Search for a City</label>
             <div className="flex gap-2">
               <Input
+                id="city-search"
                 type="text"
                 placeholder="e.g., New York, London"
                 value={citySearch}
@@ -247,12 +248,15 @@ export function PreferencesDetailModal({
                 disabled={isSearching || !citySearch.trim()}
                 variant="outline"
                 size="icon"
+                aria-label="Search for city"
+                className="w-auto gap-1.5 px-3 sm:w-9 sm:px-0"
               >
                 {isSearching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Search className="h-4 w-4" />
                 )}
+                <span className="sm:sr-only" aria-hidden="true">Search</span>
               </Button>
             </div>
 

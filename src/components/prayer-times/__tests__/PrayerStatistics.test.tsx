@@ -65,11 +65,9 @@ describe('PrayerStatistics', () => {
         />
       )
 
-      expect(screen.getByText('Prayer Statistics')).toBeInTheDocument()
-      expect(
-        screen.getByText(/Sign in to track prayer history and view your progress/i)
-      ).toBeInTheDocument()
-      expect(screen.getByText('Sign In to Track Progress')).toBeInTheDocument()
+      expect(screen.getByText('Prayer statistics')).toBeInTheDocument()
+      expect(screen.getByText('Sign in to track your history')).toBeInTheDocument()
+      expect(screen.getByText('Sign in ›')).toBeInTheDocument()
     })
 
     it('has link to profile page for sign-in', () => {
@@ -84,7 +82,7 @@ describe('PrayerStatistics', () => {
         />
       )
 
-      const link = screen.getByText('Sign In to Track Progress').closest('a')
+      const link = screen.getByText('Sign in ›').closest('a')
       expect(link).toHaveAttribute('href', '/profile')
     })
   })

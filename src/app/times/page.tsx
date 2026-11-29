@@ -199,7 +199,20 @@ export default function TimesPage() {
               formatCountdown={formatCountdown}
             />
 
+            {/* Mobile jump switch: Qibla and settings are otherwise ~1,800px down */}
+            <nav aria-label="Jump to section" className="grid grid-cols-3 gap-1 rounded-grouped bg-surface-grouped p-1 lg:hidden">
+              {[['#schedule', 'Times'], ['#qibla', 'Qibla'], ['#preferences', 'Settings']].map(([href, label]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="flex min-h-touch items-center justify-center rounded-grouped text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
             {/* Prayer Schedule (with integrated ScheduleHeader) */}
+            <div id="schedule" className="scroll-mt-6">
             <PrayerSchedule
               header={{
                 gregorianDate,
@@ -213,6 +226,7 @@ export default function TimesPage() {
               formatTime={formatTime}
             />
 
+            </div>
             {/* Prayer Statistics */}
             <PrayerStatistics
               statistics={statistics}
