@@ -6,6 +6,7 @@ import { ChapterRow } from './ChapterRow'
 interface ChapterListProps {
   chapters: HadithChapter[]
   bookSlug: string
+  showUrdu?: boolean
 }
 
 /**
@@ -17,7 +18,7 @@ interface ChapterListProps {
  * between adjacent rows only — never before the first row or after the last.
  * When zero chapters are returned, an empty-state message renders with no rows.
  */
-export function ChapterList({ chapters, bookSlug }: ChapterListProps) {
+export function ChapterList({ chapters, bookSlug, showUrdu }: ChapterListProps) {
   if (chapters.length === 0) {
     return (
       <div className="py-12 text-center">
@@ -33,7 +34,7 @@ export function ChapterList({ chapters, bookSlug }: ChapterListProps) {
           key={chapter.id}
           className={index === 0 ? '' : 'border-t border-border-subtle'}
         >
-          <ChapterRow chapter={chapter} bookSlug={bookSlug} />
+          <ChapterRow chapter={chapter} bookSlug={bookSlug} showUrdu={showUrdu} />
         </div>
       ))}
     </div>

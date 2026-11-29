@@ -92,7 +92,8 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
           Sits on the canvas with no card/box treatment (Requirements 4.6, 7.9). */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="type-caption text-text-secondary">
-          showing {hadiths.length} of {totalHadiths} hadith{totalHadiths !== 1 ? 's' : ''}
+          Showing {hadiths.length} of {totalHadiths} hadith{totalHadiths !== 1 ? 's' : ''}
+          {' · '}Numbering follows the HadithAPI edition and may differ from other publications
         </p>
         <div className="flex items-center gap-2">
           <Button

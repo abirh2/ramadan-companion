@@ -70,8 +70,15 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
             </p>
           </div>
 
+          {/* Provenance of the grade shown on each hadith */}
+          <div className="space-y-1 border-t pt-4">
+            <p className="text-sm">
+              <span className="font-semibold">Grade assigned by:</span> Grader not stated by the
+              data source (HadithAPI)
+            </p>
+          </div>
           {/* Footer Note */}
-          <div className="pt-4 border-t">
+          <div>
             <p className="type-caption text-muted-foreground italic">
               Note: These gradings are scholarly assessments by hadith experts (muhaddithin) 
               who carefully evaluated the chain of narration and narrator reliability. 

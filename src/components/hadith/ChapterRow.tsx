@@ -8,6 +8,7 @@ import type { HadithChapter } from '@/types/hadith.types'
 interface ChapterRowProps {
   chapter: HadithChapter
   bookSlug: string
+  showUrdu?: boolean
 }
 
 /**
@@ -18,7 +19,7 @@ interface ChapterRowProps {
  * no data fetching here. Arabic and Urdu titles render only when non-empty,
  * with no reserved space when absent.
  */
-export function ChapterRow({ chapter, bookSlug }: ChapterRowProps) {
+export function ChapterRow({ chapter, bookSlug, showUrdu = false }: ChapterRowProps) {
   const hasArabicTitle = chapter.chapterArabic?.trim().length > 0
   const hasUrduTitle = chapter.chapterUrdu?.trim().length > 0
 
@@ -42,8 +43,8 @@ export function ChapterRow({ chapter, bookSlug }: ChapterRowProps) {
         <span className="type-nav block text-teal">
           {chapter.chapterEnglish}
         </span>
-        {hasUrduTitle && (
-          <span className="mt-0.5 block text-sm text-text-secondary">
+        {showUrdu && hasUrduTitle && (
+          <span lang="ur" dir="rtl" className="mt-0.5 block text-sm text-text-secondary">
             {chapter.chapterUrdu}
           </span>
         )}

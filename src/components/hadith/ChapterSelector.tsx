@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Search } from 'lucide-react'
 import { ChapterList } from './ChapterList'
+import { useAuth } from '@/hooks/useAuth'
 import { useHadithChapters } from '@/hooks/useHadithChapters'
 
 interface ChapterSelectorProps {
@@ -19,6 +20,11 @@ export function ChapterSelector({ bookSlug }: ChapterSelectorProps) {
     searchQuery,
     setSearchQuery,
   } = useHadithChapters({ bookSlug })
+  // Same precedence as useHadithsByChapter: profile, then localStorage.
+  const { profile } = useAuth()
+  const showUrdu =
+    (profile?.hadith_language ??
+      (typeof window !== 'undefined' ? localStorage.getItem('hadith_language') : null)) === 'urdu'
 
   if (loading) {
     return (
@@ -71,7 +77,7 @@ export function ChapterSelector({ bookSlug }: ChapterSelectorProps) {
           </p>
         </div>
       ) : (
-        <ChapterList chapters={filteredChapters} bookSlug={bookSlug} />
+        <ChapterList chapters={filteredChapters} bookSlug={bookSlug} showUrdu={showUrdu} />
       )}
     </div>
   )

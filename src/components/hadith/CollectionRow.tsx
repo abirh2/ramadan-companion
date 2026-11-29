@@ -18,7 +18,8 @@ interface CollectionRowProps {
  * `writerDeath` is non-empty, with no placeholder or reserved space when absent.
  */
 export function CollectionRow({ book }: CollectionRowProps) {
-  const hasDeathYear = book.writerDeath?.trim().length > 0
+  // Source values vary ("256 ھ", "279"); show the number only, labelled AH.
+  const deathYear = book.writerDeath?.match(/\d+/)?.[0]
 
   return (
     <Link
@@ -35,12 +36,8 @@ export function CollectionRow({ book }: CollectionRowProps) {
         <span className="type-nav block text-teal">{book.bookName}</span>
         <span className="mt-0.5 block text-sm text-text-secondary">
           {book.writerName}
+          {deathYear && ` · d. ${deathYear} AH`}
         </span>
-        {hasDeathYear && (
-          <span className="type-eyebrow mt-0.5 block text-text-tertiary">
-            d. {book.writerDeath}
-          </span>
-        )}
       </span>
 
       {/* Trailing chevron — onward navigation affordance */}

@@ -28,7 +28,7 @@ export function ReaderHeader({ bookSlug, chapterNumber, bookNameDisplay }: Reade
       <nav aria-label="Breadcrumb" className="mb-3">
         <ol className="type-eyebrow flex items-center gap-2 text-text-tertiary">
           <li>
-            <Link href="/hadith" className="transition-colors hover:text-teal">
+            <Link href="/hadith" className="inline-flex min-h-touch items-center transition-colors hover:text-teal">
               Hadith
             </Link>
           </li>
@@ -36,7 +36,7 @@ export function ReaderHeader({ bookSlug, chapterNumber, bookNameDisplay }: Reade
           <li>
             <Link
               href={`/hadith/${bookSlug}`}
-              className="transition-colors hover:text-teal"
+              className="inline-flex min-h-touch items-center transition-colors hover:text-teal"
             >
               {collectionName || bookNameDisplay}
             </Link>
