@@ -62,7 +62,7 @@ struct VerseMediumView: View {
                 Spacer()
                 Image(systemName: "play.circle.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(WidgetTheme.accent(for: colorScheme).opacity(0.6))
+                    .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             }
 
             Text(entry.arabic)
@@ -84,11 +84,11 @@ struct VerseMediumView: View {
             if !entry.source.isEmpty {
                 HStack {
                     Text(entry.source)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(WidgetTheme.accent(for: colorScheme).opacity(0.8))
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     Spacer()
                     Image(systemName: "book.closed")
-                        .font(.system(size: 10))
+                        .font(.caption2)
                         .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme).opacity(0.5))
                 }
             }

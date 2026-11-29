@@ -19,8 +19,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Hadith of the Day"
-            android:textSize="11sp"
-            android:textColor="#10BA7A"
+            android:textSize="12sp"
+            android:textColor="@color/widget_accent"
             android:textStyle="bold"
             android:letterSpacing="0.05" />
 
@@ -28,8 +28,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SAHIH"
-            android:textSize="9sp"
-            android:textColor="#10BA7A"
+            android:textSize="12sp"
+            android:textColor="@color/widget_accent"
             android:textStyle="bold"
             android:background="@drawable/widget_pill_badge"
             android:paddingStart="6dp"
@@ -45,7 +45,7 @@
         android:layout_height="wrap_content"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="#1a1a1a"
+        android:textColor="@color/widget_text"
         android:textAlignment="viewEnd"
         android:layoutDirection="rtl"
         android:maxLines="2"
@@ -60,7 +60,7 @@
         android:layout_height="wrap_content"
         android:text="Open the app to load today's hadith."
         android:textSize="13sp"
-        android:textColor="#1a1a1a"
+        android:textColor="@color/widget_text"
         android:maxLines="4"
         android:ellipsize="end"
         android:lineSpacingExtra="2dp"
@@ -76,8 +76,8 @@
         android:id="@+id/widget_hadith_source"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="10sp"
-        android:textColor="#666666"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:textStyle="bold" />
 
 </LinearLayout>

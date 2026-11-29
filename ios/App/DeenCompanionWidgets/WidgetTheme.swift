@@ -9,23 +9,25 @@ enum WidgetTheme {
     static let deepTeal = Color(red: 0.06, green: 0.24, blue: 0.24)
 
     // Emerald accent for highlights (light mode)
-    static let emerald = Color(red: 0.06, green: 0.73, blue: 0.51)
+    static let emerald = Color(red: 0.02, green: 0.42, blue: 0.30)
 
     // Brighter emerald for dark mode highlights
     static let emeraldBright = Color(red: 0.20, green: 0.83, blue: 0.60)
 
     // Gold accent for special elements (Jummah, Ramadan)
-    static let gold = Color(red: 0.83, green: 0.69, blue: 0.22)
+    static let gold = Color(red: 0.50, green: 0.36, blue: 0.03)
+    // Bright gold for dark backgrounds
+    static let goldBright = Color(red: 0.83, green: 0.69, blue: 0.22)
 
     // MARK: - Background Colors
 
-    static let lightBg = Color(red: 0.96, green: 0.95, blue: 0.94)
+    static let lightBg = Color(red: 0.98, green: 0.96, blue: 0.93)
     static let darkBg = Color(red: 0.04, green: 0.10, blue: 0.08)
 
     // MARK: - Text Colors
 
     static let lightPrimary = Color(red: 0.06, green: 0.24, blue: 0.24)
-    static let lightSecondary = Color(red: 0.42, green: 0.44, blue: 0.50)
+    static let lightSecondary = Color(red: 0.34, green: 0.36, blue: 0.42)
     static let darkPrimary = Color(red: 0.94, green: 0.93, blue: 0.91)
     static let darkSecondary = Color(red: 0.60, green: 0.62, blue: 0.60)
 
@@ -35,6 +37,9 @@ enum WidgetTheme {
         scheme == .dark ? emeraldBright : emerald
     }
 
+    static func brass(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? goldBright : gold
+    }
     static func primaryText(for scheme: ColorScheme) -> Color {
         scheme == .dark ? darkPrimary : lightPrimary
     }
@@ -96,7 +101,7 @@ struct PillBadge: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 9, weight: .bold))
+            .font(.caption2.weight(.bold))
             .foregroundStyle(resolvedColor)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -117,10 +122,10 @@ struct WidgetHeader: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             Text(title.uppercased())
-                .font(.system(size: 10, weight: .bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                 .tracking(0.5)
         }

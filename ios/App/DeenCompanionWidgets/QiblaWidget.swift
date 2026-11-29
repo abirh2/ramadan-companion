@@ -71,7 +71,7 @@ private struct CompassView: View {
             // Qibla direction arrow
             VStack(spacing: 0) {
                 Image(systemName: "arrowtriangle.up.fill")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                 Rectangle()
                     .fill(WidgetTheme.accent(for: colorScheme))
@@ -121,7 +121,7 @@ struct QiblaSmallView: View {
                     .font(.system(size: 8))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                 Text(entry.city)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                     .lineLimit(1)
             }

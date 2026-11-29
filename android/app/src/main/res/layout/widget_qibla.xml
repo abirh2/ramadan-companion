@@ -13,8 +13,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Qibla"
-        android:textSize="10sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:textStyle="bold"
         android:letterSpacing="0.05" />
 
@@ -31,7 +31,7 @@
         android:text="--\u00B0"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="#0f3d3e" />
+        android:textColor="@color/widget_primary" />
 
     <!-- Compass direction -->
     <TextView
@@ -40,15 +40,15 @@
         android:layout_height="wrap_content"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="#10BA7A" />
+        android:textColor="@color/widget_accent" />
 
     <!-- City -->
     <TextView
         android:id="@+id/widget_qibla_city"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="10sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:layout_marginTop="2dp" />
 
 </LinearLayout>

@@ -13,8 +13,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Nearest Mosque"
-        android:textSize="10sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:textStyle="bold"
         android:letterSpacing="0.05" />
 
@@ -30,7 +30,7 @@
         android:text="Open app"
         android:textSize="15sp"
         android:textStyle="bold"
-        android:textColor="#0f3d3e"
+        android:textColor="@color/widget_primary"
         android:maxLines="2"
         android:ellipsize="end" />
 
@@ -41,7 +41,7 @@
         android:layout_height="wrap_content"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="#10BA7A"
+        android:textColor="@color/widget_accent"
         android:layout_marginTop="2dp" />
 
     <View
@@ -54,8 +54,8 @@
         android:id="@+id/widget_mosque_address"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="10sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:maxLines="2"
         android:ellipsize="end" />
 

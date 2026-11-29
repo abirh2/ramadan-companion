@@ -61,10 +61,10 @@ struct HadithMediumView: View {
             HStack {
                 HStack(spacing: 4) {
                     Image(systemName: "quote.opening")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     Text("HADITH OF THE DAY")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                         .tracking(0.5)
                 }
@@ -85,7 +85,7 @@ struct HadithMediumView: View {
 
             if !entry.source.isEmpty {
                 Text(entry.source)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
             }
         }
@@ -108,7 +108,7 @@ struct HadithLargeView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     Text("HADITH OF THE DAY")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                         .tracking(0.5)
                 }

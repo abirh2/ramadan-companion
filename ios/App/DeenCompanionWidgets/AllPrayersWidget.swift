@@ -186,13 +186,13 @@ private struct AllPrayersColumn: View {
     var body: some View {
         VStack(spacing: 5) {
             Text(name.uppercased())
-                .font(.system(size: 9, weight: .bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(isNext ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.secondaryText(for: colorScheme))
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
 
             Text(time)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(isNext ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.primaryText(for: colorScheme))
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)

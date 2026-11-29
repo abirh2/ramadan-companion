@@ -123,7 +123,7 @@ struct HijriSmallView: View {
                 Spacer()
 
                 if isJummah {
-                    PillBadge(text: "Jummah", color: WidgetTheme.gold)
+                    PillBadge(text: "Jummah", color: WidgetTheme.brass(for: colorScheme))
                 }
             }
 
@@ -149,8 +149,8 @@ struct HijriSmallView: View {
             }
             if !entry.hijriYear.isEmpty {
                 Text("\(entry.hijriYear) AH")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(WidgetTheme.accent(for: colorScheme).opacity(0.7))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             }
         }
         .padding(14)

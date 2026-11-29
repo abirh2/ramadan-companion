@@ -13,8 +13,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Verse of the Day"
-        android:textSize="11sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:letterSpacing="0.05" />
 
     <!-- Arabic text (RTL) -->
@@ -25,7 +25,7 @@
         android:text="بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="#1a1a1a"
+        android:textColor="@color/widget_text"
         android:textAlignment="viewEnd"
         android:layoutDirection="rtl"
         android:maxLines="3"
@@ -40,7 +40,7 @@
         android:layout_height="wrap_content"
         android:text="In the name of Allah, the Most Gracious, the Most Merciful."
         android:textSize="12sp"
-        android:textColor="#444444"
+        android:textColor="@color/widget_text"
         android:maxLines="3"
         android:ellipsize="end"
         android:lineSpacingExtra="2dp"
@@ -57,8 +57,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Surah Al-Fatiha 1:1"
-        android:textSize="10sp"
-        android:textColor="#0f3d3e"
+        android:textSize="12sp"
+        android:textColor="@color/widget_primary"
         android:textStyle="italic" />
 
 </LinearLayout>

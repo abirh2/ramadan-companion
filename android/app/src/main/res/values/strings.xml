@@ -8,4 +8,6 @@
     <string name="shortcut_read_quran">Read Quran</string>
     <string name="shortcut_qibla">Find Qibla</string>
     <string name="shortcut_zikr">Start zikr</string>
+    <string name="widget_zikr_add">+ Count</string>
+    <string name="widget_zikr_add_desc">Add one to the zikr count</string>
 </resources>

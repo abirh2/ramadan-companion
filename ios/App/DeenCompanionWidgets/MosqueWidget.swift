@@ -64,7 +64,7 @@ struct MosqueSmallView: View {
 
                 if !entry.distance.isEmpty {
                     Image(systemName: "location.fill")
-                        .font(.system(size: 9))
+                        .font(.caption2)
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                 }
             }
@@ -72,7 +72,7 @@ struct MosqueSmallView: View {
             Spacer(minLength: 4)
 
             Text("NEAREST")
-                .font(.system(size: 9, weight: .bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                 .tracking(0.5)
 

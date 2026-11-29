@@ -13,8 +13,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Daily Prayers"
-        android:textSize="11sp"
-        android:textColor="#888888"
+        android:textSize="12sp"
+        android:textColor="@color/widget_secondary"
         android:textStyle="bold"
         android:letterSpacing="0.05" />
 
@@ -42,18 +42,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="FAJR"
-                android:textSize="9sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#888888" />
+                android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_fajr_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="---"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#0f3d3e"
+                android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
 
@@ -72,18 +72,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="DHUHR"
-                android:textSize="9sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#888888" />
+                android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_dhuhr_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="---"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#0f3d3e"
+                android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
 
@@ -102,18 +102,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ASR"
-                android:textSize="9sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#888888" />
+                android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_asr_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="---"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#0f3d3e"
+                android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
 
@@ -132,18 +132,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MAGHR"
-                android:textSize="9sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#888888" />
+                android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_maghrib_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="---"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#0f3d3e"
+                android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
 
@@ -162,18 +162,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ISHA"
-                android:textSize="9sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#888888" />
+                android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_isha_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="---"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="#0f3d3e"
+                android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
     </LinearLayout>

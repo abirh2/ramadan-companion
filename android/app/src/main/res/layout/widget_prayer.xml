@@ -16,7 +16,7 @@
         android:letterSpacing="0.12"
         android:text="NEXT PRAYER"
         android:textColor="@color/widget_secondary"
-        android:textSize="10sp" />
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/widget_prayer_name"
@@ -61,6 +61,6 @@
         android:maxLines="1"
         android:text="12 Ramadan  ·  March 2"
         android:textColor="@color/widget_secondary"
-        android:textSize="10sp" />
+        android:textSize="12sp" />
 
 </LinearLayout>
