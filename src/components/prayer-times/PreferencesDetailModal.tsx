@@ -177,7 +177,7 @@ export function PreferencesDetailModal({
                 subtitle: method.description,
               }))}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="type-caption text-muted-foreground">
               Different regions use different calculation methods
             </p>
           </div>
@@ -195,7 +195,7 @@ export function PreferencesDetailModal({
                 subtitle: madhabOption.description,
               }))}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="type-caption text-muted-foreground">
               Affects Asr prayer time only. Hanafi madhab uses a later Asr time.
             </p>
           </div>
@@ -258,7 +258,7 @@ export function PreferencesDetailModal({
 
             {/* Search Error */}
             {searchError && (
-              <p className="text-xs text-destructive">{searchError}</p>
+              <p className="type-caption text-destructive">{searchError}</p>
             )}
 
             {/* City Results */}

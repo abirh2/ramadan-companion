@@ -21,8 +21,8 @@ export function CalendarSidebar({
       <details className="group rounded-grouped border border-border-subtle bg-surface-primary">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal [&::-webkit-details-marker]:hidden">
           Event filters
-          <span className="text-xs font-medium text-text-tertiary group-open:hidden">Show</span>
-          <span className="hidden text-xs font-medium text-text-tertiary group-open:inline">Hide</span>
+          <span className="type-caption font-medium text-text-tertiary group-open:hidden">Show</span>
+          <span className="hidden type-caption font-medium text-text-tertiary group-open:inline">Hide</span>
         </summary>
         <div className="border-t border-border-subtle p-4">
             <SchoolFilters

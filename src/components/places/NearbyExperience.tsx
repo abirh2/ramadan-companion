@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Building2, ListFilter, MapPin, RotateCw, UtensilsCrossed } from 'lucide-react'
+import { Building2, ListFilter, MapPin, RotateCw, UtensilsCrossed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -16,6 +16,7 @@ import { LocationSearch } from '@/components/places/LocationSearch'
 import { cn } from '@/lib/utils'
 import type { DistanceUnit } from '@/types/places.types'
 import type { LocationData } from '@/types/ramadan.types'
+import { BackLink } from '@/components/BackLink'
 
 type NearbyMode = 'mosques' | 'food'
 
@@ -177,13 +178,7 @@ export function NearbyExperience({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       <header>
-        <Link
-          href="/more"
-          className="type-nav mb-3 inline-flex min-h-11 items-center gap-2 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to More
-        </Link>
+        <BackLink href="/more" label="More" />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="type-page-title text-text-primary">Nearby</h1>

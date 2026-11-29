@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ArrowLeft, Heart, BookOpen, Loader2 } from 'lucide-react'
+import { Heart, BookOpen, Loader2 } from 'lucide-react'
 import { ProtectedFeature } from '@/components/auth/ProtectedFeature'
 import { useFavoritesList } from '@/hooks/useFavoritesList'
 import { FavoriteQuranItem } from '@/components/favorites/FavoriteQuranItem'
 import { FavoriteHadithItem } from '@/components/favorites/FavoriteHadithItem'
 import { FeedbackButton } from '@/components/FeedbackButton'
+import { BackLink } from '@/components/BackLink'
 
 export default function FavoritesPage() {
   const {
@@ -30,14 +31,7 @@ export default function FavoritesPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Link
-          href="/more"
-          className="type-nav mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-text-secondary transition-colors hover:text-text-primary"
-          aria-label="Navigate back to More"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to More
-        </Link>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Favorites</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">Your saved Quran verses and hadith</p>
       </header>
@@ -52,7 +46,7 @@ export default function FavoritesPage() {
               <BookOpen className="size-4" aria-hidden="true" />
               Quran
               {!quranLoading && quranFavorites.length > 0 && (
-                <span className="rounded-round bg-teal-muted px-2 py-0.5 text-xs text-teal">
+                <span className="rounded-round bg-teal-muted px-2 py-0.5 type-caption text-teal">
                   {quranFavorites.length}
                 </span>
               )}
@@ -60,7 +54,7 @@ export default function FavoritesPage() {
             <TabsTrigger value="hadith">
               Hadith
               {!hadithLoading && hadithFavorites.length > 0 && (
-                <span className="rounded-round bg-teal-muted px-2 py-0.5 text-xs text-teal">
+                <span className="rounded-round bg-teal-muted px-2 py-0.5 type-caption text-teal">
                   {hadithFavorites.length}
                 </span>
               )}

@@ -1,8 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { ArrowLeft, Clock, Loader2 } from 'lucide-react'
+import { Clock, Loader2 } from 'lucide-react'
 import { usePrayerTimes } from '@/hooks/usePrayerTimes'
 import { usePrayerTracking } from '@/hooks/usePrayerTracking'
 import { useAuth } from '@/hooks/useAuth'
@@ -22,6 +21,8 @@ import {
 import { buildPrayerRows, formatTime } from '@/components/prayer-times/prayerRowViewModel'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import type { PrayerName } from '@/types/prayer-tracking.types'
+import { BackLink } from '@/components/BackLink'
+import { LocationPrompt } from '@/components/prayer-times/LocationPrompt'
 
 // Compact countdown for the hero, e.g. "1h 20m" (mirrors the Home NextPrayerCard
 // presentation). Presentation-only; introduces no new business logic.
@@ -45,6 +46,8 @@ export default function TimesPage() {
     madhab,
     loading,
     error,
+    locationNeeded,
+    refetch,
     updateLocation,
     updateCalculationMethod,
     updateMadhab,
@@ -145,14 +148,7 @@ export default function TimesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-6">
-        <Link
-          href="/"
-          className="type-nav mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-text-secondary transition-colors hover:text-text-primary"
-          aria-label="Navigate back to homepage"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Home</span>
-        </Link>
+        <BackLink href="/" label="Home" />
         <h1 className="sr-only">Prayer</h1>
       </div>
 
@@ -170,6 +166,13 @@ export default function TimesPage() {
             <span className="sr-only">Loading prayer times, please wait.</span>
           </div>
         </div>
+      ) : locationNeeded ? (
+        <LocationPrompt
+          onSelect={async (lat, lng, city, type) => {
+            await updateLocation(lat, lng, city, type)
+            await refetch() // restarts the countdown for the new place
+          }}
+        />
       ) : error ? (
         // Error State — semantic tokens only; points users to the preferences below.
         <div className="flex items-center justify-center py-20" role="alert" aria-live="assertive">

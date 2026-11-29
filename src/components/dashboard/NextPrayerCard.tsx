@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ArrowRight, Clock3, MapPin, Sunrise } from 'lucide-react'
 import { usePrayerTimes } from '@/hooks/usePrayerTimes'
+import { LocationPrompt } from '@/components/prayer-times/LocationPrompt'
 
 const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
 
@@ -23,7 +24,7 @@ function formatCountdown(countdown: string) {
 }
 
 export function NextPrayerCard() {
-  const { nextPrayer, prayerTimes, location, loading, error } = usePrayerTimes()
+  const { nextPrayer, prayerTimes, location, loading, error, locationNeeded, updateLocation, refetch } = usePrayerTimes()
 
   if (loading) {
     return (
@@ -41,6 +42,17 @@ export function NextPrayerCard() {
     )
   }
 
+  if (locationNeeded) {
+    return (
+      <LocationPrompt
+        tone="feature"
+        onSelect={async (lat, lng, city, type) => {
+          await updateLocation(lat, lng, city, type)
+          await refetch() // restarts the countdown for the new place
+        }}
+      />
+    )
+  }
   if (error || !nextPrayer) {
     return (
       <section className="surface-feature min-h-72 p-6" aria-labelledby="next-prayer-heading" aria-live="polite">
@@ -119,10 +131,10 @@ export function NextPrayerCard() {
                   {isNext && (
                     <span className="absolute inset-x-0 -top-1 mx-auto h-0.5 w-5 rounded-round bg-gold" aria-hidden="true" />
                   )}
-                  <span className={`block text-xs font-semibold leading-tight ${isNext ? 'text-surface-feature-foreground' : 'text-surface-feature-muted'}`}>
+                  <span className={`block type-caption font-semibold leading-tight ${isNext ? 'text-surface-feature-foreground' : 'text-surface-feature-muted'}`}>
                     {name}
                   </span>
-                  <span className="mt-1 block whitespace-nowrap text-[0.75rem] font-semibold leading-tight tabular-nums text-surface-feature-foreground sm:text-caption">
+                  <span className="mt-1 block whitespace-nowrap type-caption font-semibold leading-tight tabular-nums text-surface-feature-foreground">
                     {formatTime(prayerTimes[name], false)}
                   </span>
                   {isNext && <span className="sr-only">Next prayer</span>}

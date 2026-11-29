@@ -6,7 +6,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import { ProtectedAdmin } from '@/components/admin/ProtectedAdmin'
 import { FeedbackTable } from '@/components/admin/FeedbackTable'
 import { FeedbackFilters } from '@/components/admin/FeedbackFilters'
@@ -14,7 +13,8 @@ import { AnalyticsPanel } from '@/components/admin/AnalyticsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useFeedback } from '@/hooks/useFeedback'
 import type { FeedbackFilters as Filters } from '@/types/feedback.types'
-import { ArrowLeft, Shield } from 'lucide-react'
+import { Shield } from 'lucide-react'
+import { BackLink } from '@/components/BackLink'
 
 export default function AdminPage() {
   const [filters, setFilters] = useState<Filters>({})
@@ -32,13 +32,7 @@ export default function AdminPage() {
     <ProtectedAdmin>
       <div className="container mx-auto px-4 py-6 max-w-7xl">
         <div className="mb-6">
-          <Link 
-            href="/" 
-            className="mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="text-sm">Back to Home</span>
-          </Link>
+          <BackLink href="/" label="Home" />
           <div className="flex items-center gap-3">
             <Shield className="h-8 w-8 text-primary" />
             <div>

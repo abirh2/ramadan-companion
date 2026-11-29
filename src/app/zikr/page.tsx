@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { ArrowLeft, Loader2, Moon, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
+import { Loader2, Moon, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ZikrCounter } from '@/components/zikr/ZikrCounter'
 import { ZikrPhraseSelector } from '@/components/zikr/ZikrPhraseSelector'
@@ -9,6 +8,7 @@ import { DuaList } from '@/components/zikr/DuaList'
 import { AsmaAlHusnaList } from '@/components/zikr/AsmaAlHusnaList'
 import { useZikr } from '@/hooks/useZikr'
 import { FeedbackButton } from '@/components/FeedbackButton'
+import { BackLink } from '@/components/BackLink'
 
 export default function ZikrPage() {
   const {
@@ -30,14 +30,7 @@ export default function ZikrPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-6">
-        <Link
-          href="/"
-          className="mb-3 inline-flex min-h-11 items-center gap-2 text-text-secondary transition-colors hover:text-text-primary"
-          aria-label="Navigate back to homepage"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span className="type-nav">Back to Home</span>
-        </Link>
+        <BackLink href="/" label="Home" />
         <h1 className="type-page-title text-text-primary">Zikr</h1>
       </header>
 

@@ -128,7 +128,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                 <CardTitle className="text-base font-medium flex items-center justify-between">
                   <span>{monthData.monthName}</span>
                   {!isEmpty && (
-                    <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
+                    <span className="type-caption bg-primary/10 text-primary px-2 py-1 rounded-full">
                       {monthData.count}
                     </span>
                   )}
@@ -140,7 +140,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                 ) : (
                   <>
                     <p className="text-2xl font-bold">{formatCurrency(monthData.total, preferredCurrency)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="type-caption text-muted-foreground mt-1">
                       {monthData.count} {monthData.count === 1 ? 'donation' : 'donations'}
                     </p>
 
@@ -159,7 +159,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                                   {formatCurrency(Number(donation.convertedAmount), donation.convertedCurrency)}
                                 </span>
                                 <span
-                                  className={`text-xs px-2 py-0.5 rounded-full capitalize ${getTypeBadgeClass(
+                                  className={`type-caption px-2 py-0.5 rounded-full capitalize ${getTypeBadgeClass(
                                     donation.type
                                   )}`}
                                 >
@@ -171,7 +171,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                                 {donation.charity_name && ` • ${donation.charity_name}`}
                               </p>
                               {donation.notes && (
-                                <p className="text-xs text-muted-foreground mt-1 truncate">
+                                <p className="type-caption text-muted-foreground mt-1 truncate">
                                   {donation.notes}
                                 </p>
                               )}

@@ -186,7 +186,7 @@ export function NotificationSettings() {
             )}
             <div>
               <h3 className="font-semibold text-sm">Prayer Notifications</h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="type-caption text-muted-foreground">
                 {preferences.enabled
                   ? `${enabledCount} prayer${enabledCount !== 1 ? 's' : ''} enabled`
                   : 'Disabled'}
@@ -208,7 +208,7 @@ export function NotificationSettings() {
 
         {/* Info text */}
         {preferences.enabled && (
-          <p className="text-xs text-muted-foreground">
+          <p className="type-caption text-muted-foreground">
             Get notified at exact prayer times with reminders from authentic
             hadith
           </p>
@@ -233,7 +233,7 @@ export function NotificationSettings() {
                       )}
                       <div>
                         <p className="text-sm font-medium">{info.label}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="type-caption text-muted-foreground">
                           {info.description}
                         </p>
                       </div>
@@ -252,7 +252,7 @@ export function NotificationSettings() {
                           key={mins}
                           onClick={() => setPrayerMinutesBefore(prayerName, mins)}
                           disabled={loading}
-                          className={`min-h-touch rounded-control-sm border px-2 py-2 text-xs font-medium transition-colors ${
+                          className={`min-h-touch rounded-control-sm border px-2 py-2 type-caption font-medium transition-colors ${
                             setting.minutesBefore === mins
                               ? 'border-primary bg-primary/10 text-primary'
                               : 'border-border bg-background text-muted-foreground hover:border-primary/50'
@@ -296,7 +296,7 @@ export function NotificationSettings() {
 
         {/* iOS PWA reminder - only for browser, not native app */}
         {isIOS() && !Capacitor.isNativePlatform() && preferences.enabled && (
-          <div className="flex items-start gap-2 rounded-control border border-border-subtle bg-teal-muted p-3 text-xs text-teal">
+          <div className="flex items-start gap-2 rounded-control border border-border-subtle bg-teal-muted p-3 type-caption text-teal">
             <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="font-medium">iOS Tip</p>

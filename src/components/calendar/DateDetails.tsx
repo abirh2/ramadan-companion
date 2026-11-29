@@ -29,7 +29,7 @@ export function DateDetails({ date }: DateDetailsProps) {
     <section aria-labelledby="date-details-title" className="rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5">
       <div className="flex items-center justify-between gap-3">
         <h2 id="date-details-title" className="text-base font-semibold text-text-primary">Date details</h2>
-        {date.isToday && <span className="text-xs font-semibold text-teal">Today</span>}
+        {date.isToday && <span className="type-caption font-semibold text-teal">Today</span>}
       </div>
       <div className="mt-4 space-y-4">
         <div>

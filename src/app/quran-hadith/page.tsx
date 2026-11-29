@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useMemo, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { ArrowLeft, BookOpen, Heart, Share2, Loader2, ScrollText, Copy, Check } from 'lucide-react'
+import { BookOpen, Heart, Share2, Loader2, ScrollText, Copy, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useQuranOfTheDay } from '@/hooks/useQuranOfTheDay'
 import { useQuranFavorites } from '@/hooks/useQuranFavorites'
@@ -17,6 +16,7 @@ import { FeedbackButton } from '@/components/FeedbackButton'
 import type { QuranFavoriteData } from '@/types/quran.types'
 import type { HadithFavoriteData, HadithLanguageId } from '@/types/hadith.types'
 import { HADITH_LANGUAGES } from '@/types/hadith.types'
+import { BackLink } from '@/components/BackLink'
 
 function QuranHadithContent() {
   const { 
@@ -257,14 +257,7 @@ function QuranHadithContent() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Link 
-          href="/more"
-          className="type-nav mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-text-secondary transition-colors hover:text-text-primary"
-          aria-label="Navigate back to More"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to More
-        </Link>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Daily Quran &amp; Hadith</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">Today’s selected ayah and hadith</p>
       </header>
@@ -396,7 +389,7 @@ function QuranHadithContent() {
 
                 {/* Surah Info Card */}
                 <div className="bg-muted/30 rounded-lg p-4 space-y-2">
-                  <h3 className="font-semibold text-sm">About this Surah</h3>
+                  <h2 className="font-semibold text-sm">About this Surah</h2>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground">Name</p>
@@ -563,7 +556,7 @@ function QuranHadithContent() {
 
                 {/* Hadith Info Card */}
                 <div className="bg-muted/30 rounded-lg p-4 space-y-3">
-                  <h3 className="font-semibold text-sm">About this Hadith</h3>
+                  <h2 className="font-semibold text-sm">About this Hadith</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div>
                       <p className="text-muted-foreground">Book</p>
@@ -584,14 +577,14 @@ function QuranHadithContent() {
                     </div>
                     <div>
                       <p className="text-muted-foreground">Status</p>
-                      <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getStatusColor(status || '')}`}>
+                      <span className={`inline-block px-2 py-1 rounded type-caption font-medium ${getStatusColor(status || '')}`}>
                         {status}
                       </span>
                     </div>
                   </div>
 
                   {/* Source Attribution */}
-                  <div className="border-t pt-3 space-y-1 text-xs text-muted-foreground">
+                  <div className="border-t pt-3 space-y-1 type-caption text-muted-foreground">
                     <p>
                       <span className="font-medium">Source:</span> HadithAPI ({book} — {bookWriter})
                     </p>

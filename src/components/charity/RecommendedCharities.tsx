@@ -25,7 +25,7 @@ export function RecommendedCharities() {
               We&apos;re working on bringing you a carefully curated collection of trusted Islamic charities
               and humanitarian organizations.
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="type-caption text-muted-foreground">
               This will include charities focused on education, medical aid, disaster relief, orphan support,
               and more - all verified and easy to support.
             </p>

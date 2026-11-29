@@ -1,7 +1,6 @@
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { ChapterSelector } from '@/components/hadith/ChapterSelector'
 import { notFound } from 'next/navigation'
+import { BackLink } from '@/components/BackLink'
 
 interface PageProps {
   params: Promise<{ bookSlug: string }>
@@ -41,14 +40,7 @@ export default async function BookChaptersPage({ params }: PageProps) {
   return (
     <div className="container mx-auto px-4 py-6 max-w-6xl">
       <div className="mb-6">
-        <Link 
-          href="/hadith" 
-          className="mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-muted-foreground transition-colors hover:text-foreground"
-          aria-label="Navigate back to hadith browser"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span className="text-sm">Back to Collections</span>
-        </Link>
+        <BackLink href="/hadith" label="Collections" />
         <h1 className="type-page-title">{headingLabel}</h1>
       </div>
 

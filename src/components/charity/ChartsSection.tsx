@@ -45,7 +45,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
   return (
     <div className="space-y-6">
       {/* Currency Note */}
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="type-caption text-muted-foreground text-center">
         All amounts shown in {preferredCurrency}
       </p>
 
@@ -60,11 +60,11 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
               <XAxis
                 dataKey="month"
-                className="text-xs"
+                className="type-caption"
                 tick={{ fill: 'var(--muted-foreground)' }}
               />
               <YAxis
-                className="text-xs"
+                className="type-caption"
                 tick={{ fill: 'var(--muted-foreground)' }}
                 tickFormatter={(value) => formatCurrency(value, preferredCurrency).replace(/\.\d+$/, '')}
               />
@@ -103,11 +103,11 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                 <XAxis
                   dataKey="month"
-                  className="text-xs"
+                  className="type-caption"
                   tick={{ fill: 'var(--muted-foreground)' }}
                 />
                 <YAxis
-                  className="text-xs"
+                  className="type-caption"
                   tick={{ fill: 'var(--muted-foreground)' }}
                   tickFormatter={(value) => `$${value}`}
                 />

@@ -160,6 +160,8 @@ export interface UsePrayerTimesResult {
   calculationSource: PrayerTimesSource // Indicates if times are from API or local calculation
   loading: boolean
   error: string | null
+  /** True when no location is known and none could be detected. Times are not guessed. */
+  locationNeeded?: boolean
   refetch: () => Promise<void>
   updateLocation: (lat: number, lng: number, city: string, type: LocationData['type']) => Promise<void>
   updateCalculationMethod: (method: CalculationMethodId) => Promise<void>

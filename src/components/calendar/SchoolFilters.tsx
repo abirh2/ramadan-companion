@@ -46,8 +46,8 @@ export function SchoolFilters({ filters, onFiltersChange }: SchoolFiltersProps) 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium">Filter by Branch</h3>
-        <span className="text-xs text-muted-foreground">
+        <h2 className="text-sm font-medium">Filter by Branch</h2>
+        <span className="type-caption text-muted-foreground">
           {enabledCount} of {totalCount} selected
         </span>
       </div>
@@ -70,7 +70,7 @@ export function SchoolFilters({ filters, onFiltersChange }: SchoolFiltersProps) 
                 {branch.name}
               </Label>
             </div>
-            <p className="text-xs text-muted-foreground ml-6">
+            <p className="type-caption text-muted-foreground ml-6">
               {branch.description}
             </p>
           </div>

@@ -8,10 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
-import { ArrowLeft, Bell, BellOff, Check, ExternalLink } from 'lucide-react';
+import { Bell, BellOff, Check, ExternalLink } from 'lucide-react';
 import { FeedbackButton } from '@/components/FeedbackButton';
 import { useNotifications } from '@/hooks/useNotifications';
 import type { PrayerName } from '@/types/notification.types';
+import { BackLink } from '@/components/BackLink'
 
 export default function ProfilePage() {
   const { user, profile, loading, refreshProfile } = useAuth();
@@ -76,15 +77,7 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push('/more')}
-          className="mb-3 -ml-2"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to More
-        </Button>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Profile</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">Update your account information and preferences</p>
       </header>
@@ -111,7 +104,7 @@ export default function ProfilePage() {
                   disabled
                   className="bg-muted"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="type-caption text-muted-foreground">
                   Email cannot be changed
                 </p>
               </div>
@@ -193,7 +186,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground mt-4">
+                <p className="type-caption text-muted-foreground mt-4">
                   You&apos;ll receive notifications at exact prayer times with
                   motivational reminders from authentic hadith.
                 </p>

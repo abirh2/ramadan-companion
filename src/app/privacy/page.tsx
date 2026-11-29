@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft } from 'lucide-react'
+import { BackLink } from '@/components/BackLink'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Deen Companion',
@@ -15,12 +15,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2">
-          <Link href="/more">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to More
-          </Link>
-        </Button>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Privacy Policy</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">
           Last updated: September 15, 2026
@@ -164,7 +159,7 @@ export default function PrivacyPage() {
               Questions about this policy:{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-primary hover:underline"
+                className="inline-block py-1 text-primary underline underline-offset-2 hover:no-underline"
               >
                 {CONTACT_EMAIL}
               </a>

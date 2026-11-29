@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { useHadithsByChapter } from '@/hooks/useHadithsByChapter'
+import { BackLink } from '@/components/BackLink'
 
 interface ReaderHeaderProps {
   bookSlug: string
@@ -22,14 +22,7 @@ export function ReaderHeader({ bookSlug, chapterNumber, bookNameDisplay }: Reade
 
   return (
     <header className="mb-4 border-b border-border-subtle pb-4">
-      <Link
-        href={`/hadith/${bookSlug}`}
-        className="mb-3 inline-flex min-h-touch items-center gap-2 rounded-control text-text-secondary transition-colors hover:text-teal"
-        aria-label="Navigate back to chapters"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span className="text-sm">Back to Chapters</span>
-      </Link>
+      <BackLink href={`/hadith/${bookSlug}`} label="Chapters" />
 
       {/* Breadcrumb — activatable links to the Hadith Browser and Chapter Browser */}
       <nav aria-label="Breadcrumb" className="mb-3">

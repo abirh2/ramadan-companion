@@ -8,33 +8,33 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <Link 
               href="/about" 
-              className="hover:text-foreground transition-colors"
+              className="inline-flex min-h-touch items-center transition-colors hover:text-foreground"
             >
               About
             </Link>
-            <span className="text-muted-foreground/50">•</span>
+            <span aria-hidden="true" className="text-muted-foreground/50">•</span>
             <Link 
               href="/about?tab=acknowledgements" 
-              className="hover:text-foreground transition-colors"
+              className="inline-flex min-h-touch items-center transition-colors hover:text-foreground"
             >
               Acknowledgements
             </Link>
-            <span className="text-muted-foreground/50">•</span>
+            <span aria-hidden="true" className="text-muted-foreground/50">•</span>
             <Link 
               href="/privacy" 
-              className="hover:text-foreground transition-colors"
+              className="inline-flex min-h-touch items-center transition-colors hover:text-foreground"
             >
               Privacy
             </Link>
-            <span className="text-muted-foreground/50">•</span>
+            <span aria-hidden="true" className="text-muted-foreground/50">•</span>
             <Link 
               href="/privacy/delete-account" 
-              className="hover:text-foreground transition-colors"
+              className="inline-flex min-h-touch items-center transition-colors hover:text-foreground"
             >
               Delete Account
             </Link>
           </div>
-          <p className="text-xs text-muted-foreground/70">
+          <p className="type-caption text-text-secondary">
             © {new Date().getFullYear()} Deen Companion
           </p>
         </div>

@@ -35,7 +35,7 @@ export function NavMenu() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'type-nav rounded-control px-3 py-2 text-text-secondary transition-colors hover:bg-surface-grouped hover:text-text-primary',
+              'type-nav inline-flex min-h-touch items-center rounded-control px-3 text-text-secondary transition-colors hover:bg-surface-grouped hover:text-text-primary',
               active && 'bg-teal-muted text-teal',
             )}
           >

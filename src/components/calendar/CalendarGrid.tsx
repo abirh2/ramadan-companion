@@ -87,7 +87,7 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
                 {primaryDay}
               </span>
               <span className={cn(
-                'mt-1 max-w-full truncate text-xs font-medium leading-tight text-text-tertiary',
+                'mt-1 max-w-full truncate type-caption font-medium leading-tight text-text-tertiary',
                 date.isSelected && 'text-white/75 dark:text-surface-feature-foreground/75'
               )}>
                 {secondaryDate}

@@ -45,7 +45,7 @@ export function SurahRow({ surah, bookmark, isFavorited }: SurahRowProps) {
             {surah.englishNameTranslation}
           </span>
         </span>
-        <span className="mt-0.5 flex items-center gap-2 text-xs text-text-tertiary">
+        <span className="mt-0.5 flex items-center gap-2 type-caption text-text-tertiary">
           <span>
             {surah.revelationType} · {surah.numberOfAyahs} Ayahs
           </span>

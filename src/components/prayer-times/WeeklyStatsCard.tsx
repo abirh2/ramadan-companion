@@ -65,7 +65,7 @@ export function WeeklyStatsCard({ statistics, loading, isAuthenticated }: Weekly
                 {thisWeekRate.toFixed(0)}%
               </p>
               {hasTrend && (
-                <span className="flex items-center text-xs font-normal">
+                <span className="flex items-center type-caption font-normal">
                   {trendDiff > 0 ? (
                     <>
                       <TrendingUp className="mr-0.5 h-3 w-3 text-success" />
@@ -101,7 +101,7 @@ export function WeeklyStatsCard({ statistics, loading, isAuthenticated }: Weekly
                 strokeLinecap="round"
               />
             </svg>
-            <span className="text-xs font-bold relative z-10">
+            <span className="type-caption font-bold relative z-10">
               {thisWeekRate.toFixed(0)}%
             </span>
           </div>

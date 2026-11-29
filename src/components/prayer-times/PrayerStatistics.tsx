@@ -189,7 +189,7 @@ export function PrayerStatistics({
                       style={{ width: `${progressPercentage}%` }}
                     />
                   </div>
-                  <p className="text-xs text-text-secondary">
+                  <p className="type-caption text-text-secondary">
                     Keep marking your prayers to unlock full {TIME_RANGE_OPTIONS.find(o => o.value === timeRange)?.label.toLowerCase()} insights! ({progressPercentage}% complete)
                   </p>
                 </div>
@@ -245,7 +245,7 @@ export function PrayerStatistics({
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                     <XAxis
                       dataKey="date"
-                      className="text-xs"
+                      className="type-caption"
                       tick={{ fill: 'var(--muted-foreground)' }}
                       tickFormatter={(value) => {
                         const date = new Date(value)
@@ -253,7 +253,7 @@ export function PrayerStatistics({
                       }}
                     />
                     <YAxis
-                      className="text-xs"
+                      className="type-caption"
                       tick={{ fill: 'var(--muted-foreground)' }}
                       domain={[0, 5]}
                       ticks={[0, 1, 2, 3, 4, 5]}

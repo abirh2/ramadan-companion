@@ -7,8 +7,9 @@ import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ArrowLeft, Linkedin, Mail, ExternalLink, Copy, Check, Smartphone, Monitor, Apple } from 'lucide-react'
+import { Linkedin, Mail, ExternalLink, Copy, Check, Smartphone, Monitor, Apple } from 'lucide-react'
 import { FeedbackButton } from '@/components/FeedbackButton'
+import { BackLink } from '@/components/BackLink'
 
 function AboutContent() {
   const router = useRouter()
@@ -33,15 +34,7 @@ function AboutContent() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push('/more')}
-          className="mb-3 -ml-2"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to More
-        </Button>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">About</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">The project, its sources, and the people behind it</p>
       </header>
@@ -112,7 +105,7 @@ function AboutContent() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <h3 className="font-semibold mb-2">About</h3>
+                  <h2 className="font-semibold mb-2">About</h2>
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     I&apos;m a software developer passionate about building meaningful technology that serves the Muslim community.
                     As a practicing Muslim, I understand the challenges of maintaining daily worship routines in our modern, 
@@ -121,7 +114,7 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Education</h3>
+                  <h2 className="font-semibold mb-2">Education</h2>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>
                       <span className="font-medium text-foreground">MSE in Computer and Information Science</span>
@@ -137,16 +130,16 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Professional Experience</h3>
+                  <h2 className="font-semibold mb-2">Professional Experience</h2>
                   <div className="text-sm text-muted-foreground">
                     <p>
                       <span className="font-medium text-foreground">Developer I</span>
                       <br />
                       FTI Consulting - Data & Analytics Software Solutions • New York City, NY
                       <br />
-                      <span className="text-xs">July 2025 - Present</span>
+                      <span className="type-caption">July 2025 - Present</span>
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed">
+                    <p className="mt-2 type-caption leading-relaxed">
                       Building full-stack web applications using React, Laravel, and modern testing frameworks 
                       to support client litigation and compliance projects.
                     </p>
@@ -154,18 +147,18 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Notable Projects</h3>
+                  <h2 className="font-semibold mb-2">Notable Projects</h2>
                   <div className="space-y-3 text-sm text-muted-foreground">
                     <div>
                       <p className="font-medium text-foreground">Langmates</p>
-                      <p className="text-xs leading-relaxed">
+                      <p className="type-caption leading-relaxed">
                         Led development of an AI-powered platform for K-12 language learning, integrating OpenAI APIs 
                         for multilingual conversations. Winner of the Norman Gross Senior Design Award.
                       </p>
                     </div>
                     <div>
                       <p className="font-medium text-foreground">BlissAlarm IoT Prayer Device</p>
-                      <p className="text-xs leading-relaxed">
+                      <p className="type-caption leading-relaxed">
                         Developed a full-stack hardware and software IoT device to notify users of Islamic prayer times. 
                         Created custom PCBA with WiFi MCU and wrote custom drivers for device peripherals.
                       </p>
@@ -187,7 +180,7 @@ function AboutContent() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <h3 className="font-semibold mb-2">Mission</h3>
+                  <h2 className="font-semibold mb-2">Mission</h2>
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     Deen Companion (formerly Ramadan Companion) is designed to help Muslims maintain their daily worship routines 
                     throughout the year. Our goal is to provide accurate, accessible tools for prayer times, 
@@ -196,7 +189,7 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Key Features (V1.2)</h3>
+                  <h2 className="font-semibold mb-2">Key Features (V1.2)</h2>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">•</span>
@@ -246,11 +239,11 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Technology Stack</h3>
+                  <h2 className="font-semibold mb-2">Technology Stack</h2>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-2">
                     Built with modern web technologies for performance, reliability, and user experience:
                   </p>
-                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                  <div className="grid grid-cols-2 gap-2 type-caption text-muted-foreground">
                     <div><span className="font-medium text-foreground">Frontend:</span> Next.js 15, React 19, TypeScript</div>
                     <div><span className="font-medium text-foreground">UI:</span> TailwindCSS, shadcn/ui, Lucide Icons</div>
                     <div><span className="font-medium text-foreground">Backend:</span> Next.js API Routes, Supabase</div>
@@ -263,7 +256,7 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Privacy-First Principles</h3>
+                  <h2 className="font-semibold mb-2">Privacy-First Principles</h2>
                   <ul className="space-y-1 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
                       <span className="text-primary">•</span>
@@ -285,7 +278,7 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-2">Roadmap (V1.3+)</h3>
+                  <h2 className="font-semibold mb-2">Roadmap (V1.3+)</h2>
                   <p className="text-sm text-muted-foreground">
                     Planned improvements include Islamic events countdown carousel, adhaan audio for prayer notifications,
                     expanded notification sound options,
@@ -308,7 +301,7 @@ function AboutContent() {
               <CardContent className="space-y-6">
                 {/* Benefits */}
                 <div>
-                  <h3 className="font-semibold mb-3">Why Install?</h3>
+                  <h2 className="font-semibold mb-3">Why Install?</h2>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">✓</span>
@@ -337,7 +330,7 @@ function AboutContent() {
                 <div className="rounded-grouped bg-surface-grouped/45 p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Apple className="h-5 w-5" />
-                    <h3 className="font-semibold">iOS (iPhone/iPad)</h3>
+                    <h2 className="font-semibold">iOS (iPhone/iPad)</h2>
                   </div>
                   <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
                     <li>Open this website in <strong className="text-foreground">Safari</strong></li>
@@ -346,7 +339,7 @@ function AboutContent() {
                     <li>Tap <strong className="text-foreground">&quot;Add&quot;</strong> in the top right corner</li>
                     <li>The app icon will appear on your home screen</li>
                   </ol>
-                  <p className="mt-3 text-xs text-warning">
+                  <p className="mt-3 type-caption text-warning">
                     Note: Installation must be done through Safari browser. Other browsers on iOS don&apos;t support app installation.
                   </p>
                 </div>
@@ -355,7 +348,7 @@ function AboutContent() {
                 <div className="rounded-grouped bg-surface-grouped/45 p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Smartphone className="h-5 w-5" />
-                    <h3 className="font-semibold">Android</h3>
+                    <h2 className="font-semibold">Android</h2>
                   </div>
                   <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
                     <li>Open this website in <strong className="text-foreground">Chrome</strong> or <strong className="text-foreground">Edge</strong></li>
@@ -364,7 +357,7 @@ function AboutContent() {
                     <li>Tap <strong className="text-foreground">&quot;Install&quot;</strong> to confirm</li>
                     <li>The app icon will appear in your app drawer and home screen</li>
                   </ol>
-                  <p className="text-xs text-muted-foreground mt-3">
+                  <p className="type-caption text-muted-foreground mt-3">
                     Tip: You may also see an automatic install banner at the bottom of the page after using the app a few times.
                   </p>
                 </div>
@@ -373,7 +366,7 @@ function AboutContent() {
                 <div className="rounded-grouped bg-surface-grouped/45 p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Monitor className="h-5 w-5" />
-                    <h3 className="font-semibold">Desktop (Chrome, Edge, Brave)</h3>
+                    <h2 className="font-semibold">Desktop (Chrome, Edge, Brave)</h2>
                   </div>
                   <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
                     <li>Look for the <strong className="text-foreground">install icon</strong> in the address bar (⊕ or 🔽)</li>
@@ -381,15 +374,15 @@ function AboutContent() {
                     <li>The app will open in its own window</li>
                     <li>Access it from your taskbar, dock, or applications folder</li>
                   </ol>
-                  <p className="text-xs text-muted-foreground mt-3">
+                  <p className="type-caption text-muted-foreground mt-3">
                     Alternative: Click the three-dot menu → &quot;Install Deen Companion&quot; or &quot;Create shortcut&quot;
                   </p>
                 </div>
 
                 {/* Troubleshooting */}
                 <div className="bg-muted/30 rounded-lg p-4">
-                  <h3 className="font-semibold mb-2 text-sm">Troubleshooting</h3>
-                  <div className="space-y-2 text-xs text-muted-foreground">
+                  <h2 className="font-semibold mb-2 text-sm">Troubleshooting</h2>
+                  <div className="space-y-2 type-caption text-muted-foreground">
                     <p>
                       <strong className="text-foreground">Don&apos;t see install option?</strong> Make sure you&apos;re using a supported browser (Safari on iOS, Chrome/Edge on Android/Desktop).
                     </p>
@@ -406,19 +399,19 @@ function AboutContent() {
                 <div className="rounded-grouped bg-surface-grouped/45 p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Smartphone className="h-5 w-5" />
-                    <h3 className="font-semibold">Native iOS & Android Apps</h3>
+                    <h2 className="font-semibold">Native iOS & Android Apps</h2>
                   </div>
                   <p className="text-sm text-muted-foreground mb-2">
                     Deen Companion also has native iOS and Android apps with additional capabilities including home screen widgets, native prayer notifications, and deeper system integration.
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="type-caption text-muted-foreground">
                     Contact the developer for access to the iOS TestFlight or Android beta while public store listings are pending.
                   </p>
                 </div>
 
                 {/* After Installation */}
                 <div>
-                  <h3 className="font-semibold mb-2">After Installation</h3>
+                  <h2 className="font-semibold mb-2">After Installation</h2>
                   <p className="text-sm text-muted-foreground">
                     Once installed, you can launch Deen Companion directly from your home screen or app drawer. 
                     The app will remember your preferences. Some features require an internet connection.
@@ -440,74 +433,74 @@ function AboutContent() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div>
-                  <h3 className="font-semibold mb-3">APIs & Data Sources</h3>
+                  <h2 className="font-semibold mb-3">APIs & Data Sources</h2>
                   <div className="space-y-3 text-sm">
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">AlAdhan API</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Prayer times, Hijri calendar, and Qibla direction calculations
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Community-driven. Accuracy varies by region. Always verify with local mosque.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">AlQuran Cloud API</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Quran text and translations in multiple languages
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Translations are interpretations. Consult qualified scholars for detailed understanding.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">HadithAPI.com</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Authentic hadith collections (Sahih Bukhari & Sahih Muslim) with English translations
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Check authentication grades and chains. Verify with Islamic scholars when needed.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">OpenStreetMap Overpass API</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Mosque locations and facility information
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Community-contributed data. May be incomplete or outdated. Verify hours and locations.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Nominatim (OpenStreetMap)</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Geocoding and address search services
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Volunteer-run infrastructure with rate limits. Service availability may vary.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Geoapify</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Halal food and restaurant location data
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Community-contributed data. Always verify with the establishment before visiting.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Quran.com API</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Tafsir commentary resources in multiple languages
                       </p>
-                      <p className="text-xs text-warning">
+                      <p className="type-caption text-warning">
                         ⚠ Tafsir interpretations vary by scholar and school of thought. Consult qualified scholars.
                       </p>
                     </div>
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">fawazahmed0 Currency API</p>
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="type-caption text-muted-foreground mb-1">
                         Live currency exchange rates for the Zakat/charity tracker
                       </p>
                     </div>
@@ -519,8 +512,8 @@ function AboutContent() {
                     do not assert any permission we do not hold. See THIRD_PARTY_CONTENT.md
                     in the repository for the full release evidence record. */}
                 <div className="border-t pt-4">
-                  <h3 className="font-semibold mb-2">Content Credits &amp; Attributions</h3>
-                  <p className="text-xs text-muted-foreground mb-3">
+                  <h2 className="font-semibold mb-2">Content Credits &amp; Attributions</h2>
+                  <p className="type-caption text-muted-foreground mb-3">
                     We gratefully credit the sources of the religious texts, recitations, and map
                     data used in this app. Content is retrieved and displayed live from these
                     providers; each work remains the property of its respective author, translator,
@@ -531,7 +524,7 @@ function AboutContent() {
                     {/* Quran Arabic text */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Qur&apos;an — Arabic Text (Uthmani)</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Uthmani script (edition <span className="font-mono">quran-uthmani</span>) served via the
                         AlQuran Cloud API, curated by Tanzil.net and Quran Academy. Delivered under
                         AlQuran Cloud&apos;s terms with attribution to the text curators.
@@ -541,10 +534,10 @@ function AboutContent() {
                     {/* Translations */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Qur&apos;an — English Translations</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Retrieved and displayed live from the AlQuran Cloud API; attributed to each translator by name.
                       </p>
-                      <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+                      <ul className="mt-1 space-y-1 type-caption text-muted-foreground">
                         <li>
                           <span className="text-foreground">Marmaduke Pickthall</span>, <em>The Meaning of the Glorious Qur&apos;an</em>
                           {' '}— public domain (translator d. 1936).
@@ -570,7 +563,7 @@ function AboutContent() {
                     {/* Recitations */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Qur&apos;an — Audio Recitations</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Recitations by Mishary Rashid Alafasy, Mahmoud Khalil Al-Husary (Murattal &amp; Mujawwad),
                         Abu Bakr Ash-Shaatree, Maher Al-Muaiqly, and Muhammad Siddiq Al-Minshawi are streamed directly
                         from the Islamic Network (islamic.network) CDN for personal and educational listening.
@@ -581,7 +574,7 @@ function AboutContent() {
                     {/* Tafsir */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Tafsir (Commentary)</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Tafsir commentary is retrieved and displayed live from the
                         <span className="text-foreground"> Quran.com (Quran Foundation)</span> API under its
                         Developer Terms. Each tafsir (including Tafsir Ibn Kathir) remains the copyright of its
@@ -592,7 +585,7 @@ function AboutContent() {
                     {/* Hadith */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Hadith Collections</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Hadith text and translations served via HadithAPI.com. The underlying collections and
                         their translations remain the property of their respective authors and publishers.
                       </p>
@@ -601,7 +594,7 @@ function AboutContent() {
                     {/* Maps & location */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Maps &amp; Location Data</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Map data © OpenStreetMap contributors, available under the Open Database License (ODbL).
                         Mosque data via the OpenStreetMap Overpass API; geocoding via Nominatim; halal-food places
                         via Geoapify (data © OpenStreetMap contributors). Base map tiles © OpenStreetMap contributors.
@@ -611,7 +604,7 @@ function AboutContent() {
                     {/* Fonts */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Fonts</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Manrope and Noto Naskh Arabic, licensed under the SIL Open Font License 1.1.
                       </p>
                     </div>
@@ -619,7 +612,7 @@ function AboutContent() {
                     {/* Bundled content */}
                     <div className="border-l-2 border-primary/20 pl-3">
                       <p className="font-medium text-foreground">Duas, Adhkar &amp; 99 Names</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="type-caption text-muted-foreground">
                         Arabic supplications and the Names of Allah are drawn from the Qur&apos;an and hadith;
                         each dua cites its source. Transliterations and English renderings were compiled for this app.
                       </p>
@@ -628,8 +621,8 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-3">Open Source Libraries</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <h2 className="font-semibold mb-3">Open Source Libraries</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 type-caption">
                     <div className="p-2 rounded bg-muted/30">
                       <p className="font-medium text-foreground">Next.js (Vercel)</p>
                       <p className="text-muted-foreground">MIT License</p>
@@ -687,13 +680,13 @@ function AboutContent() {
                       <p className="text-muted-foreground">MIT License</p>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-3">
+                  <p className="type-caption text-muted-foreground mt-3">
                     We are deeply grateful to all open-source contributors whose work makes this app possible.
                   </p>
                 </div>
 
                 <div className="border-t pt-4">
-                  <h3 className="font-semibold mb-3">Important Disclaimers</h3>
+                  <h2 className="font-semibold mb-3">Important Disclaimers</h2>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p className="flex items-start gap-2">
                       <span className="mt-1 text-warning">⚠</span>

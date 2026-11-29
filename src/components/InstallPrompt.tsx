@@ -212,75 +212,51 @@ export function InstallPrompt() {
     )
   }
 
-  // Render Desktop/Android Chrome banner - standard install button
+  // Render Desktop/Android Chrome banner: one compact row, caption from sm: up
   if (deferredPrompt) {
     return (
-      <div 
+      <div
         className="app-install-prompt fixed left-0 right-0 z-50 animate-in slide-in-from-bottom duration-300"
-        role="dialog"
-        aria-label="Install app prompt"
+        role="region"
+        aria-label="Install app"
       >
         <div className="border-t border-border-subtle bg-surface-elevated shadow-low">
-          <div className="mx-auto max-w-4xl px-4 py-4">
-            <div className="flex items-center gap-4">
-              {/* App Icon */}
-              <div className="shrink-0">
-                <Image
-                  src="/icon-192.png" 
-                  alt="Deen Companion" 
-                  width={48}
-                  height={48}
-                  className="size-12 rounded-control"
-                />
-              </div>
-
-              {/* Message */}
-              <div className="min-w-0 flex-1">
-                <h3 className="type-body font-semibold text-text-primary">
-                  Install Deen Companion
-                </h3>
-                <p className="type-caption text-text-secondary">
-                  Add to home screen for offline access and faster loading
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDismiss}
-                  aria-label="Dismiss install prompt"
-                >
-                  Not Now
-                </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleInstall}
-                  disabled={isInstalling}
-                  aria-label="Install app"
-                >
-                  <Download className="size-4" aria-hidden="true" />
-                  Install
-                </Button>
-              </div>
-
-              {/* Close Button (mobile) */}
-              <button
-                onClick={handleDismiss}
-                className="flex size-touch shrink-0 items-center justify-center rounded-control-sm text-text-secondary hover:bg-surface-grouped sm:hidden"
-                aria-label="Close install prompt"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
+          <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-2">
+            <Image
+              src="/icon-192.png"
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 shrink-0 rounded-control"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="type-body truncate font-semibold text-text-primary">Install Deen Companion</p>
+              <p className="type-caption hidden text-text-secondary sm:block">
+                Add to home screen for offline access and faster loading
+              </p>
             </div>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleInstall}
+              disabled={isInstalling}
+              className="min-h-touch shrink-0"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Install
+            </Button>
+            <button
+              onClick={handleDismiss}
+              className="flex size-touch shrink-0 items-center justify-center rounded-control-sm text-text-secondary hover:bg-surface-grouped"
+              aria-label="Dismiss install prompt"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
     )
   }
-
   return null
 }
 

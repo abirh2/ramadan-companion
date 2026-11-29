@@ -117,7 +117,7 @@ export function PrayerTimesSettings({
                 <SelectItem key={method.id} value={method.id}>
                   {method.name}
                   {method.description && (
-                    <span className="text-xs text-muted-foreground"> - {method.description}</span>
+                    <span className="type-caption text-muted-foreground"> - {method.description}</span>
                   )}
                 </SelectItem>
               ))}
@@ -139,12 +139,12 @@ export function PrayerTimesSettings({
               {MADHABS.map((madhabOption) => (
                 <SelectItem key={madhabOption.id} value={madhabOption.id}>
                   {madhabOption.name}
-                  <span className="text-xs text-muted-foreground"> - {madhabOption.description}</span>
+                  <span className="type-caption text-muted-foreground"> - {madhabOption.description}</span>
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">
+          <p className="type-caption text-muted-foreground">
             Affects Asr prayer time only. Hanafi madhab uses a later Asr time.
           </p>
         </div>
@@ -207,7 +207,7 @@ export function PrayerTimesSettings({
 
           {/* Search Error */}
           {searchError && (
-            <p className="text-xs text-destructive">{searchError}</p>
+            <p className="type-caption text-destructive">{searchError}</p>
           )}
 
           {/* City Results */}
@@ -227,7 +227,7 @@ export function PrayerTimesSettings({
         </div>
 
         {/* Help Text */}
-        <p className="text-xs text-muted-foreground">
+        <p className="type-caption text-muted-foreground">
           Prayer times will update automatically when you change location or calculation method.
         </p>
       </CardContent>

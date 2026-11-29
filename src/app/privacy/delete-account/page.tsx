@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { LoginModal } from '@/components/auth/LoginModal'
@@ -16,8 +15,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { ArrowLeft, Mail, Trash2 } from 'lucide-react'
+import { Mail, Trash2 } from 'lucide-react'
 import { clearLocalUserData } from '@/lib/clearLocalUserData'
+import { BackLink } from '@/components/BackLink'
 
 const CONTACT_EMAIL = 'abirh@alumni.upenn.edu'
 const CONFIRM_TEXT = 'DELETE'
@@ -69,12 +69,7 @@ export default function DeleteAccountPage() {
   return (
     <div className="container mx-auto px-4 py-6 max-w-4xl">
       <div className="mb-6">
-        <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2">
-          <Link href="/privacy">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Privacy Policy
-          </Link>
-        </Button>
+        <BackLink href="/privacy" label="Privacy Policy" />
         <h1 className="text-3xl font-bold">Delete your Deen Companion account and data</h1>
         <p className="text-muted-foreground mt-2">
           Request permanent deletion of your account and associated cloud data.

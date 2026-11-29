@@ -40,7 +40,7 @@ export function CompactPreferencesCard({
             variant="ghost"
             size="sm"
             onClick={onEditClick}
-            className="text-xs font-bold text-primary hover:text-primary/80 h-auto p-1"
+            className="type-caption font-bold text-primary hover:text-primary/80 h-auto p-1"
           >
             EDIT ALL
           </Button>

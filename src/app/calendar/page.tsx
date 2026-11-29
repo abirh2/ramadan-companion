@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useCalendar } from '@/hooks/useCalendar'
 import { useIslamicEvents } from '@/hooks/useIslamicEvents'
 import { CalendarControls } from '@/components/calendar/CalendarControls'
@@ -9,8 +8,9 @@ import { IslamicCalendar } from '@/components/calendar/IslamicCalendar'
 import { CalendarSidebar } from '@/components/calendar/CalendarSidebar'
 import { TodayHeader } from '@/components/calendar/TodayHeader'
 import { UpcomingEvents } from '@/components/calendar/UpcomingEvents'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { FeedbackButton } from '@/components/FeedbackButton'
+import { BackLink } from '@/components/BackLink'
 
 export default function CalendarPage() {
   const {
@@ -43,14 +43,7 @@ export default function CalendarPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
       <header>
-        <Link 
-          href="/more"
-          className="type-nav inline-flex min-h-11 items-center gap-2 text-text-secondary transition-colors hover:text-text-primary focus-visible:rounded-control-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
-          aria-label="Navigate back to More"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to More
-        </Link>
+        <BackLink href="/more" label="More" />
         <h1 className="mt-2 type-page-title text-text-primary">Islamic Calendar</h1>
       </header>
 

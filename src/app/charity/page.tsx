@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { ArrowLeft, Loader2, Plus } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ProtectedFeature } from '@/components/auth/ProtectedFeature'
@@ -17,6 +16,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { formatCurrency } from '@/lib/currency'
 import type { Donation, DonationFormData } from '@/types/donation.types'
+import { BackLink } from '@/components/BackLink'
 import {
   Dialog,
   DialogContent,
@@ -100,14 +100,7 @@ export default function CharityPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
-        <Link
-          href="/more"
-          className="type-nav mb-3 inline-flex min-h-11 items-center gap-2 text-text-secondary transition-colors hover:text-text-primary"
-          aria-label="Navigate back to More"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to More
-        </Link>
+        <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Charity</h1>
         <p className="type-body-secondary mt-2 text-text-secondary">Giving, simplified.</p>
       </header>

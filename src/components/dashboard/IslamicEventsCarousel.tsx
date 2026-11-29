@@ -127,7 +127,7 @@ function GenericEventCard({ event }: { event: IslamicEventWithCountdown }) {
             <p className="text-3xl font-bold">{event.arabicName}</p>
             <p className="text-sm opacity-70">{event.description}</p>
             {isMultiDay && (
-              <p className="text-xs opacity-50">Ends {formatDate(event.endDate)}</p>
+              <p className="type-caption opacity-50">Ends {formatDate(event.endDate)}</p>
             )}
           </>
         ) : isPast ? (
@@ -140,7 +140,7 @@ function GenericEventCard({ event }: { event: IslamicEventWithCountdown }) {
               <p className="text-xs uppercase tracking-wider mb-1 opacity-70">Starts in</p>
               <p className="text-3xl font-bold tabular-nums">{pluralDays(event.daysUntil)}</p>
             </div>
-            <p className="text-xs opacity-60">{formatDate(event.startDate)}</p>
+            <p className="type-caption opacity-60">{formatDate(event.startDate)}</p>
           </>
         )}
       </CardContent>
@@ -193,7 +193,7 @@ function RamadanEventCard() {
               {countdown.timeUntilEvent ?? '—'}
             </p>
           </div>
-          <p className="text-xs opacity-60">
+          <p className="type-caption opacity-60">
             {countdown.ramadanStartDate
               ? `Expected: ${formatDate(countdown.ramadanStartDate)} · Adjust in Settings`
               : 'Adjust in Settings'}
@@ -264,7 +264,7 @@ function DailyMotivationCard() {
         <p className="text-sm leading-relaxed font-medium text-foreground">
           &ldquo;{reminder.text}&rdquo;
         </p>
-        <p className="text-xs text-muted-foreground">{reminder.source}</p>
+        <p className="type-caption text-muted-foreground">{reminder.source}</p>
       </CardContent>
     </Card>
   )
@@ -316,7 +316,7 @@ export function IslamicEventsCarousel() {
       <Card className="rounded-3xl shadow-md border-accent/30" aria-live="polite">
         <CardContent className="py-6 text-center space-y-2">
           <p className="text-sm text-muted-foreground">Unable to load events</p>
-          <p className="text-xs text-muted-foreground">Check your connection and try refreshing</p>
+          <p className="type-caption text-muted-foreground">Check your connection and try refreshing</p>
         </CardContent>
       </Card>
     )

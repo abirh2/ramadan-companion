@@ -162,7 +162,7 @@ describe('usePrayerTimes', () => {
     expect(result.current.error).toBeNull()
   })
 
-  it('should use default location when no location is available', async () => {
+  it('should ask for a location instead of guessing when none is available', async () => {
     ;(locationUtils.getUserLocation as jest.Mock).mockReturnValue(null)
     ;(locationUtils.requestGeolocation as jest.Mock).mockResolvedValue(null)
 
@@ -172,7 +172,9 @@ describe('usePrayerTimes', () => {
       expect(result.current.loading).toBe(false)
     })
 
-    expect(result.current.location).toEqual(locationUtils.MECCA_COORDS)
+    expect(result.current.locationNeeded).toBe(true)
+    expect(result.current.location).toBeNull()
+    expect(result.current.prayerTimes).toBeNull()
   })
 
   it('should update calculation method', async () => {

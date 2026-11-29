@@ -28,7 +28,7 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
           {/* Sahih - Authentic */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-success-muted px-2 py-1 text-xs font-medium text-success">
+              <span className="rounded-full bg-success-muted px-2 py-1 type-caption font-medium text-success">
                 Sahih
               </span>
               <span className="text-sm font-semibold">صحيح - Authentic</span>
@@ -43,7 +43,7 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
           {/* Hasan - Good */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-teal-muted px-2 py-1 text-xs font-medium text-teal">
+              <span className="rounded-full bg-teal-muted px-2 py-1 type-caption font-medium text-teal">
                 Hasan
               </span>
               <span className="text-sm font-semibold">حسن - Good</span>
@@ -58,7 +58,7 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
           {/* Da'eef - Weak */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-warning-muted px-2 py-1 text-xs font-medium text-warning">
+              <span className="rounded-full bg-warning-muted px-2 py-1 type-caption font-medium text-warning">
                 Da&apos;eef
               </span>
               <span className="text-sm font-semibold">ضعيف - Weak</span>
@@ -72,7 +72,7 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
 
           {/* Footer Note */}
           <div className="pt-4 border-t">
-            <p className="text-xs text-muted-foreground italic">
+            <p className="type-caption text-muted-foreground italic">
               Note: These gradings are scholarly assessments by hadith experts (muhaddithin) 
               who carefully evaluated the chain of narration and narrator reliability. 
               Understanding these classifications helps Muslims appreciate the rigorous 

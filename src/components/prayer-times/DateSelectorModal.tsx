@@ -182,7 +182,7 @@ export function DateSelectorModal({
             <div className="space-y-1 rounded-grouped bg-surface-grouped p-3">
               <p className="text-sm font-medium">{dateTimes.gregorianDate}</p>
               {dateTimes.hijriDate && (
-                <p className="text-xs text-muted-foreground">{dateTimes.hijriDate}</p>
+                <p className="type-caption text-muted-foreground">{dateTimes.hijriDate}</p>
               )}
             </div>
           )}
@@ -215,7 +215,7 @@ export function DateSelectorModal({
                       <Clock className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm font-medium">{prayer}</span>
                       {prayer === 'Sunrise' && (
-                        <span className="text-xs text-muted-foreground">(Not a prayer)</span>
+                        <span className="type-caption text-muted-foreground">(Not a prayer)</span>
                       )}
                     </div>
                     <span className="text-sm font-semibold">

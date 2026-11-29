@@ -19,7 +19,6 @@ import {
   getUserLocation,
   requestGeolocation,
   saveLocationToStorage,
-  MECCA_COORDS,
   getStoredLocation,
   getLocationSilently,
   calculateDistance,
@@ -131,6 +130,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
     calculationSource: PrayerTimesSource
     loading: boolean
     error: string | null
+    locationNeeded: boolean
   }>({
     prayerTimes: null,
     tomorrowPrayerTimes: null,
@@ -142,6 +142,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
     calculationSource: null,
     loading: true,
     error: null,
+    locationNeeded: false,
   })
 
   const isFetchingRef = useRef(false)
@@ -312,8 +313,21 @@ export function usePrayerTimes(): UsePrayerTimesResult {
             'detected'
           )
         } else {
-          // Fall back to Mecca
-          location = MECCA_COORDS
+          // No place known: ask for one instead of showing times for a guess.
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current)
+            intervalRef.current = null
+          }
+          setState((prev) => ({
+            ...prev,
+            prayerTimes: null,
+            nextPrayer: null,
+            location: null,
+            loading: false,
+            error: null,
+            locationNeeded: true,
+          }))
+          return
         }
       }
 
@@ -440,6 +454,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
         calculationSource,
         loading: false,
         error: null,
+        locationNeeded: false,
       })
 
       // Cache app-calculated prayer occurrences for native widgets. The native
@@ -577,6 +592,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
           location: newLocation,
           loading: false,
           error: null,
+          locationNeeded: false,
         }))
 
         syncNativePrayerCache(prayerTimes, newLocation, method, madhab, timezone)

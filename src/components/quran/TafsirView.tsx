@@ -168,7 +168,7 @@ export function TafsirView({
             <p className="text-sm text-muted-foreground max-w-md">
               This tafsir is not available for this ayah. Please select a different tafsir above.
             </p>
-            <p className="text-xs text-muted-foreground/70">
+            <p className="type-caption text-muted-foreground/70">
               Try: Ibn Kathir (default), Ma&apos;arif al-Qur&apos;an, or Tafsir Muyassar
             </p>
           </div>

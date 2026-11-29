@@ -51,19 +51,19 @@ export function ImportantDatesList({ dates, onDateClick }: ImportantDatesListPro
                 {date.name}
               </h4>
               {date.nameAr && (
-                <p className="text-xs text-muted-foreground mt-0.5 rtl">
+                <p className="type-caption text-muted-foreground mt-0.5 rtl">
                   {date.nameAr}
                 </p>
               )}
-              <p className="text-xs font-medium mt-1">
+              <p className="type-caption font-medium mt-1">
                 {date.hijriDate.day}th day of the month
               </p>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+              <p className="type-caption text-muted-foreground mt-1 line-clamp-2">
                 {date.description}
               </p>
               <div className="flex items-center gap-2 mt-2">
                 <span className={cn(
-                  'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium',
+                  'inline-flex items-center px-2 py-0.5 rounded type-caption font-medium',
                   date.significance === 'high' && 'bg-gold-muted text-gold',
                   date.significance === 'medium' && 'bg-teal-muted text-teal',
                   date.significance === 'low' && 'bg-surface-elevated text-text-secondary'
