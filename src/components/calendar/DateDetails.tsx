@@ -1,16 +1,20 @@
 'use client'
 
+import { SheetTitle } from '@/components/ui/sheet'
 import type { CalendarDate } from '@/types/calendar.types'
 
 interface DateDetailsProps {
   date: CalendarDate | null
+  inSheet?: boolean
 }
 
-export function DateDetails({ date }: DateDetailsProps) {
+export function DateDetails({ date, inSheet }: DateDetailsProps) {
+  const Title = inSheet ? SheetTitle : 'h2'
+  const titleId = inSheet ? undefined : 'date-details-title'
   if (!date) {
     return (
-      <section aria-labelledby="date-details-title" className="rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5">
-        <h2 id="date-details-title" className="text-base font-semibold text-text-primary">Date details</h2>
+      <section aria-labelledby={titleId} className={`rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5${inSheet ? ' pt-12' : ''}`}>
+        <Title id={titleId} className="text-base font-semibold text-text-primary">Date details</Title>
         <p className="mt-2 type-body-secondary text-text-secondary">Select a date to see its Gregorian and Hijri details.</p>
       </section>
     )
@@ -26,9 +30,9 @@ export function DateDetails({ date }: DateDetailsProps) {
   }
 
   return (
-    <section aria-labelledby="date-details-title" className="rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5">
+    <section aria-labelledby={titleId} className={`rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5${inSheet ? ' pt-12' : ''}`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 id="date-details-title" className="text-base font-semibold text-text-primary">Date details</h2>
+        <Title id={titleId} className="text-base font-semibold text-text-primary">Date details</Title>
         {date.isToday && <span className="type-caption font-semibold text-teal">Today</span>}
       </div>
       <div className="mt-4 space-y-4">

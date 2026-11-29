@@ -17,7 +17,9 @@ export function CalendarSidebar({
 }: CalendarSidebarProps) {
   return (
     <aside className="w-full space-y-4 lg:w-80" aria-label="Selected date and calendar options">
-      <DateDetails date={selectedDate} />
+      <div className="hidden lg:block">
+        <DateDetails date={selectedDate} />
+      </div>
       <details className="group rounded-grouped border border-border-subtle bg-surface-primary">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal [&::-webkit-details-marker]:hidden">
           Event filters

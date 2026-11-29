@@ -64,13 +64,17 @@ describe('Calendar experience', () => {
     expect(screen.getByText('10 Sep')).toBeInTheDocument()
   })
 
-  it('renders today as a typographic Gregorian and Hijri pairing with correct Arabic direction', () => {
+  it('shows only the Hijri day in the Gregorian grid and marks day 1 of a Hijri month', () => {
+    const first = { ...dates[0], hijri: { ...dates[0].hijri, day: 1 } }
+    const { container } = render(<GregorianCalendar dates={[first]} onDateSelect={jest.fn()} />)
+    expect(screen.queryByText(/Rabīʿ/)).not.toBeInTheDocument()
+    expect(container.querySelector('.bg-gold.w-0\\.5')).toBeInTheDocument()
+  })
+  it('renders today as one compact Gregorian and Hijri line', () => {
     render(<TodayHeader date={dates[0]} />)
 
-    expect(screen.getByText('September 10, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Thu, Sep 10')).toBeInTheDocument()
     expect(screen.getByText('28 Rabīʿ al-awwal 1448')).toBeInTheDocument()
-    expect(screen.getByText('رَبِيع الْأَوَّل')).toHaveAttribute('dir', 'rtl')
-    expect(screen.getByText('رَبِيع الْأَوَّل')).toHaveAttribute('lang', 'ar')
   })
 
   it('presents upcoming app events as a compact chronological list', () => {

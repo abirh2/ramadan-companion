@@ -8,9 +8,13 @@ import { IslamicCalendar } from '@/components/calendar/IslamicCalendar'
 import { CalendarSidebar } from '@/components/calendar/CalendarSidebar'
 import { TodayHeader } from '@/components/calendar/TodayHeader'
 import { UpcomingEvents } from '@/components/calendar/UpcomingEvents'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { BackLink } from '@/components/BackLink'
+import { DateDetails } from '@/components/calendar/DateDetails'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
+import type { CalendarDate } from '@/types/calendar.types'
 
 export default function CalendarPage() {
   const {
@@ -31,6 +35,12 @@ export default function CalendarPage() {
     setSchoolFilters,
   } = useCalendar()
   const upcoming = useIslamicEvents()
+  const [sheetOpen, setSheetOpen] = useState(false)
+  // Below lg the details card sits under the fold, so open it as a sheet instead.
+  const handleSelect = (date: CalendarDate) => {
+    selectDate(date)
+    if (window.matchMedia?.('(max-width: 1023px)').matches) setSheetOpen(true)
+  }
 
   const firstDate = calendarDates[0]
   const lastDate = calendarDates.at(-1)
@@ -47,13 +57,13 @@ export default function CalendarPage() {
         <h1 className="mt-2 type-page-title text-text-primary">Islamic Calendar</h1>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-5">
         <TodayHeader date={todayDate} error={error} />
       </div>
 
-      <div className="mt-8 flex flex-col gap-5 lg:flex-row lg:items-start">
-        <section className="-mx-4 min-w-0 flex-1 border-y border-border-subtle bg-surface-primary sm:mx-0 sm:rounded-grouped sm:border sm:p-5" aria-label="Month calendar">
-          <div className="px-3 pt-3 sm:p-0">
+      <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start">
+        <section className="min-w-0 flex-1 rounded-grouped border border-border-subtle bg-surface-primary p-3 sm:p-5" aria-label="Month calendar">
+          <div>
             <CalendarControls
               view={view}
               currentMonth={currentMonth}
@@ -91,9 +101,9 @@ export default function CalendarPage() {
           {!loading && !error && (
             <div className="mt-5 sm:mt-5">
               {view === 'gregorian' ? (
-                <GregorianCalendar dates={calendarDates} onDateSelect={selectDate} />
+                <GregorianCalendar dates={calendarDates} onDateSelect={handleSelect} />
               ) : (
-                <IslamicCalendar dates={calendarDates} onDateSelect={selectDate} />
+                <IslamicCalendar dates={calendarDates} onDateSelect={handleSelect} />
               )}
             </div>
           )}
@@ -108,6 +118,11 @@ export default function CalendarPage() {
         )}
       </div>
 
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="overflow-y-auto p-4 lg:hidden" aria-describedby={undefined}>
+          <DateDetails date={selectedDate} inSheet />
+        </SheetContent>
+      </Sheet>
       <div className="mt-10">
         <UpcomingEvents events={upcoming.events} loading={upcoming.loading} error={upcoming.error} />
       </div>

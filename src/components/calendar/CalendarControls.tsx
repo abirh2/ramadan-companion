@@ -79,7 +79,7 @@ export function CalendarControls({
           <h2 className="truncate text-lg font-semibold tracking-[-0.015em] text-text-primary sm:text-xl">
             {getMonthName()} {currentYear}
           </h2>
-          {secondaryLabel && <p className="mt-0.5 truncate type-caption text-text-tertiary">{secondaryLabel}</p>}
+          {secondaryLabel && <p className="mt-0.5 text-balance type-caption text-text-tertiary">{secondaryLabel}</p>}
         </div>
 
         <Button

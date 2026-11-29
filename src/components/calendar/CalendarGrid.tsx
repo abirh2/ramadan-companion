@@ -60,7 +60,7 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
 
           const primaryDay = view === 'gregorian' ? date.gregorian.day : date.hijri.day
           const secondaryDate = view === 'gregorian'
-            ? `${date.hijri.day} ${date.hijri.monthName.split(' ')[0]}`
+            ? String(date.hijri.day)
             : `${date.gregorian.day} ${date.gregorian.monthName.slice(0, 3)}`
 
           return (
@@ -77,6 +77,9 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
               aria-label={getAccessibleLabel(date)}
               aria-pressed={date.isSelected}
             >
+              {date.hijri.day === 1 && (
+                <span className="absolute inset-y-2 left-0 w-0.5 bg-gold" aria-hidden="true" />
+              )}
               {date.isToday && (
                 <span className={cn('absolute inset-x-2 top-0 h-0.5 bg-teal', date.isSelected && 'bg-white/80')} aria-hidden="true" />
               )}
@@ -107,9 +110,10 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-3 pb-3 type-caption text-text-tertiary sm:px-0 sm:pb-0" aria-label="Calendar legend">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 type-caption text-text-tertiary" aria-label="Calendar legend">
         <span className="inline-flex items-center gap-2"><span className="h-0.5 w-3 bg-teal" aria-hidden="true" />Today</span>
         <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />Islamic event</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-0.5 bg-gold" aria-hidden="true" />New Hijri month</span>
       </div>
     </div>
   )
