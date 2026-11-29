@@ -224,7 +224,10 @@ export function NearbyExperience({
       <section className="mt-5" aria-label="Choose search location">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
-            <LocationSearch onLocationSelect={onLocationSelect} />
+            <LocationSearch
+              onLocationSelect={onLocationSelect}
+              emptyTitle={!loading && !location ? `Find ${mode === 'mosques' ? 'mosques' : 'halal food'} near you` : undefined}
+            />
           </div>
           <NearbyFilters
             mode={mode}
@@ -244,15 +247,6 @@ export function NearbyExperience({
               <div key={item} className="h-20 animate-pulse rounded-grouped bg-surface-grouped motion-reduce:animate-none" />
             ))}
           </div>
-        </div>
-      )}
-
-      {!loading && !location && (
-        <div className="mt-6 rounded-grouped border border-border-subtle bg-surface-grouped px-5 py-6" role="status">
-          <p className="font-medium text-text-primary">Choose a location to see what is nearby</p>
-          <p className="type-body-secondary mt-1 text-text-secondary">
-            Search for a city or use your current location above.
-          </p>
         </div>
       )}
 

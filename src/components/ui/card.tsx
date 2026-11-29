@@ -11,6 +11,7 @@ const cardVariants = cva(
         default: "rounded-surface border-border-subtle bg-surface-primary shadow-none",
         grouped: "rounded-grouped border-border-subtle bg-surface-grouped shadow-none",
         elevated: "rounded-surface border-border-subtle bg-surface-elevated shadow-low",
+        flat: "rounded-none border-x-0 border-b-0 border-border-subtle bg-transparent shadow-none first:border-t-0 first:pt-0 [&>[data-slot]]:px-0",
         feature: "rounded-feature border-transparent bg-surface-feature text-surface-feature-foreground shadow-feature",
       },
     },

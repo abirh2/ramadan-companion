@@ -99,7 +99,7 @@ export default function MorePage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
-      <header className="mb-8">
+      <header className="mb-8 pt-14">
         <h1 className="type-page-title text-text-primary">More</h1>
         <p className="type-body-secondary mt-2 max-w-[42ch] text-text-secondary">The rest of your companion, organized in one place.</p>
       </header>

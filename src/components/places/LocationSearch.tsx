@@ -8,9 +8,11 @@ import { geocodeCity, requestGeolocation } from '@/lib/location'
 
 interface LocationSearchProps {
   onLocationSelect: (location: LocationData) => Promise<void>
+  /** When set, shows an empty-state card with a labelled "Use my location" button. */
+  emptyTitle?: string
 }
 
-export function LocationSearch({ onLocationSelect }: LocationSearchProps) {
+export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchProps) {
   const suggestionsId = useId()
   const [searchQuery, setSearchQuery] = useState('')
   const [suggestions, setSuggestions] = useState<
@@ -200,6 +202,18 @@ export function LocationSearch({ onLocationSelect }: LocationSearchProps) {
         </Button>
       </div>
 
+      {emptyTitle && (
+        <div className="mt-3 rounded-grouped border border-border-subtle bg-surface-grouped px-5 py-6">
+          <p className="font-medium text-text-primary">{emptyTitle}</p>
+          <p className="type-body-secondary mt-1 text-text-secondary">
+            Search for a city, or share your location.
+          </p>
+          <Button className="mt-4" onClick={handleUseCurrentLocation} disabled={detectingLocation}>
+            {detectingLocation ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Locate className="size-4" aria-hidden="true" />}
+            Use my location
+          </Button>
+        </div>
+      )}
       {/* Current location display */}
       {locationMessage && (
         <p className="type-caption text-text-secondary" role="status">

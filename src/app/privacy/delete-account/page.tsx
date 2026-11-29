@@ -67,17 +67,17 @@ export default function DeleteAccountPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
-      <div className="mb-6">
+    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-8">
         <BackLink href="/privacy" label="Privacy Policy" />
-        <h1 className="text-3xl font-bold">Delete your Deen Companion account and data</h1>
-        <p className="text-muted-foreground mt-2">
-          Request permanent deletion of your account and associated cloud data.
+        <h1 className="type-page-title text-text-primary">Delete your account</h1>
+        <p className="type-body-secondary mt-2 text-text-secondary">
+          Request permanent deletion of your Deen Companion account and associated cloud data.
         </p>
       </div>
 
-      <div className="space-y-6">
-        <Card>
+      <div>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>How to request deletion</CardTitle>
           </CardHeader>
@@ -91,7 +91,7 @@ export default function DeleteAccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Data deleted</CardTitle>
             <CardDescription>
@@ -113,7 +113,7 @@ export default function DeleteAccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Data retained</CardTitle>
           </CardHeader>
@@ -127,7 +127,7 @@ export default function DeleteAccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Device-local data</CardTitle>
           </CardHeader>
@@ -140,7 +140,7 @@ export default function DeleteAccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Delete your account</CardTitle>
           </CardHeader>
@@ -174,7 +174,7 @@ export default function DeleteAccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Cannot sign in?</CardTitle>
             <CardDescription>

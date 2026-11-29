@@ -11,9 +11,17 @@ export const metadata: Metadata = {
 
 const CONTACT_EMAIL = 'abirh@alumni.upenn.edu'
 
+const storedData = [
+  { data: 'Preferences (location, theme, prayer settings)', where: 'Device (localStorage), and Supabase if signed in', kept: 'Until cleared or account deleted' },
+  { data: 'Donation amounts and history; prayer completion; Quran and hadith favorites and bookmarks', where: 'Supabase (signed-in users only)', kept: 'Until account deleted' },
+  { data: 'Feedback', where: 'Supabase', kept: 'Signed-in submissions deleted with account; anonymous submissions retained' },
+  { data: 'Zikr progress', where: 'Device (localStorage)', kept: 'Until cleared' },
+  { data: 'Account (email, OAuth identity)', where: 'Supabase Auth', kept: 'Until account deleted' },
+]
+
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-8">
         <BackLink href="/more" label="More" />
         <h1 className="type-page-title text-text-primary">Privacy Policy</h1>
@@ -22,8 +30,8 @@ export default function PrivacyPage() {
         </p>
       </header>
 
-      <div className="space-y-6">
-        <Card>
+      <div>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Principles</CardTitle>
           </CardHeader>
@@ -38,53 +46,32 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>What We Store</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left">
-                    <th className="py-2 pr-4 font-medium">Data</th>
-                    <th className="py-2 pr-4 font-medium">Location</th>
-                    <th className="py-2 font-medium">Retention</th>
-                  </tr>
-                </thead>
-                <tbody className="text-muted-foreground">
-                  <tr className="border-b">
-                    <td className="py-2 pr-4">Preferences (location, theme, prayer settings)</td>
-                    <td className="py-2 pr-4">Device (localStorage) and/or Supabase if signed in</td>
-                    <td className="py-2">Until cleared or account deleted</td>
-                  </tr>
-                  <tr className="border-b">
-                    <td className="py-2 pr-4">Donation amounts and history; prayer completion; Quran and hadith favorites and bookmarks</td>
-                    <td className="py-2 pr-4">Supabase (signed-in users only)</td>
-                    <td className="py-2">Until account deleted</td>
-                  </tr>
-                  <tr className="border-b">
-                    <td className="py-2 pr-4">Feedback</td>
-                    <td className="py-2 pr-4">Supabase</td>
-                    <td className="py-2">Signed-in submissions deleted with account; anonymous submissions retained</td>
-                  </tr>
-                  <tr className="border-b">
-                    <td className="py-2 pr-4">Zikr progress</td>
-                    <td className="py-2 pr-4">Device (localStorage)</td>
-                    <td className="py-2">Until cleared</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4">Account (email, OAuth identity)</td>
-                    <td className="py-2 pr-4">Supabase Auth</td>
-                    <td className="py-2">Until account deleted</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          <CardContent className="text-sm text-muted-foreground">
+            <ul>
+              {storedData.map((row) => (
+                <li key={row.data} className="border-t border-border-subtle py-3 first:border-t-0 first:pt-0">
+                  <p className="font-medium text-foreground">{row.data}</p>
+                  <dl className="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    <div>
+                      <dt className="type-caption">Stored in</dt>
+                      <dd>{row.where}</dd>
+                    </div>
+                    <div>
+                      <dt className="type-caption">Kept until</dt>
+                      <dd>{row.kept}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Location and external services</CardTitle>
           </CardHeader>
@@ -106,7 +93,7 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Analytics</CardTitle>
           </CardHeader>
@@ -119,7 +106,7 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Feedback</CardTitle>
           </CardHeader>
@@ -135,7 +122,7 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Delete Your Data</CardTitle>
           </CardHeader>
@@ -150,7 +137,7 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="flat">
           <CardHeader>
             <CardTitle>Contact</CardTitle>
           </CardHeader>

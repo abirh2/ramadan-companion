@@ -17,11 +17,11 @@ function AboutContent() {
   const tab = searchParams.get('tab')
   const activeTab = tab && ['creator', 'app', 'install', 'acknowledgements'].includes(tab)
     ? tab
-    : 'creator'
+    : 'app'
   const [copied, setCopied] = useState(false)
 
   const handleTabChange = (value: string) => {
-    const url = value === 'creator' ? '/about' : `/about?tab=${value}`
+    const url = value === 'app' ? '/about' : `/about?tab=${value}`
     router.push(url, { scroll: false })
   }
 
@@ -41,16 +41,16 @@ function AboutContent() {
 
       {/* Content */}
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <TabsList className="mb-6 grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
-            <TabsTrigger value="creator">Creator</TabsTrigger>
-            <TabsTrigger value="app">About App</TabsTrigger>
-            <TabsTrigger value="install">Install Guide</TabsTrigger>
-            <TabsTrigger value="acknowledgements">Acknowledgements</TabsTrigger>
+          <TabsList className="mb-6 w-full justify-start gap-1 overflow-x-auto">
+            <TabsTrigger value="app" className="flex-none px-4">About App</TabsTrigger>
+            <TabsTrigger value="acknowledgements" className="flex-none px-4">Sources</TabsTrigger>
+            <TabsTrigger value="install" className="flex-none px-4">Install</TabsTrigger>
+            <TabsTrigger value="creator" className="flex-none px-4">Creator</TabsTrigger>
           </TabsList>
 
           {/* Creator Tab */}
           <TabsContent value="creator" className="space-y-6">
-            <Card>
+            <Card variant="flat">
               <CardHeader>
                 <div className="flex flex-col sm:flex-row gap-6 items-start">
                   <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-muted flex-shrink-0">
@@ -171,7 +171,7 @@ function AboutContent() {
 
           {/* About App Tab */}
           <TabsContent value="app" className="space-y-6">
-            <Card>
+            <Card variant="flat">
               <CardHeader>
                 <CardTitle>About Deen Companion</CardTitle>
                 <CardDescription>
@@ -291,7 +291,7 @@ function AboutContent() {
 
           {/* Install Guide Tab */}
           <TabsContent value="install" className="space-y-6">
-            <Card>
+            <Card variant="flat">
               <CardHeader>
                 <CardTitle>Install the Website</CardTitle>
                 <CardDescription>
@@ -424,7 +424,7 @@ function AboutContent() {
 
           {/* Acknowledgements Tab */}
           <TabsContent value="acknowledgements" className="space-y-6">
-            <Card>
+            <Card variant="flat">
               <CardHeader>
                 <CardTitle>Acknowledgements</CardTitle>
                 <CardDescription>

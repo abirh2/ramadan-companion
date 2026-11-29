@@ -57,7 +57,8 @@ describe('NearbyExperience', () => {
       />
     )
 
-    expect(screen.getByRole('status')).toHaveTextContent('Choose a location to see what is nearby')
+    expect(screen.getByText('Find mosques near you')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
     expect(screen.queryByText('Unable to load mosques')).not.toBeInTheDocument()
   })
 
