@@ -8,9 +8,10 @@ import { cn } from '@/lib/utils'
 interface GoToAyahProps {
   surahNumber: number
   totalAyahs: number
+  className?: string
 }
 
-export function GoToAyah({ surahNumber, totalAyahs }: GoToAyahProps) {
+export function GoToAyah({ surahNumber, totalAyahs, className }: GoToAyahProps) {
   const router = useRouter()
   const [ayahInput, setAyahInput] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -49,10 +50,10 @@ export function GoToAyah({ surahNumber, totalAyahs }: GoToAyahProps) {
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className={cn('space-y-1.5', className)}>
       <div
         className={cn(
-          'inline-flex min-h-touch items-center gap-1 rounded-control border bg-surface-primary pl-3 pr-0.5 transition-colors',
+          'flex min-h-touch items-center gap-1 rounded-control border bg-surface-primary pl-3 pr-0.5 transition-colors',
           error
             ? 'border-destructive'
             : 'border-border-subtle focus-within:border-border-strong'
@@ -62,7 +63,7 @@ export function GoToAyah({ surahNumber, totalAyahs }: GoToAyahProps) {
           htmlFor={`${errorId}-input`}
           className="type-caption text-text-tertiary select-none"
         >
-          Ayah
+          Go to ayah
         </label>
         <input
           id={`${errorId}-input`}
@@ -77,7 +78,7 @@ export function GoToAyah({ surahNumber, totalAyahs }: GoToAyahProps) {
           aria-label={`Go to ayah, from 1 to ${totalAyahs}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="min-h-touch w-16 border-0 bg-transparent p-0 type-body text-text-primary placeholder:text-text-tertiary/70 focus:outline-none"
+          className="min-h-touch min-w-0 flex-1 border-0 bg-transparent p-0 type-body text-text-primary placeholder:text-text-tertiary/70 focus:outline-none"
         />
         <button
           type="button"

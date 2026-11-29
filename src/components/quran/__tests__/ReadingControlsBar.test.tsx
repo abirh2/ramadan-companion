@@ -90,8 +90,8 @@ describe('ReadingControlsBar — inline controls with visible text labels', () =
     expect(reciterChip).toBeInTheDocument()
 
     // The label text is visible in the DOM (not hidden behind an unlabeled affordance).
-    expect(within(translationChip).getByText(/translation:/i)).toBeVisible()
-    expect(within(reciterChip).getByText(/reciter:/i)).toBeVisible()
+    expect(within(translationChip).getByText(/^translation$/i)).toBeVisible()
+    expect(within(reciterChip).getByText(/^reciter$/i)).toBeVisible()
 
     // Chip shows the currently selected translation name.
     const selected = QURAN_TRANSLATIONS.find((t) => t.id === 'en.sahih')!

@@ -174,15 +174,14 @@ describe('AyahActionBar — property-based', () => {
             />
           )
 
-          // --- Favorite round-trip ---------------------------------------
-          // The control reflects the initial favorite state.
+          // --- Favorite round-trip (lives in the More sheet) -------------
+          await user.click(screen.getByRole('button', { name: /more actions/i }))
+          const sheet = await screen.findByRole('dialog')
           const favName = initialFavorited ? /^favorited$/i : /^favorite$/i
-          expect(
-            screen.getByRole('button', { name: favName })
-          ).toHaveAttribute('aria-pressed', String(initialFavorited))
+          expect(within(sheet).getByRole('button', { name: favName })).toBeInTheDocument()
 
           // First activation flips the state and calls the matching handler.
-          await user.click(screen.getByRole('button', { name: favName }))
+          await user.click(within(sheet).getByRole('button', { name: favName }))
           if (initialFavorited) {
             await waitFor(() =>
               expect(spies.removeFavorite).toHaveBeenCalledWith(globalNumber)
@@ -201,19 +200,17 @@ describe('AyahActionBar — property-based', () => {
           // The control re-renders to reflect the toggled state.
           const toggledFavName = initialFavorited ? /^favorite$/i : /^favorited$/i
           await waitFor(() =>
-            expect(
-              screen.getByRole('button', { name: toggledFavName })
-            ).toHaveAttribute('aria-pressed', String(!initialFavorited))
+            expect(within(sheet).getByRole('button', { name: toggledFavName })).toBeInTheDocument()
           )
 
           // Second activation restores the original state.
-          await user.click(screen.getByRole('button', { name: toggledFavName }))
+          await user.click(within(sheet).getByRole('button', { name: toggledFavName }))
           await waitFor(() =>
-            expect(
-              screen.getByRole('button', { name: favName })
-            ).toHaveAttribute('aria-pressed', String(initialFavorited))
+            expect(within(sheet).getByRole('button', { name: favName })).toBeInTheDocument()
           )
 
+          await user.keyboard('{Escape}')
+          await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
           // --- Bookmark round-trip ---------------------------------------
           const bmName = initialBookmarked ? /^bookmarked$/i : /^bookmark$/i
           expect(
@@ -277,18 +274,14 @@ describe('AyahActionBar — property-based', () => {
             />
           )
 
-          // Directly-visible controls: listen, favorite, copy, bookmark, More.
+          // Directly-visible controls: listen, bookmark, More.
           const listen = screen.getByTestId('listen')
-          const favControl = screen.getByRole('button', {
-            name: initialFavorited ? /^favorited$/i : /^favorite$/i,
-          })
-          const copyControl = screen.getByRole('button', { name: /copy ayah/i })
           const bmControl = screen.getByRole('button', {
             name: initialBookmarked ? /^bookmarked$/i : /^bookmark$/i,
           })
           const moreControl = screen.getByRole('button', { name: /more actions/i })
 
-          const directControls = [listen, favControl, copyControl, bmControl, moreControl]
+          const directControls = [listen, bmControl, moreControl]
           for (const control of directControls) {
             const name =
               control.getAttribute('aria-label') ??
@@ -300,14 +293,18 @@ describe('AyahActionBar — property-based', () => {
           // Overflow controls (tafsir, share) live behind More.
           await user.click(moreControl)
           const sheet = await screen.findByRole('dialog')
+          const favControl = within(sheet).getByRole('button', {
+            name: initialFavorited ? /^favorited$/i : /^favorite$/i,
+          })
+          const copyControl = within(sheet).getByRole('button', { name: /copy ayah/i })
           const tafsirControl = within(sheet).getByRole('button', {
             name: /read tafsir/i,
           })
           const shareControl = within(sheet).getByRole('button', {
             name: /share ayah/i,
           })
-          for (const control of [tafsirControl, shareControl]) {
-            expect((control.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0)
+          for (const control of [favControl, copyControl, tafsirControl, shareControl]) {
+            expect((control.textContent ?? '').trim().length).toBeGreaterThan(0)
           }
 
           // Toggle actions expose a state-reflecting label: the favorite and
@@ -320,7 +317,7 @@ describe('AyahActionBar — property-based', () => {
           expect(bmOn).not.toBe(bmOff)
 
           // The rendered favorite/bookmark label matches the initial state.
-          expect(favControl.getAttribute('aria-label')).toBe(
+          expect(favControl.textContent?.trim()).toBe(
             initialFavorited ? favOn : favOff
           )
           expect(bmControl.getAttribute('aria-label')).toBe(

@@ -44,7 +44,7 @@ export function ReadingControlsBar({
   onGoToBookmark,
 }: ReadingControlsBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="grid grid-cols-2 items-start gap-2">
       <TranslationSelector
         currentTranslation={translation}
         onTranslationChange={onTranslationChange}
@@ -57,14 +57,14 @@ export function ReadingControlsBar({
         compact
       />
 
-      <GoToAyah surahNumber={surahNumber} totalAyahs={totalAyahs} />
+      <GoToAyah className="col-span-2" surahNumber={surahNumber} totalAyahs={totalAyahs} />
 
       {bookmark && (
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-[44px] gap-2"
+          className="col-span-2 min-h-[44px] gap-2"
           onClick={onGoToBookmark}
           aria-label={`Go to bookmarked ayah ${bookmark.ayah_number}`}
         >

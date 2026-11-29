@@ -18,9 +18,7 @@ export default function QuranBrowserPage() {
         </TabsList>
 
         <TabsContent value="surah" role="tabpanel">
-          <div className="surface-grouped p-4">
-            <SurahSelector />
-          </div>
+          <SurahSelector />
         </TabsContent>
 
         <TabsContent value="juz" role="tabpanel">

@@ -143,16 +143,16 @@ describe('AyahActionBar', () => {
     const user = userEvent.setup()
     render(<AyahActionBar {...makeProps()} />)
 
-    // Four controls are directly visible in the row: listen, favorite, copy,
-    // bookmark, and the labeled More control.
+    // Q-04: only listen, bookmark and More are directly visible in the row.
     expect(screen.getByRole('button', { name: /play recitation/i })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^favorite$/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /copy ayah/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^bookmark$/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /more actions/i })).toBeInTheDocument()
-
-    // The remaining two actions live behind More.
+    expect(screen.queryByRole('button', { name: /^favorite$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /copy ayah/i })).not.toBeInTheDocument()
+    // The other four actions live behind More.
     const sheet = await openMore(user)
+    expect(within(sheet).getByRole('button', { name: /^favorite$/i })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: /copy ayah/i })).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: /read tafsir/i })).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: /share ayah/i })).toBeInTheDocument()
 
@@ -165,7 +165,7 @@ describe('AyahActionBar', () => {
   it('renders icon controls with no outline pill styling', () => {
     render(<AyahActionBar {...makeProps()} />)
 
-    for (const name of [/^favorite$/i, /copy ayah/i, /^bookmark$/i, /more actions/i]) {
+    for (const name of [/^bookmark$/i, /more actions/i]) {
       const button = screen.getByRole('button', { name })
       const classes = button.getAttribute('class') ?? ''
       // Not a pill: no full rounding.
@@ -203,15 +203,16 @@ describe('AyahActionBar', () => {
   // Requirement 10.6: copy writes the ayah string, shows a 2s copied state,
   // then reverts. Fake timers drive the 2000ms window.
   it('shows a copied state for 2 seconds then reverts', async () => {
+    const user = userEvent.setup()
     const { writeText } = mockNavigator({ withShare: false })
-    jest.useFakeTimers()
-
     render(<AyahActionBar {...makeProps()} />)
+    const sheet = await openMore(user)
+    jest.useFakeTimers()
 
     // fireEvent keeps activation synchronous under fake timers; flush the
     // awaited clipboard write (a microtask) so the copied state applies.
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /copy ayah/i }))
+      fireEvent.click(within(sheet).getByRole('button', { name: /copy ayah/i }))
       await Promise.resolve()
     })
 
@@ -283,8 +284,7 @@ describe('AyahActionBar', () => {
     // Unfavorited: label is "Favorite" and activating adds a favorite.
     const addProps = makeProps({ isFavorited: jest.fn(() => false) })
     const { unmount } = render(<AyahActionBar {...addProps} />)
-    const favButton = screen.getByRole('button', { name: /^favorite$/i })
-    expect(favButton).toHaveAttribute('aria-pressed', 'false')
+    const favButton = within(await openMore(user)).getByRole('button', { name: /^favorite$/i })
     await user.click(favButton)
     await waitFor(() => expect(addProps.addFavorite).toHaveBeenCalledTimes(1))
     expect(
@@ -299,8 +299,7 @@ describe('AyahActionBar', () => {
     // Favorited: label is "Favorited" and activating removes the favorite.
     const removeProps = makeProps({ isFavorited: jest.fn(() => true) })
     render(<AyahActionBar {...removeProps} />)
-    const favoritedButton = screen.getByRole('button', { name: /^favorited$/i })
-    expect(favoritedButton).toHaveAttribute('aria-pressed', 'true')
+    const favoritedButton = within(await openMore(user)).getByRole('button', { name: /^favorited$/i })
     await user.click(favoritedButton)
     await waitFor(() => expect(removeProps.removeFavorite).toHaveBeenCalledWith(262))
   })

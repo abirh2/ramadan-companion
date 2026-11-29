@@ -39,15 +39,10 @@ export function SurahRow({ surah, bookmark, isFavorited }: SurahRowProps) {
 
       {/* Names + metadata */}
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2 flex-wrap">
-          <span className="type-nav text-teal">{surah.englishName}</span>
-          <span className="text-sm text-text-secondary">
-            {surah.englishNameTranslation}
-          </span>
-        </span>
+        <span className="type-nav block truncate text-text-primary">{surah.englishName}</span>
         <span className="mt-0.5 flex items-center gap-2 type-caption text-text-tertiary">
-          <span>
-            {surah.revelationType} · {surah.numberOfAyahs} Ayahs
+          <span className="truncate">
+            {surah.englishNameTranslation} · {surah.revelationType} · {surah.numberOfAyahs} Ayahs
           </span>
           {isFavorited && (
             <Star
@@ -67,7 +62,7 @@ export function SurahRow({ surah, bookmark, isFavorited }: SurahRowProps) {
       {/* Trailing Arabic name — omitted entirely (no reserved space) when empty */}
       {hasArabicName && (
         <span
-          className="type-arabic flex-shrink-0 text-teal"
+          className="type-arabic flex-shrink-0 text-text-primary"
           dir="rtl"
           lang="ar"
         >

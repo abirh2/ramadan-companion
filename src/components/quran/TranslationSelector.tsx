@@ -55,7 +55,7 @@ export function TranslationSelector({
   }
 
   return (
-    <div className={compact ? 'inline-flex max-w-full' : 'space-y-2'}>
+    <div className={compact ? 'flex w-full min-w-0' : 'space-y-2'}>
       <SelectionSheet
         label="Translation"
         value={currentTranslation}

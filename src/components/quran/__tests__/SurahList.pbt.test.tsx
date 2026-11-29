@@ -216,12 +216,10 @@ describe('SurahList — browser list/search properties (fast-check)', () => {
           expect(
             within(link).getAllByText(surah.englishName).length
           ).toBeGreaterThanOrEqual(1)
-          expect(
-            within(link).getAllByText(surah.englishNameTranslation).length
-          ).toBeGreaterThanOrEqual(1)
-          // Revelation type and ayah count render as sibling text fragments
+                    // Revelation type and ayah count render as sibling text fragments
           // in one metadata line; assert against its normalized text content.
           const metaText = link.textContent ?? ''
+          expect(metaText).toContain(surah.englishNameTranslation)
           expect(metaText).toContain(surah.revelationType)
           expect(metaText).toContain(`${surah.numberOfAyahs} Ayahs`)
         } finally {

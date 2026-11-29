@@ -18,9 +18,11 @@ interface AyahAudioPlayerProps {
   globalAyahNumber: number
   reciter: QuranReciterId
   className?: string
+  /** Show a visible "Play"/"Pause" text label next to the icon. */
+  showLabel?: boolean
 }
 
-export function AyahAudioPlayer({ globalAyahNumber, reciter, className }: AyahAudioPlayerProps) {
+export function AyahAudioPlayer({ globalAyahNumber, reciter, className, showLabel = false }: AyahAudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [hasError, setHasError] = useState(false)
@@ -134,10 +136,10 @@ export function AyahAudioPlayer({ globalAyahNumber, reciter, className }: AyahAu
     <Button
       type="button"
       variant="ghost"
-      size="icon"
+      size={showLabel ? 'default' : 'icon'}
       onClick={togglePlay}
       disabled={isLoading}
-      className={cn(targetClasses, className)}
+      className={cn(targetClasses, showLabel && 'gap-2 px-3', className)}
       title={label}
       aria-label={label}
     >
@@ -158,7 +160,11 @@ export function AyahAudioPlayer({ globalAyahNumber, reciter, className }: AyahAu
       ) : (
         <Play className="h-4 w-4" aria-hidden="true" />
       )}
-      <span className="sr-only">{label}</span>
+      {showLabel ? (
+        <span aria-hidden="true">{isPlaying ? 'Pause' : 'Play'}</span>
+      ) : (
+        <span className="sr-only">{label}</span>
+      )}
     </Button>
   )
 }

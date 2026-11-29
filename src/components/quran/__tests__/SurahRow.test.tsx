@@ -77,9 +77,8 @@ describe('SurahRow', () => {
     const link = screen.getByRole('link')
     expect(within(link).getByText('2')).toBeInTheDocument()
     expect(within(link).getByText('Al-Baqara')).toBeInTheDocument()
-    expect(within(link).getByText('The Cow')).toBeInTheDocument()
     expect(
-      within(link).getByText('Medinan · 286 Ayahs')
+      within(link).getByText('The Cow · Medinan · 286 Ayahs')
     ).toBeInTheDocument()
   })
 

@@ -84,7 +84,7 @@ export function SelectionSheet<TValue extends string = string>({
   }
 
   return (
-    <div className={cn(compact ? 'inline-flex' : 'space-y-2', className)}>
+    <div className={cn(compact ? 'flex w-full min-w-0' : 'space-y-2', className)}>
       {!compact && (
         <span className="type-label block text-text-secondary">{label}</span>
       )}
@@ -100,13 +100,13 @@ export function SelectionSheet<TValue extends string = string>({
             aria-controls={open ? listId : undefined}
             className={cn(
               'h-auto min-h-11 justify-between gap-3 px-3 py-2.5 text-left font-normal',
-              compact ? 'w-auto max-w-full' : 'w-full',
+              'w-full',
               triggerClassName
             )}
           >
             <span className="min-w-0 flex-1">
               {compact && (
-                <span className="mr-1.5 text-text-tertiary">{label}:</span>
+                <span className="type-caption block text-text-tertiary">{label}</span>
               )}
               <span className="block truncate font-medium text-text-primary">
                 {current?.title ?? 'Choose an option'}

@@ -167,50 +167,13 @@ export function AyahActionBar({
   const tafsirLabel = 'Read tafsir'
   const shareLabel = 'Share ayah'
 
-  // Inline icon toggles — listen, favorite, copy, bookmark stay directly visible.
-  const favoriteButton = (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={handleFavorite}
-      className={cn(targetClasses, isFav && 'text-primary')}
-      title={favoriteLabel}
-      aria-label={favoriteLabel}
-      aria-pressed={isFav}
-    >
-      <Heart className={cn('h-4 w-4 transition-transform duration-150', isFav && 'scale-105 fill-current motion-reduce:scale-100')} aria-hidden="true" />
-      <span className="sr-only">{favoriteLabel}</span>
-    </Button>
-  )
-
-  const copyButton = (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={handleCopy}
-      className={cn(targetClasses)}
-      title={copyLabel}
-      aria-label={copyLabel}
-    >
-      {copied ? (
-        <Check className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <Copy className="h-4 w-4" aria-hidden="true" />
-      )}
-      <span className="sr-only">{copyLabel}</span>
-    </Button>
-  )
-
+  // Inline: Play (labelled, see AyahAudioPlayer) and Save. Everything else lives in More.
   const bookmarkButton = (
     <Button
       type="button"
       variant="ghost"
-      size="icon"
       onClick={handleBookmark}
-      className={cn(targetClasses, isBookmarked && 'text-primary')}
-      title={bookmarkLabel}
+      className={cn(targetClasses, 'gap-2 px-3', isBookmarked && 'text-primary')}
       aria-label={bookmarkLabel}
       aria-pressed={isBookmarked}
     >
@@ -218,25 +181,20 @@ export function AyahActionBar({
         className={cn('h-4 w-4 transition-transform duration-150', isBookmarked && 'scale-105 fill-current motion-reduce:scale-100')}
         aria-hidden="true"
       />
-      <span className="sr-only">{bookmarkLabel}</span>
+      <span aria-hidden="true">{isBookmarked ? 'Saved' : 'Save'}</span>
     </Button>
   )
-
+  // Overflow actions. `keepOpen` keeps the menu up so toggle feedback (Favorited, Copied) stays visible.
+  const moreItems = [
+    { key: 'favorite', Icon: Heart, label: favoriteLabel, run: handleFavorite, keepOpen: true, active: isFav },
+    { key: 'copy', Icon: copied ? Check : Copy, label: copyLabel, run: handleCopy, keepOpen: true, active: false },
+    { key: 'tafsir', Icon: BookOpen, label: tafsirLabel, run: openTafsir, keepOpen: false, active: false },
+    { key: 'share', Icon: Share2, label: shareLabel, run: handleShare, keepOpen: false, active: false },
+  ]
   return (
     <div className="flex items-center gap-1 border-t pt-4">
-      {/* Listen — always directly visible in the row */}
-      <AyahAudioPlayer globalAyahNumber={globalNumber} reciter={reciter} />
-
-      {/* Favorite, copy, bookmark — directly visible in the row */}
-      {favoriteButton}
-      {copyButton}
+      <AyahAudioPlayer globalAyahNumber={globalNumber} reciter={reciter} showLabel />
       {bookmarkButton}
-
-      {/*
-        Overflow: tafsir + share collapse into a labeled "More" control when six
-        actions do not fit at 44x44. Listen stays visible; no target shrinks.
-        More opens a dropdown-menu on desktop and a bottom Sheet on mobile.
-      */}
       {isDesktop ? (
         <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
           <DropdownMenuTrigger asChild>
@@ -249,18 +207,21 @@ export function AyahActionBar({
               aria-label="More actions"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">More actions</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={openTafsir}>
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              {tafsirLabel}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={handleShare}>
-              <Share2 className="h-4 w-4" aria-hidden="true" />
-              {shareLabel}
-            </DropdownMenuItem>
+            {moreItems.map(({ key, Icon, label, run, keepOpen, active }) => (
+              <DropdownMenuItem
+                key={key}
+                onSelect={(e) => {
+                  if (keepOpen) e.preventDefault()
+                  run()
+                }}
+              >
+                <Icon className={cn('h-4 w-4', active && 'fill-current text-primary')} aria-hidden="true" />
+                {label}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
@@ -277,9 +238,7 @@ export function AyahActionBar({
             aria-expanded={moreOpen}
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">More actions</span>
           </Button>
-
           <SheetContent side="bottom" className="pb-8">
             <SheetHeader>
               <SheetTitle>More actions</SheetTitle>
@@ -287,42 +246,26 @@ export function AyahActionBar({
                 Actions for ayah {surahNumber}:{ayahNumber}
               </SheetDescription>
             </SheetHeader>
-            <div className="flex items-center justify-center gap-2 px-4">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setMoreOpen(false)
-                  openTafsir()
-                }}
-                className={cn(targetClasses)}
-                title={tafsirLabel}
-                aria-label={tafsirLabel}
-              >
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">{tafsirLabel}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setMoreOpen(false)
-                  handleShare()
-                }}
-                className={cn(targetClasses)}
-                title={shareLabel}
-                aria-label={shareLabel}
-              >
-                <Share2 className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">{shareLabel}</span>
-              </Button>
+            <div className="flex flex-col px-4">
+              {moreItems.map(({ key, Icon, label, run, keepOpen, active }) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    if (!keepOpen) setMoreOpen(false)
+                    run()
+                  }}
+                  className={cn('min-h-11 justify-start gap-3', active && 'text-primary')}
+                >
+                  <Icon className={cn('h-4 w-4', active && 'fill-current')} aria-hidden="true" />
+                  {label}
+                </Button>
+              ))}
             </div>
           </SheetContent>
         </Sheet>
       )}
-
       {/* Only mount TafsirView when opened to avoid per-ayah API calls */}
       {tafsirOpen && (
         <TafsirView
