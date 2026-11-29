@@ -9,6 +9,7 @@ import { AsmaAlHusnaList } from '@/components/zikr/AsmaAlHusnaList'
 import { useZikr } from '@/hooks/useZikr'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { BackLink } from '@/components/BackLink'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export default function ZikrPage() {
   const {
@@ -43,6 +44,13 @@ export default function ZikrPage() {
         </div>
       ) : (
         <>
+          <Tabs defaultValue="counter" className="gap-6">
+            <TabsList className="w-full" aria-label="Zikr sections">
+              <TabsTrigger value="counter">Counter</TabsTrigger>
+              <TabsTrigger value="duas">Duas</TabsTrigger>
+              <TabsTrigger value="names">Names</TabsTrigger>
+            </TabsList>
+            <TabsContent value="counter">
           <section className="mx-auto max-w-2xl" aria-label="Zikr counter">
             <ZikrCounter
               count={state.count}
@@ -65,17 +73,17 @@ export default function ZikrPage() {
 
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1" aria-label="Counter preferences">
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={reset}
                 disabled={state.count === 0}
-                className="text-text-secondary"
+                className="min-h-11 text-text-secondary"
                 aria-label={`Reset ${currentPhrase.transliteration} count from ${state.count} to zero`}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Reset
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={toggleAudioFeedback}
                 aria-pressed={feedbackPrefs.audioEnabled}
                 className="min-h-11 text-text-secondary"
@@ -88,7 +96,7 @@ export default function ZikrPage() {
                 Sound {feedbackPrefs.audioEnabled ? 'on' : 'off'}
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={toggleHapticFeedback}
                 aria-pressed={feedbackPrefs.hapticEnabled}
                 className="min-h-11 text-text-secondary"
@@ -106,25 +114,27 @@ export default function ZikrPage() {
             </div>
           </section>
 
-          <div className="my-10 border-t border-border-subtle" />
-
+            </TabsContent>
+            <TabsContent value="duas">
           <section className="space-y-6" aria-labelledby="duas-title">
-            <div className="text-center">
-              <h2 id="duas-title" className="type-section-title mx-auto text-text-primary">Essential Duas</h2>
+            <div>
+              <h2 id="duas-title" className="type-section-title text-text-primary">Essential Duas</h2>
               <p className="type-body-secondary mt-2 text-text-secondary">Daily supplications for various occasions</p>
             </div>
             <DuaList />
           </section>
 
-          <div className="my-10 border-t border-border-subtle" />
-
+            </TabsContent>
+            <TabsContent value="names">
           <section className="space-y-6" aria-labelledby="names-title">
-            <div className="text-center">
-              <h2 id="names-title" className="type-section-title mx-auto text-text-primary">99 Names of Allah</h2>
+            <div>
+              <h2 id="names-title" className="type-section-title text-text-primary">99 Names of Allah</h2>
               <p className="type-body-secondary mt-2 text-text-secondary">Asma ul-Husna — The Most Beautiful Names</p>
             </div>
             <AsmaAlHusnaList />
           </section>
+            </TabsContent>
+          </Tabs>
         </>
       )}
 

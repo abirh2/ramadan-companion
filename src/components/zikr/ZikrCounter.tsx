@@ -50,7 +50,7 @@ export function ZikrCounter({
         type="button"
         onClick={onIncrement}
         className="group flex min-h-[29rem] w-full touch-manipulation select-none flex-col items-center justify-between px-6 py-8 text-center [-webkit-tap-highlight-color:transparent] transition-colors hover:bg-white/[0.025] active:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-surface-feature-foreground sm:min-h-[32rem] sm:px-10 sm:py-10"
-        aria-label={`Increment ${currentPhrase.transliteration} zikr count`}
+        aria-label={`Increment ${currentPhrase.transliteration} zikr count. Count ${count}${hasTarget ? ` of ${target}` : ''}.`}
       >
         <span className="space-y-2">
           <span className="block text-lg font-semibold tracking-[-0.015em] text-surface-feature-foreground sm:text-xl">
@@ -68,9 +68,8 @@ export function ZikrCounter({
           <span className={`text-[4.75rem] font-semibold leading-none tracking-[-0.04em] tabular-nums transition-[transform,color] duration-100 group-active:scale-[0.97] motion-reduce:group-active:scale-100 sm:text-[5.5rem] ${isGoalReached ? 'scale-[1.02] text-gold motion-reduce:scale-100' : 'text-surface-feature-foreground'}`}>
             {count}
           </span>
-          <span className="my-3 h-px w-16 bg-surface-feature-muted/45" />
-          <span className="text-lg font-medium tabular-nums text-surface-feature-muted">
-            {hasTarget ? target : '∞'}
+          <span className="mt-2 text-lg font-medium tabular-nums text-surface-feature-foreground/85">
+            {hasTarget ? `of ${target}` : 'no target'}
           </span>
         </span>
 

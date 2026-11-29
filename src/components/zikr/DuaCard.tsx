@@ -29,11 +29,7 @@ export function DuaCard({ dua }: DuaCardProps) {
     <Card variant="grouped" className="h-full gap-0 py-0">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex-1">
-            <p className="type-caption font-semibold text-text-secondary">
-              {dua.category}
-            </p>
-          </div>
+          <div className="flex-1" />
           <Button
             variant="ghost"
             size="icon"
