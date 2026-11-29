@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Compass, Heart, LockKeyhole, MapPin, WalletCards } from 'lucide-react'
+import { Compass, Heart, MapPin, WalletCards } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 
 interface QuickAction {
@@ -40,11 +40,7 @@ export function QuickActions() {
             >
               <Icon className="size-5 text-text-secondary transition-colors group-hover:text-teal" aria-hidden="true" />
               <span className="type-nav max-w-full text-balance leading-tight text-text-primary">{label}</span>
-              {isLocked && (
-                <span className="absolute right-1.5 top-1.5 text-text-tertiary" title="Sign in required">
-                  <LockKeyhole className="size-3.5" aria-hidden="true" />
-                </span>
-              )}
+              {isLocked && <span className="type-caption -mt-1 text-text-secondary">Sign in</span>}
             </Link>
           )
         })}

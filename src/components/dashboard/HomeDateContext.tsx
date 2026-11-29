@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { HIJRI_MONTHS } from '@/types/calendar.types'
+import { CalendarDays } from 'lucide-react'
 import type { DateInfo, HijriDateInfo } from '@/types/calendar.types'
 
 interface TodayData {
@@ -39,43 +38,29 @@ export function HomeDateContext() {
   }, [])
 
   const today = new Date()
-  const gregorian = todayData
-    ? `${todayData.gregorian.weekday}, ${todayData.gregorian.monthName} ${todayData.gregorian.day}`
-    : today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  const gregorian = today.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
   const year = todayData?.gregorian.year ?? today.getFullYear()
-  const hijriMonthArabic = todayData
-    ? HIJRI_MONTHS.find((month) => month.number === todayData.hijri.month)?.ar
-    : null
 
   return (
-    <header className="grid min-w-0 grid-cols-1 items-center px-1 min-[24rem]:grid-cols-[minmax(0,1fr)_auto]">
-      <p className="type-caption text-text-secondary">{year}</p>
-      <h1 className="type-section-title mt-0.5 text-text-primary min-[24rem]:col-span-2">
-        {gregorian}
-      </h1>
-      <div className="mt-1.5 flex min-h-6 min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-        {todayData ? (
-          <>
+    <header className="flex min-w-0 items-start justify-between gap-2 px-1">
+      <div className="min-w-0">
+        <h1 className="type-page-title text-text-primary">{gregorian}</h1>
+        <div className="mt-1.5 flex min-h-6 min-w-0 items-baseline">
+          {todayData ? (
             <p className="type-body-secondary text-text-secondary">
-              {todayData.hijri.day} {todayData.hijri.monthName} {todayData.hijri.year}
+              {todayData.hijri.day} {todayData.hijri.monthName} {todayData.hijri.year} · {year}
             </p>
-            {hijriMonthArabic && (
-              <p className="text-base leading-none text-gold" lang="ar" dir="rtl">
-                {hijriMonthArabic}
-              </p>
-            )}
-          </>
-        ) : (
-          <span className="h-4 w-36 animate-pulse rounded-control-sm bg-surface-grouped" aria-label="Loading Hijri date" />
-        )}
+          ) : (
+            <span className="h-4 w-36 animate-pulse rounded-control-sm bg-surface-grouped" aria-label="Loading Hijri date" />
+          )}
+        </div>
       </div>
       <Link
         href="/calendar"
-        className="type-nav mt-1 inline-flex min-h-touch shrink-0 items-center gap-1 justify-self-start rounded-control px-2 text-teal hover:bg-teal-muted min-[24rem]:row-start-3 min-[24rem]:ml-2 min-[24rem]:mt-0 min-[24rem]:justify-self-auto"
+        className="inline-flex size-touch shrink-0 items-center justify-center rounded-control text-teal hover:bg-teal-muted"
         aria-label="Open Islamic calendar"
       >
-        Calendar
-        <ArrowRight className="size-4" aria-hidden="true" />
+        <CalendarDays className="size-5" aria-hidden="true" />
       </Link>
     </header>
   )

@@ -25,6 +25,6 @@ describe('QuickActions', () => {
 
     expect(screen.getByRole('link', { name: 'Charity' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Favorites' })).toBeInTheDocument()
-    expect(screen.queryByTitle('Sign in required')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sign in')).not.toBeInTheDocument()
   })
 })
