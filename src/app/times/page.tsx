@@ -10,6 +10,7 @@ import { PrayerStatistics } from '@/components/prayer-times/PrayerStatistics'
 import { DateSelectorModal } from '@/components/prayer-times/DateSelectorModal'
 import { PreferencesDetailModal } from '@/components/prayer-times/PreferencesDetailModal'
 import { NextPrayerHero } from '@/components/prayer-times/NextPrayerHero'
+import { SectionJumpBar } from '@/components/prayer-times/SectionJumpBar'
 import { PrayerSchedule } from '@/components/prayer-times/PrayerSchedule'
 import { NotificationEntry } from '@/components/prayer-times/NotificationEntry'
 import {
@@ -188,7 +189,8 @@ export default function TimesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Left Column - Main Content */}
-          <section className="space-y-6 lg:col-span-2" aria-label="Prayer times and statistics">
+          {/* contents on mobile: lets the sticky jump bar span the whole grid */}
+          <section className="contents lg:col-span-2 lg:block lg:space-y-6" aria-label="Prayer times and statistics">
             {/* Next Prayer Hero */}
             <NextPrayerHero
               nextPrayer={heroNextPrayer}
@@ -198,21 +200,10 @@ export default function TimesPage() {
               formatTime={formatTime}
               formatCountdown={formatCountdown}
             />
+            <SectionJumpBar />
 
-            {/* Mobile jump switch: Qibla and settings are otherwise ~1,800px down */}
-            <nav aria-label="Jump to section" className="grid grid-cols-3 gap-1 rounded-grouped bg-surface-grouped p-1 lg:hidden">
-              {[['#schedule', 'Times'], ['#qibla', 'Qibla'], ['#preferences', 'Settings']].map(([href, label]) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="flex min-h-touch items-center justify-center rounded-grouped text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
             {/* Prayer Schedule (with integrated ScheduleHeader) */}
-            <div id="schedule" className="scroll-mt-6">
+            <div id="schedule" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
             <PrayerSchedule
               header={{
                 gregorianDate,
@@ -241,7 +232,7 @@ export default function TimesPage() {
           {/* Right Column - Sidebar */}
           <aside className="space-y-6" aria-label="Settings and Qibla compass">
             {/* Preferences (with notifications entry) */}
-            <section id="preferences" aria-labelledby="preferences-title" className="scroll-mt-6">
+            <section id="preferences" aria-labelledby="preferences-title" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
               <h2 id="preferences-title" className="sr-only">Prayer Preferences</h2>
               <PreferencesSection
                 calculationMethodLabel={calculationMethodLabel}
@@ -255,7 +246,7 @@ export default function TimesPage() {
             </section>
 
             {/* Qibla Compass */}
-            <section id="qibla" aria-label="Qibla compass" className="scroll-mt-6">
+            <section id="qibla" aria-label="Qibla compass" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
               <QiblaCompass
                 qiblaDirection={qiblaDirection}
                 locationLabel={locationLabel}
