@@ -96,6 +96,8 @@ class AllPrayersWidget : AppWidgetProvider() {
             prayerNames.forEachIndexed { index, name ->
                 views.setTextViewText(timeIds[index], prayers[name]?.displayTime ?: "—")
                 val isNext = usable && name == next?.name && displayDayKey == next.dayKey
+                // Next prayer gets a marker besides colour.
+                views.setTextViewText(nameIds[index], (if (isNext) "\u25CF " else "") + name.uppercase())
                 views.setTextColor(nameIds[index], if (isNext) accent else secondary)
                 views.setTextColor(timeIds[index], if (isNext) accent else primary)
             }
@@ -118,6 +120,10 @@ class AllPrayersWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
+            val spoken = prayerNames.joinToString(", ") { name ->
+                "$name ${prayers[name]?.displayTime ?: "not available"}" + if (usable && name == next?.name && displayDayKey == next.dayKey) ", next" else ""
+            }
+            views.setContentDescription(R.id.widget_ap_root, "Daily prayers. $spoken")
             manager.updateAppWidget(widgetId, views)
         }
 

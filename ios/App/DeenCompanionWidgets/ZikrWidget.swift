@@ -40,6 +40,10 @@ struct ZikrProvider: TimelineProvider {
     }
 }
 
+private func zikrLabel(_ entry: ZikrEntry) -> String {
+    let progress = entry.target > 0 ? "\(entry.count) of \(entry.target)" : "\(entry.count)"
+    return "Zikr counter, \(entry.transliteration), \(progress)"
+}
 // MARK: - Progress Ring
 
 private struct ProgressRing: View {
@@ -54,6 +58,7 @@ private struct ProgressRing: View {
             Circle()
                 .trim(from: 0, to: min(progress, 1.0))
                 .stroke(WidgetTheme.accent(for: colorScheme), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .accentable()
                 .rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 0.3), value: progress)
         }
@@ -79,11 +84,11 @@ private struct ZikrSmallContent: View {
 
             VStack(spacing: 2) {
                 Text(entry.arabic)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(isComplete ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.primaryText(for: colorScheme))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.85)
 
                 Text("\(entry.count)")
                     .font(.title2.bold().monospacedDigit())
@@ -131,7 +136,7 @@ private struct ZikrMediumContent: View {
                 WidgetHeader(icon: "hand.raised.fill", title: "Tasbeeh")
 
                 Text(entry.arabic)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                     .lineLimit(2)
 
@@ -153,6 +158,19 @@ private struct ZikrMediumContent: View {
 }
 
 // MARK: - Interactive Views (iOS 17+)
+/// The whole widget is the count button, so a small separate link opens the zikr screen.
+@available(iOS 17.0, *)
+private struct ZikrOpenLink: View {
+    var body: some View {
+        Link(destination: URL(string: "com.deencompanion.app:///zikr")!) {
+            Image(systemName: "arrow.up.forward.app")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(width: 32, height: 32)
+        }
+        .accessibilityLabel("Open zikr")
+    }
+}
 
 @available(iOS 17.0, *)
 struct ZikrSmallInteractiveView: View {
@@ -163,6 +181,9 @@ struct ZikrSmallInteractiveView: View {
             ZikrSmallContent(entry: entry)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(zikrLabel(entry))
+        .accessibilityHint("Adds one")
+        .overlay(alignment: .topTrailing) { ZikrOpenLink() }
     }
 }
 
@@ -175,6 +196,9 @@ struct ZikrMediumInteractiveView: View {
             ZikrMediumContent(entry: entry)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(zikrLabel(entry))
+        .accessibilityHint("Adds one")
+        .overlay(alignment: .topTrailing) { ZikrOpenLink() }
     }
 }
 
@@ -185,6 +209,8 @@ struct ZikrSmallFallbackView: View {
 
     var body: some View {
         ZikrSmallContent(entry: entry)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(zikrLabel(entry))
             .widgetURL(URL(string: "com.deencompanion.app:///zikr"))
     }
 }
@@ -194,6 +220,8 @@ struct ZikrMediumFallbackView: View {
 
     var body: some View {
         ZikrMediumContent(entry: entry)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(zikrLabel(entry))
             .widgetURL(URL(string: "com.deencompanion.app:///zikr"))
     }
 }
@@ -218,10 +246,10 @@ struct ZikrAccessoryCircularView: View {
             }
             VStack(spacing: 0) {
                 Text("\(entry.count)")
-                    .font(.system(size: 16, weight: .bold).monospacedDigit())
+                    .font(.callout.weight(.bold).monospacedDigit())
                 if entry.target > 0 {
                     Text("/\(entry.target)")
-                        .font(.system(size: 8))
+                        .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -279,6 +307,7 @@ struct ZikrWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ZikrProvider()) { entry in
             ZikrWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

@@ -105,14 +105,14 @@ struct HijriSmallView: View {
     @Environment(\.colorScheme) var colorScheme
 
     private var isJummah: Bool {
-        entry.weekday.lowercased() == "friday"
+        Calendar(identifier: .gregorian).component(.weekday, from: entry.date) == 6 // locale-proof
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Image(systemName: "calendar")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     .frame(width: 22, height: 22)
                     .background(
@@ -130,21 +130,21 @@ struct HijriSmallView: View {
             Spacer(minLength: 4)
 
             Text(entry.hijriDay)
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 .lineLimit(1)
 
             Text(entry.hijriMonthName)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
 
             Spacer(minLength: 2)
 
             if !entry.gregorianDate.isEmpty {
                 Text(entry.gregorianDate)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
             }
             if !entry.hijriYear.isEmpty {
@@ -155,6 +155,8 @@ struct HijriSmallView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Islamic date, \(entry.hijriDay) \(entry.hijriMonthName) \(entry.hijriYear)\(isJummah ? ", Jummah" : ""). \(entry.gregorianDate)")
     }
 }
 
@@ -233,6 +235,7 @@ struct HijriDateWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HijriProvider()) { entry in
             HijriWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

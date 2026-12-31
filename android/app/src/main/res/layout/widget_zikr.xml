@@ -56,7 +56,6 @@
         android:textColor="@color/widget_primary"
         android:textAlignment="center"
         android:fontFamily="monospace"
-        android:layout_centerInParent="true"
         android:layout_below="@id/widget_zikr_transliteration"
         android:layout_marginTop="4dp" />
 
@@ -69,7 +68,7 @@
         android:contentDescription="@string/widget_zikr_add_desc"
         android:textSize="14sp"
         android:textColor="@color/widget_surface"
-        android:backgroundTint="@color/widget_primary"
+        android:backgroundTint="@color/widget_accent"
         android:layout_alignParentBottom="true"
         android:layout_alignParentStart="true"
         android:layout_alignParentEnd="true" />

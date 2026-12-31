@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_prayer_empty_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical|start"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView
+        android:id="@+id/widget_prayer_empty_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/widget_primary"
+        android:textSize="17sp" />
+    <TextView
+        android:id="@+id/widget_prayer_empty_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/widget_secondary"
+        android:textSize="12sp" />
+</LinearLayout>

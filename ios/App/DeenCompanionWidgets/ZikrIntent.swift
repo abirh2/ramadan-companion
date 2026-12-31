@@ -12,8 +12,12 @@ struct IncrementZikrIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
+        // Stop at the target so a slip cannot push the count past it (36 / 33).
         let currentCount = SharedDefaults.zikrCount
-        SharedDefaults.setZikrCount(currentCount + 1)
+        let target = SharedDefaults.zikrTarget
+        if target <= 0 || currentCount < target {
+            SharedDefaults.setZikrCount(currentCount + 1)
+        }
         // Ask WidgetKit to reload the zikr widget timeline immediately
         WidgetCenter.shared.reloadTimelines(ofKind: "ZikrWidget")
         return .result()

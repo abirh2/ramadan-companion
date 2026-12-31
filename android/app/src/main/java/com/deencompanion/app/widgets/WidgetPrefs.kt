@@ -1,6 +1,9 @@
 package com.deencompanion.app.widgets
 
 import android.content.Context
+import android.os.Build
+import android.text.format.DateUtils
+import java.time.Instant
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -15,6 +18,35 @@ import java.util.TimeZone
  */
 object WidgetPrefs {
     private const val PREFS_FILE = "CapacitorStorage"
+
+    sealed class Freshness {
+        object Fresh : Freshness()
+        object Expired : Freshness()
+        data class Aged(val ago: String) : Freshness()
+    }
+
+    /** Age of the app's ISO `widget_*_update` stamp. A missing or unreadable stamp counts as fresh so data is never hidden by mistake. */
+    fun freshness(
+        context: Context,
+        updateKey: String,
+        agedAfterMs: Long,
+        expiredAfterMs: Long = 7 * DateUtils.DAY_IN_MILLIS
+    ): Freshness {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return Freshness.Fresh // Instant needs API 26
+        val raw = prefs(context).getString(updateKey, null) ?: return Freshness.Fresh
+        val stamp = try { Instant.parse(raw).toEpochMilli() } catch (_: Exception) { return Freshness.Fresh }
+        val now = System.currentTimeMillis()
+        return when {
+            now - stamp > expiredAfterMs -> Freshness.Expired
+            now - stamp > agedAfterMs ->
+                Freshness.Aged(DateUtils.getRelativeTimeSpanString(stamp, now, DateUtils.MINUTE_IN_MILLIS).toString())
+            else -> Freshness.Fresh
+        }
+    }
+
+    /** Appends " · 2 days ago" to a line when the data is aged. */
+    fun withAge(line: String, age: Freshness): String =
+        if (age is Freshness.Aged) (if (line.isEmpty()) age.ago else "$line \u00B7 ${age.ago}") else line
     private val deprecatedPrivateKeys = arrayOf(
         "widget_config_lat",
         "widget_config_lng",

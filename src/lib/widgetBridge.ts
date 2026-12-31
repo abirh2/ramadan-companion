@@ -159,9 +159,13 @@ export async function purgeDeprecatedPrivateWidgetData(): Promise<void> {
 const WIDGET_ARABIC_MAX = 300
 const WIDGET_TRANSLATION_MAX = 250
 
-function truncateForWidget(text: string, maxLength: number): string {
+export function truncateForWidget(text: string, maxLength: number): string {
   if (!text || text.length <= maxLength) return text
-  return text.substring(0, maxLength - 1).trimEnd() + '\u2026'
+  const head = text.substring(0, maxLength - 1)
+  // Cut at the last sentence end, else the last space, so no word is split.
+  const sentence = Math.max(...['.', '!', '?', '\u061F', '\u06D4'].map((c) => head.lastIndexOf(c)))
+  const cut = sentence > maxLength * 0.5 ? sentence + 1 : Math.max(head.lastIndexOf(' '), 0) || head.length
+  return head.substring(0, cut).trimEnd() + '\u2026'
 }
 
 // --------------------------------------------------------------------------

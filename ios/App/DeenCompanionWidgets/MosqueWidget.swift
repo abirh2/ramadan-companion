@@ -30,13 +30,21 @@ struct MosqueProvider: TimelineProvider {
 
     private func currentEntry() -> MosqueEntry {
         let name = SharedDefaults.mosqueName
+        let age = SharedDefaults.freshness(updatedKey: "widget_mosque_update", agedAfter: 3_600)
+        if case .expired = age {
+            return MosqueEntry(date: Date(), name: "No mosque yet", distance: "", address: "Open Deen Companion to refresh nearby mosques")
+        }
         if name.isEmpty {
             return MosqueEntry(date: Date(), name: "No mosque yet", distance: "", address: "Allow location in the app to find mosques near you")
         }
         return MosqueEntry(
             date: Date(),
             name: name,
-            distance: SharedDefaults.mosqueDistance,
+            distance: { () -> String in
+                let d = SharedDefaults.mosqueDistance
+                if case .aged(let ago) = age { return d.isEmpty ? ago : "\(d) \u{00B7} \(ago)" }
+                return d
+            }(),
             address: SharedDefaults.mosqueAddress
         )
     }
@@ -52,7 +60,7 @@ struct MosqueSmallView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Image(systemName: "building.columns.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     .frame(width: 28, height: 28)
                     .background(
@@ -77,16 +85,16 @@ struct MosqueSmallView: View {
                 .tracking(0.5)
 
             Text(entry.name)
-                .font(.system(size: 14, weight: .bold))
+                .font(.subheadline.weight(.bold))
                 .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
 
             Spacer(minLength: 4)
 
             if !entry.distance.isEmpty {
                 Text(entry.distance)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             } else if !entry.address.isEmpty {
                 Text(entry.address)
@@ -119,6 +127,7 @@ struct MosqueWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: MosqueProvider()) { entry in
             MosqueWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

@@ -2,39 +2,27 @@ import SwiftUI
 import WidgetKit
 
 // MARK: - Brand Colors
-
+// Converted to sRGB from the web tokens in src/app/globals.css (oklch). Android uses the
+// same values in res/values/colors.xml and values-night/colors.xml. Change all three together.
 enum WidgetTheme {
-
-    // Deep teal from app brand
-    static let deepTeal = Color(red: 0.06, green: 0.24, blue: 0.24)
-
-    // Emerald accent for highlights (light mode)
-    static let emerald = Color(red: 0.02, green: 0.42, blue: 0.30)
-
-    // Brighter emerald for dark mode highlights
-    static let emeraldBright = Color(red: 0.20, green: 0.83, blue: 0.60)
-
-    // Gold accent for special elements (Jummah, Ramadan)
-    static let gold = Color(red: 0.50, green: 0.36, blue: 0.03)
-    // Bright gold for dark backgrounds
-    static let goldBright = Color(red: 0.83, green: 0.69, blue: 0.22)
-
-    // MARK: - Background Colors
-
-    static let lightBg = Color(red: 0.98, green: 0.96, blue: 0.93)
-    static let darkBg = Color(red: 0.04, green: 0.10, blue: 0.08)
-
-    // MARK: - Text Colors
-
-    static let lightPrimary = Color(red: 0.06, green: 0.24, blue: 0.24)
-    static let lightSecondary = Color(red: 0.34, green: 0.36, blue: 0.42)
-    static let darkPrimary = Color(red: 0.94, green: 0.93, blue: 0.91)
-    static let darkSecondary = Color(red: 0.60, green: 0.62, blue: 0.60)
-
+    // --teal (light) and --teal (dark): the brand accent
+    static let teal = Color(red: 0.000, green: 0.239, blue: 0.228)
+    static let tealBright = Color(red: 0.379, green: 0.714, blue: 0.672)
+    // --gold (light) and --gold (dark): Jummah and special days
+    static let gold = Color(red: 0.541, green: 0.407, blue: 0.211)
+    static let goldBright = Color(red: 0.756, green: 0.639, blue: 0.443)
+    // --canvas
+    static let lightBg = Color(red: 0.977, green: 0.959, blue: 0.927)
+    static let darkBg = Color(red: 0.024, green: 0.067, blue: 0.088)
+    // --text-primary and --text-secondary
+    static let lightPrimary = Color(red: 0.105, green: 0.082, blue: 0.050)
+    static let lightSecondary = Color(red: 0.304, green: 0.276, blue: 0.240)
+    static let darkPrimary = Color(red: 0.926, green: 0.906, blue: 0.875)
+    static let darkSecondary = Color(red: 0.750, green: 0.728, blue: 0.693)
     // MARK: - Adaptive Helpers
 
     static func accent(for scheme: ColorScheme) -> Color {
-        scheme == .dark ? emeraldBright : emerald
+        scheme == .dark ? tealBright : teal
     }
 
     static func brass(for scheme: ColorScheme) -> Color {
@@ -151,5 +139,14 @@ struct WidgetEmptyState: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Accented rendering
+
+extension View {
+    /// Puts the view in the accent group for iOS 18 tinted and clear widgets (no-op before iOS 16).
+    @ViewBuilder func accentable(_ on: Bool = true) -> some View {
+        if #available(iOS 16.0, *) { self.widgetAccentable(on) } else { self }
     }
 }

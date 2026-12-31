@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_ap_root"
+    android:importantForAccessibility="noHideDescendants"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -39,19 +40,29 @@
 
             <TextView
                 android:id="@+id/widget_ap_fajr_label"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="FAJR"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_fajr_time"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="---"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
@@ -69,19 +80,29 @@
 
             <TextView
                 android:id="@+id/widget_ap_dhuhr_label"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="DHUHR"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_dhuhr_time"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="---"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
@@ -99,19 +120,29 @@
 
             <TextView
                 android:id="@+id/widget_ap_asr_label"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="ASR"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_asr_time"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="---"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
@@ -129,19 +160,29 @@
 
             <TextView
                 android:id="@+id/widget_ap_maghrib_label"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="MAGHR"
+                android:text="MAGHRIB"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_maghrib_time"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="---"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />
@@ -159,19 +200,29 @@
 
             <TextView
                 android:id="@+id/widget_ap_isha_label"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="ISHA"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_secondary" />
 
             <TextView
                 android:id="@+id/widget_ap_isha_time"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="---"
                 android:textSize="12sp"
+                android:maxLines="1"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_primary"
                 android:layout_marginTop="4dp" />

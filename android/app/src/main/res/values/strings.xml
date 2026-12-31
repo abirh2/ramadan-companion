@@ -10,4 +10,12 @@
     <string name="shortcut_zikr">Start zikr</string>
     <string name="widget_zikr_add">+ Count</string>
     <string name="widget_zikr_add_desc">Add one to the zikr count</string>
+    <string name="widget_verse_desc">A verse from the Quran each day, with translation.</string>
+    <string name="widget_hadith_desc">A hadith each day with its source and grade.</string>
+    <string name="widget_prayer_desc">The next prayer and the time it starts.</string>
+    <string name="widget_zikr_desc">Count your dhikr with one tap.</string>
+    <string name="widget_all_prayers_desc">All five prayer times for today.</string>
+    <string name="widget_hijri_desc">Today\'s Hijri and Gregorian date.</string>
+    <string name="widget_mosque_desc">The nearest mosque and its distance.</string>
+    <string name="widget_qibla_desc">The Qibla bearing from your location.</string>
 </resources>

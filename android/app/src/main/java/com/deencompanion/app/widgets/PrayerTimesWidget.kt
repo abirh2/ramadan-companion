@@ -7,6 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
 import com.deencompanion.app.R
@@ -50,24 +53,34 @@ class PrayerTimesWidget : AppWidgetProvider() {
             val next = snapshot?.nextPrayer(now)
             val ready = snapshot != null && !snapshot.isStale(now) && next != null
 
-            val views = RemoteViews(context.packageName, R.layout.widget_prayer)
-            if (ready && next != null && snapshot != null) {
-                views.setTextViewText(R.id.widget_prayer_eyebrow, "NEXT PRAYER")
+            val isReady = ready && next != null && snapshot != null
+            val views = RemoteViews(context.packageName, if (isReady) R.layout.widget_prayer else R.layout.widget_prayer_empty)
+            val rootId = if (isReady) R.id.widget_prayer_root else R.id.widget_prayer_empty_root
+            val spoken: String
+            if (isReady && next != null && snapshot != null) {
                 views.setTextViewText(R.id.widget_prayer_name, next.name)
                 views.setTextViewText(R.id.widget_prayer_time, next.displayTime)
-                views.setTextViewText(R.id.widget_prayer_countdown, formatRemaining(next.timestamp - now))
-                views.setTextViewText(R.id.widget_prayer_date, listOf(snapshot.hijriDate, snapshot.gregorianDate).filter { it.isNotBlank() }.joinToString("  ·  "))
+                val remaining = next.timestamp - now
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    views.setChronometerCountDown(R.id.widget_prayer_chrono, true)
+                    views.setChronometer(R.id.widget_prayer_chrono, SystemClock.elapsedRealtime() + remaining, "in %s", true)
+                    views.setViewVisibility(R.id.widget_prayer_chrono, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_prayer_countdown, View.GONE)
+                } else {
+                    views.setTextViewText(R.id.widget_prayer_countdown, formatRemaining(remaining))
+                }
+                views.setTextViewText(R.id.widget_prayer_date, listOf(snapshot.hijriDate, snapshot.gregorianDate).filter { it.isNotBlank() }.joinToString("  \u00B7  "))
                 scheduleBoundaryRefresh(context, widgetId, next.timestamp)
+                spoken = "Next prayer, ${next.name}, at ${next.displayTime}, ${formatRemaining(remaining)}"
             } else {
                 val stale = snapshot != null
-                views.setTextViewText(R.id.widget_prayer_eyebrow, if (stale) "PRAYER TIMES" else "SETUP NEEDED")
-                views.setTextViewText(R.id.widget_prayer_name, if (stale) "Refresh times" else "Set prayer times")
-                views.setTextViewText(R.id.widget_prayer_time, "Open Deen Companion")
-                views.setTextViewText(R.id.widget_prayer_countdown, if (stale) "Saved times are out of date" else "Choose a location in the app")
-                views.setTextViewText(R.id.widget_prayer_date, "")
+                val title = if (stale) "Prayer times are out of date" else "Set prayer times"
+                val body = if (stale) "Open Deen Companion to refresh." else "Open Deen Companion and choose a location."
+                views.setTextViewText(R.id.widget_prayer_empty_title, title)
+                views.setTextViewText(R.id.widget_prayer_empty_body, body)
                 cancelBoundaryRefresh(context, widgetId)
+                spoken = "$title. $body"
             }
-
             val tapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///times"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
@@ -77,7 +90,8 @@ class PrayerTimesWidget : AppWidgetProvider() {
                 tapIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
+            views.setOnClickPendingIntent(rootId, pendingIntent)
+            views.setContentDescription(rootId, spoken)
             appWidgetManager.updateAppWidget(widgetId, views)
         }
 

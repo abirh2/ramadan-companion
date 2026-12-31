@@ -188,15 +188,22 @@ private struct AllPrayersColumn: View {
             Text(name.uppercased())
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(isNext ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.secondaryText(for: colorScheme))
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
                 .lineLimit(1)
 
             Text(time)
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(isNext ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.primaryText(for: colorScheme))
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
                 .lineLimit(1)
+            // Next prayer needs a cue besides colour (tinted widgets are single-colour).
+            Circle()
+                .fill(isNext ? WidgetTheme.accent(for: colorScheme) : Color.clear)
+                .frame(width: 5, height: 5)
         }
+        .accentable(isNext)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(name), \(time)\(isNext ? ", next prayer" : "")")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -212,6 +219,7 @@ private struct AllPrayersColumn: View {
 private struct AllPrayersMediumView: View {
     let entry: AllPrayersEntry
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     private var prayers: [(name: String, time: String)] {
         [
@@ -237,16 +245,36 @@ private struct AllPrayersMediumView: View {
                     .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                 Spacer(minLength: 0)
             } else {
-                HStack(spacing: 5) {
-                    ForEach(prayers, id: \.name) { prayer in
-                        AllPrayersColumn(
-                            name: prayer.name,
-                            time: prayer.time,
-                            isNext: prayer.name == entry.nextPrayer
-                        )
+                // Five columns cannot hold full times at large text sizes: use a list.
+                if dynamicTypeSize >= .xLarge {
+                    VStack(spacing: 2) {
+                        ForEach(prayers, id: \.name) { prayer in
+                            let isNext = prayer.name == entry.nextPrayer
+                            HStack {
+                                Text(prayer.name)
+                                Spacer()
+                                if isNext { Text("NEXT").font(.caption2.weight(.bold)) }
+                                Text(prayer.time).monospacedDigit()
+                            }
+                            .font(.caption.weight(isNext ? .bold : .regular))
+                            .foregroundStyle(isNext ? WidgetTheme.accent(for: colorScheme) : WidgetTheme.primaryText(for: colorScheme))
+                            .accentable(isNext)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("\(prayer.name), \(prayer.time)\(isNext ? ", next prayer" : "")")
+                        }
                     }
+                } else {
+                    HStack(spacing: 5) {
+                        ForEach(prayers, id: \.name) { prayer in
+                            AllPrayersColumn(
+                                name: prayer.name,
+                                time: prayer.time,
+                                isNext: prayer.name == entry.nextPrayer
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .padding(14)
@@ -269,6 +297,7 @@ struct AllPrayersWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: AllPrayersProvider()) { entry in
             AllPrayersWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

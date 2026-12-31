@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_hadith_root"
+    android:importantForAccessibility="noHideDescendants"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -45,14 +46,13 @@
         android:id="@+id/widget_hadith_arabic"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:textSize="18sp"
         android:textColor="@color/widget_text"
         android:textAlignment="viewEnd"
         android:layoutDirection="rtl"
         android:maxLines="2"
         android:ellipsize="end"
-        android:lineSpacingExtra="3dp"
+        android:lineSpacingExtra="6dp"
         android:layout_marginTop="6dp" />
 
     <!-- Translation -->
@@ -62,7 +62,7 @@
         android:layout_height="wrap_content"
         android:textSize="13sp"
         android:textColor="@color/widget_text"
-        android:maxLines="4"
+        android:maxLines="3"
         android:ellipsize="end"
         android:lineSpacingExtra="2dp"
         android:layout_marginTop="6dp" />

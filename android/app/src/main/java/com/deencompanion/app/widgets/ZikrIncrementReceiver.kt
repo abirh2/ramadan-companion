@@ -16,8 +16,10 @@ class ZikrIncrementReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_INCREMENT) return
 
-        val newCount = WidgetPrefs.zikrCount(context) + 1
-        WidgetPrefs.setZikrCount(context, newCount)
+        // Stop at the target so a slip cannot push the count past it.
+        val count = WidgetPrefs.zikrCount(context)
+        val target = WidgetPrefs.zikrTarget(context)
+        if (target <= 0 || count < target) WidgetPrefs.setZikrCount(context, count + 1)
 
         // Refresh all ZikrWidget instances
         val manager = AppWidgetManager.getInstance(context)

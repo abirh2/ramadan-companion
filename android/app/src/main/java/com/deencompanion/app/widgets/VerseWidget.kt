@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
@@ -28,11 +29,16 @@ class VerseWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val arabic = WidgetPrefs.verseArabic(context)
-            val translation = WidgetPrefs.verseTranslation(context).ifEmpty {
-                "Today's ayah is not loaded. Open Deen Companion once."
-            }
-            val source = WidgetPrefs.verseSource(context)
+            val age = WidgetPrefs.freshness(context, "widget_verse_update", DateUtils.DAY_IN_MILLIS)
+            val expired = age is WidgetPrefs.Freshness.Expired
+            val arabic = if (expired) "" else WidgetPrefs.verseArabic(context)
+            val rawTranslation = if (expired) "" else WidgetPrefs.verseTranslation(context)
+            val translation = rawTranslation.ifEmpty { "Today's ayah is not loaded. Open Deen Companion once." }
+            val cut = arabic.endsWith("\u2026") || rawTranslation.endsWith("\u2026")
+            val source = WidgetPrefs.withAge(
+                if (expired) "" else WidgetPrefs.verseSource(context) + if (cut) " \u00B7 Read full" else "",
+                age
+            )
 
             val views = RemoteViews(context.packageName, R.layout.widget_verse)
             views.setTextViewText(R.id.widget_verse_label, "Ayah of the Day")
@@ -49,6 +55,7 @@ class VerseWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_verse_root, pendingIntent)
+            views.setContentDescription(R.id.widget_verse_root, "Ayah of the day. $translation. $source")
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }

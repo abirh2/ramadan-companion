@@ -10,6 +10,8 @@ struct HadithEntry: TimelineEntry {
     let source: String
     var grade: String = ""
     var isPlaceholder: Bool = false
+    /// The bridge ends clipped text with an ellipsis.
+    var isCut: Bool { arabic.hasSuffix("\u{2026}") || translation.hasSuffix("\u{2026}") }
 }
 
 // MARK: - Timeline Provider
@@ -38,17 +40,14 @@ struct HadithProvider: TimelineProvider {
         let arabic = SharedDefaults.hadithArabic
         let translation = SharedDefaults.hadithTranslation
         let source = SharedDefaults.hadithSource
-
+        let age = SharedDefaults.freshness(updatedKey: "widget_hadith_update", agedAfter: 86_400)
+        if case .expired = age { return HadithEntry(date: Date(), arabic: "", translation: "", source: "", isPlaceholder: true) }
         if translation.isEmpty {
-            return HadithEntry(
-                date: Date(),
-                arabic: "",
-                translation: "Open the app to load today's hadith.",
-                source: ""
-            )
+            return HadithEntry(date: Date(), arabic: "", translation: "", source: "", isPlaceholder: true)
         }
-
-        return HadithEntry(date: Date(), arabic: arabic, translation: translation, source: source)
+        var label = source
+        if case .aged(let ago) = age { label = source.isEmpty ? ago : "\(source) \u{00B7} \(ago)" }
+        return HadithEntry(date: Date(), arabic: arabic, translation: translation, source: label, grade: SharedDefaults.hadithGrade)
     }
 }
 
@@ -77,18 +76,25 @@ struct HadithMediumView: View {
             Spacer(minLength: 6)
 
             Text("\u{201C}\(entry.translation)\u{201D}")
-                .font(.system(size: 14, weight: .medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 .lineSpacing(2)
                 .lineLimit(4)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.85)
 
             Spacer(minLength: 6)
 
             if !entry.source.isEmpty {
-                Text(entry.source)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                HStack {
+                    Text(entry.source)
+                        .font(.caption2.weight(.semibold))
+                    if entry.isCut {
+                        Spacer()
+                        Text("Read full")
+                            .font(.caption2)
+                    }
+                }
+                .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
             }
         }
         .padding(14)
@@ -107,7 +113,7 @@ struct HadithLargeView: View {
             HStack {
                 HStack(spacing: 4) {
                     Image(systemName: "quote.opening")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     Text("HADITH OF THE DAY")
                         .font(.caption.weight(.bold))
@@ -124,7 +130,7 @@ struct HadithLargeView: View {
 
             if !entry.arabic.isEmpty {
                 Text(entry.arabic)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.body)
                     .environment(\.layoutDirection, .rightToLeft)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -134,7 +140,7 @@ struct HadithLargeView: View {
             }
 
             Text("\u{201C}\(entry.translation)\u{201D}")
-                .font(.system(size: 15, weight: .medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(entry.arabic.isEmpty ? WidgetTheme.primaryText(for: colorScheme) : WidgetTheme.secondaryText(for: colorScheme))
                 .lineSpacing(4)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,6 +154,12 @@ struct HadithLargeView: View {
                         .font(.caption2)
                     Text(entry.source)
                         .font(.caption.weight(.semibold))
+                    if entry.isCut {
+                        Spacer()
+                        Text("Read full")
+                            .font(.caption)
+                            .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                    }
                 }
                 .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             }
@@ -188,6 +200,7 @@ struct HadithWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HadithProvider()) { entry in
             HadithWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

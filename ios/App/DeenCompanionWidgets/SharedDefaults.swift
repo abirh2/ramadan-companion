@@ -10,6 +10,25 @@ enum SharedDefaults {
         UserDefaults(suiteName: suiteName)
     }
 
+    // MARK: - Data age
+
+    enum Freshness { case fresh, aged(String), expired }
+
+    /// Reads the app's ISO `widget_*_update` stamp. A missing or unreadable stamp counts as fresh so data is never hidden by mistake.
+    static func freshness(updatedKey: String, agedAfter: TimeInterval, expiredAfter: TimeInterval = 7 * 86_400) -> Freshness {
+        guard let raw = store?.string(forKey: updatedKey) else { return .fresh }
+        let plain = ISO8601DateFormatter()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = fractional.date(from: raw) ?? plain.date(from: raw) else { return .fresh }
+        let age = Date().timeIntervalSince(date)
+        if age > expiredAfter { return .expired }
+        if age > agedAfter {
+            return .aged(RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date()))
+        }
+        return .fresh
+    }
+
     // MARK: - Next Prayer Widget
 
     static var prayerSnapshotJSON: String { store?.string(forKey: "widget_prayer_snapshot_v1") ?? "" }

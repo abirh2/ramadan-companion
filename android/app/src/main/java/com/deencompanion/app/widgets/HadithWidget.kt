@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
@@ -27,10 +28,16 @@ class HadithWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val arabic = WidgetPrefs.hadithArabic(context)
-            val translation = WidgetPrefs.hadithTranslation(context)
+            val age = WidgetPrefs.freshness(context, "widget_hadith_update", DateUtils.DAY_IN_MILLIS)
+            val expired = age is WidgetPrefs.Freshness.Expired
+            val arabic = if (expired) "" else WidgetPrefs.hadithArabic(context)
+            val translation = if (expired) "" else WidgetPrefs.hadithTranslation(context)
             val grade = WidgetPrefs.hadithGrade(context)
-            val source = WidgetPrefs.hadithSource(context)
+            val cut = arabic.endsWith("\u2026") || translation.endsWith("\u2026")
+            val source = WidgetPrefs.withAge(
+                if (expired) "" else WidgetPrefs.hadithSource(context) + if (cut) " \u00B7 Read full" else "",
+                age
+            )
 
             val views = RemoteViews(context.packageName, R.layout.widget_hadith)
             views.setTextViewText(R.id.widget_hadith_arabic, arabic)
@@ -55,6 +62,8 @@ class HadithWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_hadith_root, pendingIntent)
+            val gradeSpoken = if (translation.isEmpty() || grade.isEmpty()) "" else ", grade $grade"
+            views.setContentDescription(R.id.widget_hadith_root, "Hadith of the day$gradeSpoken. ${if (translation.isEmpty()) "Not loaded. Open Deen Companion once" else translation}. $source")
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }

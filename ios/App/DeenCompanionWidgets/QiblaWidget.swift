@@ -30,6 +30,10 @@ struct QiblaProvider: TimelineProvider {
 
     private func currentEntry() -> QiblaEntry {
         let direction = SharedDefaults.qiblaDirection
+        let age = SharedDefaults.freshness(updatedKey: "widget_qibla_update", agedAfter: 86_400)
+        if case .expired = age {
+            return QiblaEntry(date: Date(), direction: "", compass: "", city: "")
+        }
         if direction.isEmpty {
             return QiblaEntry(date: Date(), direction: "", compass: "", city: "")
         }
@@ -37,7 +41,11 @@ struct QiblaProvider: TimelineProvider {
             date: Date(),
             direction: direction,
             compass: SharedDefaults.qiblaCompass,
-            city: SharedDefaults.qiblaCity
+            city: { () -> String in
+                let c = SharedDefaults.qiblaCity
+                if case .aged(let ago) = age { return c.isEmpty ? ago : "\(c) \u{00B7} \(ago)" }
+                return c
+            }()
         )
     }
 }
@@ -57,11 +65,16 @@ private struct CompassView: View {
             // Tick marks at cardinal points
             ForEach([0, 90, 180, 270], id: \.self) { angle in
                 Rectangle()
-                    .fill(WidgetTheme.secondaryText(for: colorScheme).opacity(0.3))
-                    .frame(width: 1, height: 4)
-                    .offset(y: -28)
+                    .fill(WidgetTheme.secondaryText(for: colorScheme).opacity(0.6))
+                    .frame(width: 1.5, height: 6)
+                    .offset(y: -39)
                     .rotationEffect(.degrees(Double(angle)))
             }
+            // North mark: the arrow is measured from north, the dial does not turn with the phone.
+            Text("N")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                .offset(y: -28)
 
             // Center dot
             Circle()
@@ -77,7 +90,8 @@ private struct CompassView: View {
                     .fill(WidgetTheme.accent(for: colorScheme))
                     .frame(width: 2, height: 12)
             }
-            .offset(y: -12)
+            .accentable()
+            .offset(y: -14)
             .rotationEffect(.degrees(bearing))
         }
     }
@@ -103,8 +117,8 @@ struct QiblaSmallView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("\(displayBearing) \(entry.compass)")
-                    .font(.system(size: 12, weight: .bold))
+                Text("\(displayBearing) \(entry.compass) from north")
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 Spacer()
             }
@@ -112,13 +126,13 @@ struct QiblaSmallView: View {
             Spacer(minLength: 4)
 
             CompassView(bearing: bearingDegrees)
-                .frame(width: 64, height: 64)
+                .frame(width: 84, height: 84)
 
             Spacer(minLength: 4)
 
             HStack(spacing: 3) {
                 Image(systemName: "location.fill")
-                    .font(.system(size: 8))
+                    .font(.caption2)
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                 Text(entry.city)
                     .font(.caption2.weight(.medium))
@@ -128,6 +142,8 @@ struct QiblaSmallView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Qibla, \(displayBearing) \(entry.compass) from north, \(entry.city)")
     }
 }
 
@@ -157,6 +173,7 @@ struct QiblaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: QiblaProvider()) { entry in
             QiblaWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

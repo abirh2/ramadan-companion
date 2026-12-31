@@ -9,6 +9,8 @@ struct VerseEntry: TimelineEntry {
     let translation: String
     let source: String
     var isPlaceholder: Bool = false
+    /// The bridge ends clipped text with an ellipsis.
+    var isCut: Bool { arabic.hasSuffix("\u{2026}") || translation.hasSuffix("\u{2026}") }
 }
 
 // MARK: - Timeline Provider
@@ -38,10 +40,14 @@ struct VerseProvider: TimelineProvider {
         let translation = SharedDefaults.verseTranslation
         let source = SharedDefaults.verseSource
 
+        let age = SharedDefaults.freshness(updatedKey: "widget_verse_update", agedAfter: 86_400)
+        if case .expired = age { return VerseEntry(date: Date(), arabic: "", translation: "", source: "", isPlaceholder: true) }
         if arabic.isEmpty {
             return VerseEntry(date: Date(), arabic: "", translation: "", source: "", isPlaceholder: true)
         }
-        return VerseEntry(date: Date(), arabic: arabic, translation: translation, source: source)
+        var label = source
+        if case .aged(let ago) = age { label = source.isEmpty ? ago : "\(source) \u{00B7} \(ago)" }
+        return VerseEntry(date: Date(), arabic: arabic, translation: translation, source: label)
     }
 }
 
@@ -57,20 +63,21 @@ struct VerseMediumView: View {
                 WidgetHeader(icon: "book.closed.fill", title: "Ayah of the Day")
                 Spacer()
                 Image(systemName: "play.circle.fill")
-                    .font(.system(size: 18))
+                    .font(.body)
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             }
 
             Text(entry.arabic)
-                .font(.system(size: 15, weight: .medium))
+                .font(.body)
                 .environment(\.layoutDirection, .rightToLeft)
                 .multilineTextAlignment(.trailing)
+                .lineSpacing(6)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
 
             Text(entry.translation)
-                .font(.system(size: 12))
+                .font(.caption)
                 .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,9 +90,11 @@ struct VerseMediumView: View {
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(WidgetTheme.accent(for: colorScheme))
                     Spacer()
-                    Image(systemName: "book.closed")
-                        .font(.caption2)
-                        .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme).opacity(0.5))
+                    if entry.isCut {
+                        Text("Read full")
+                            .font(.caption2)
+                            .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                    }
                 }
             }
         }
@@ -109,7 +118,7 @@ struct VerseLargeView: View {
                 .frame(height: 1)
 
             Text(entry.arabic)
-                .font(.system(size: 20, weight: .medium))
+                .font(.title3)
                 .environment(\.layoutDirection, .rightToLeft)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -132,6 +141,12 @@ struct VerseLargeView: View {
                         .font(.caption2)
                     Text(entry.source)
                         .font(.caption)
+                    if entry.isCut {
+                        Spacer()
+                        Text("Read full")
+                            .font(.caption)
+                            .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                    }
                 }
                 .foregroundStyle(WidgetTheme.accent(for: colorScheme))
             }
@@ -169,6 +184,7 @@ struct VerseWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: VerseProvider()) { entry in
             VerseWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

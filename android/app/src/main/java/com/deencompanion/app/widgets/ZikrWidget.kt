@@ -64,6 +64,7 @@ class ZikrWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_zikr_root, appPending)
+            views.setContentDescription(R.id.widget_zikr_root, "Zikr counter, $transliteration, $countText")
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_prayer_root"
+    android:importantForAccessibility="noHideDescendants"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
@@ -52,6 +53,15 @@
         android:textColor="@color/widget_accent"
         android:textSize="12sp" />
 
+    <!-- API 24+: the system keeps this countdown correct without waking the app. -->
+    <Chronometer
+        android:id="@+id/widget_prayer_chrono"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/widget_accent"
+        android:textSize="12sp"
+        android:visibility="gone" />
     <TextView
         android:id="@+id/widget_prayer_date"
         android:layout_width="match_parent"

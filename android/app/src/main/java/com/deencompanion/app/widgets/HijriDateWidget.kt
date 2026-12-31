@@ -109,6 +109,7 @@ class HijriDateWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_hijri_root, pendingIntent)
+            views.setContentDescription(R.id.widget_hijri_root, "Islamic date, $day $monthName $year. $weekday, $gregorianDate")
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }

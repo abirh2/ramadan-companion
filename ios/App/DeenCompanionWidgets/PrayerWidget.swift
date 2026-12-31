@@ -239,7 +239,7 @@ private struct PrayerCountdown: View {
 
     var body: some View {
         if let target, target > Date() {
-            Text(target, style: .relative)
+            Text("in ") + Text(target, style: .relative)
         } else {
             Text("now")
         }
@@ -280,7 +280,7 @@ struct PrayerSmallView: View {
                     .font(.caption2)
                     .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.85)
             }
         }
         .padding(16)
@@ -292,15 +292,17 @@ struct PrayerSmallView: View {
 
 private struct UpcomingPrayerRow: View {
     let prayer: ResolvedPrayer
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 8) {
             Text(prayer.name)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
             Spacer(minLength: 8)
             Text(prayer.time)
                 .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
         }
     }
 }
@@ -320,9 +322,10 @@ struct PrayerMediumView: View {
                     .font(.largeTitle.bold())
                     .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.85)
                 Text(entry.prayerTime)
                     .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
                 PrayerCountdown(target: entry.targetDate)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
@@ -383,7 +386,7 @@ struct PrayerAccessoryCircularView: View {
                 .widgetAccentable()
             Text(entry.prayerTime.replacingOccurrences(of: " ", with: ""))
                 .font(.system(.caption2, design: .rounded, weight: .bold).monospacedDigit())
-                .minimumScaleFactor(0.55)
+                .minimumScaleFactor(0.85)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
@@ -432,6 +435,7 @@ struct PrayerWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PrayerProvider()) { entry in
             PrayerWidgetEntryView(entry: entry)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) {
                     ThemedWidgetBackground()
                 }

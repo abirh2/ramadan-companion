@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
@@ -27,10 +28,12 @@ class QiblaWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val direction = WidgetPrefs.qiblaDirection(context)
+            val age = WidgetPrefs.freshness(context, "widget_qibla_update", DateUtils.DAY_IN_MILLIS)
+            val direction = if (age is WidgetPrefs.Freshness.Expired) "" else WidgetPrefs.qiblaDirection(context)
             val hasBearing = direction.isNotEmpty()
-            val compass = WidgetPrefs.qiblaCompass(context)
-            val city = if (hasBearing) WidgetPrefs.qiblaCity(context) else "Allow location in the app to see Qibla."
+            // The arrow angle is measured from north, so say so.
+            val compass = if (hasBearing) "${WidgetPrefs.qiblaCompass(context)} from north".trim() else ""
+            val city = if (hasBearing) WidgetPrefs.withAge(WidgetPrefs.qiblaCity(context), age) else "Allow location in the app to see Qibla."
 
             val views = RemoteViews(context.packageName, R.layout.widget_qibla)
             views.setTextViewText(R.id.widget_qibla_degrees, if (hasBearing) "${direction}\u00B0" else "")
@@ -46,6 +49,7 @@ class QiblaWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_qibla_root, pendingIntent)
+            views.setContentDescription(R.id.widget_qibla_root, if (hasBearing) "Qibla, $direction degrees $compass. $city" else city)
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }
