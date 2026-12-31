@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { HadithList } from '@/components/hadith/HadithList'
 import { ReaderHeader } from '@/components/hadith/ReaderHeader'
@@ -18,6 +19,12 @@ const VALID_BOOK_SLUGS = [
   'sunan-nasai',
   'mishkat',
 ]
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { bookSlug, chapterNumber } = await params
+  const name = bookSlug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  return { title: VALID_BOOK_SLUGS.includes(bookSlug) ? `${name}, Chapter ${chapterNumber}` : 'Hadith' }
+}
 
 export default async function ChapterHadithsPage({ params }: PageProps) {
   const resolvedParams = await params

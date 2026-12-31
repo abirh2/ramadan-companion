@@ -33,7 +33,7 @@ import { AVAILABLE_RECITERS, DEFAULT_RECITER } from '@/lib/quranAudio'
  * compare on plain substring text rather than a constructed regex.
  */
 const optionWithText = (text: string) => (_name: string, el: Element) =>
-  el.getAttribute('role') === 'option' && (el.textContent ?? '').includes(text)
+  el.getAttribute('role') === 'radio' && (el.textContent ?? '').includes(text)
 
 // --- useAuth mock: lets each iteration set the authenticated user ------------
 const mockUser: { current: { id: string } | null } = { current: null }
@@ -117,7 +117,7 @@ describe('TranslationSelector / ReciterSelector — persistence & control-set pr
 
           await user.click(screen.getByRole('combobox'))
           await user.click(
-            await screen.findByRole('option', {
+            await screen.findByRole('radio', {
               name: optionWithText(target.name),
             })
           )
@@ -181,7 +181,7 @@ describe('TranslationSelector / ReciterSelector — persistence & control-set pr
 
           await user.click(screen.getByRole('combobox'))
           await user.click(
-            await screen.findByRole('option', {
+            await screen.findByRole('radio', {
               name: target.englishName,
             })
           )
@@ -219,11 +219,11 @@ describe('TranslationSelector / ReciterSelector — persistence & control-set pr
             />
           )
           await user.click(screen.getByRole('combobox'))
-          const translationOptions = await screen.findAllByRole('option')
+          const translationOptions = await screen.findAllByRole('radio')
           expect(translationOptions).toHaveLength(QURAN_TRANSLATIONS.length)
           for (const t of QURAN_TRANSLATIONS) {
             expect(
-              screen.getByRole('option', { name: optionWithText(t.name) })
+              screen.getByRole('radio', { name: optionWithText(t.name) })
             ).toBeInTheDocument()
           }
           cleanup()
@@ -236,11 +236,11 @@ describe('TranslationSelector / ReciterSelector — persistence & control-set pr
             />
           )
           await user.click(screen.getByRole('combobox'))
-          const reciterOptions = await screen.findAllByRole('option')
+          const reciterOptions = await screen.findAllByRole('radio')
           expect(reciterOptions).toHaveLength(AVAILABLE_RECITERS.length)
           for (const r of AVAILABLE_RECITERS) {
             expect(
-              screen.getByRole('option', { name: r.englishName })
+              screen.getByRole('radio', { name: r.englishName })
             ).toBeInTheDocument()
           }
           cleanup()

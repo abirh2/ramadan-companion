@@ -3,14 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { CSSProperties } from 'react'
-import { BookOpen, Clock3, Ellipsis, Home, MessageCircle } from 'lucide-react'
+import { BookOpen, Clock3, Ellipsis, Home, CircleDot } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const primaryTabs = [
   { label: 'Home', href: '/', icon: Home, matches: ['/'] },
   { label: 'Quran', href: '/quran', icon: BookOpen, matches: ['/quran'] },
   { label: 'Prayer', href: '/times', icon: Clock3, matches: ['/times'] },
-  { label: 'Zikr', href: '/zikr', icon: MessageCircle, matches: ['/zikr'] },
+  { label: 'Zikr', href: '/zikr', icon: CircleDot, matches: ['/zikr'] },
   {
     label: 'More',
     href: '/more',
@@ -51,14 +51,12 @@ export function BottomNavigation() {
   return (
     <nav className="mobile-tab-bar md:hidden" aria-label="Primary navigation">
       <div className="mobile-tab-list">
-        {activeTabIndex >= 0 && (
-          <span
-            data-testid="mobile-tab-indicator"
-            className="mobile-tab-indicator"
-            style={{ '--active-tab-index': activeTabIndex } as CSSProperties}
-            aria-hidden="true"
-          />
-        )}
+        <span
+          data-testid="mobile-tab-indicator"
+          className="mobile-tab-indicator"
+          style={{ '--active-tab-index': Math.max(activeTabIndex, 0), opacity: activeTabIndex >= 0 ? 1 : 0 } as CSSProperties}
+          aria-hidden="true"
+        />
         {primaryTabs.map(({ label, href, icon: Icon, matches }) => {
           const isActive = matches.some((route) => matchesRoute(pathname, route))
 
@@ -71,7 +69,9 @@ export function BottomNavigation() {
             >
               <Icon
                 className="mobile-tab-icon"
-                strokeWidth={isActive ? 2.5 : 1.8}
+                strokeWidth={isActive ? 2 : 1.8}
+                fill={isActive ? 'currentColor' : 'none'}
+                fillOpacity={isActive ? 0.18 : undefined}
                 aria-hidden="true"
               />
               <span>{label}</span>

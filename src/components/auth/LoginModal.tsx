@@ -99,7 +99,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Welcome</DialogTitle>
+          <DialogTitle>Sign in</DialogTitle>
           <DialogDescription>
             Sign in to save your charity donations and favorite content
           </DialogDescription>
@@ -114,14 +114,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           <TabsContent value="signin" className="space-y-4" role="tabpanel">
             <form onSubmit={handleEmailAuth} className="space-y-3" aria-label="Sign in form">
               <div>
-                <label htmlFor="signin-email" className="sr-only">Email address</label>
+                <label htmlFor="signin-email" className="type-label mb-1.5 block text-text-primary">Email</label>
                 <Input
                   id="signin-email"
                   name="email"
                   type="email"
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                                    value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError(null) }}
                   required
                   disabled={loading}
                   aria-required="true"
@@ -129,14 +128,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 />
               </div>
               <div>
-                <label htmlFor="signin-password" className="sr-only">Password</label>
+                <label htmlFor="signin-password" className="type-label mb-1.5 block text-text-primary">Password</label>
                 <Input
                   id="signin-password"
                   name="password"
                   type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                                    value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(null) }}
                   required
                   disabled={loading}
                   aria-required="true"
@@ -147,9 +145,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 type="submit" 
                 className="w-full" 
                 disabled={loading}
-                aria-label={loading ? 'Signing in, please wait' : 'Sign in'}
               >
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Signing in…' : 'Sign In'}
               </Button>
             </form>
           </TabsContent>
@@ -157,14 +154,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           <TabsContent value="signup" className="space-y-4" role="tabpanel">
             <form onSubmit={handleEmailAuth} className="space-y-3" aria-label="Sign up form">
               <div>
-                <label htmlFor="signup-email" className="sr-only">Email address</label>
+                <label htmlFor="signup-email" className="type-label mb-1.5 block text-text-primary">Email</label>
                 <Input
                   id="signup-email"
                   name="email"
                   type="email"
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                                    value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError(null) }}
                   required
                   disabled={loading}
                   aria-required="true"
@@ -172,14 +168,13 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 />
               </div>
               <div>
-                <label htmlFor="signup-password" className="sr-only">Password (minimum 6 characters)</label>
+                <label htmlFor="signup-password" className="type-label mb-1.5 block text-text-primary">Password</label>
                 <Input
                   id="signup-password"
                   name="password"
                   type="password"
-                  placeholder="Password (min 6 characters)"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                                    value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(null) }}
                   required
                   minLength={6}
                   disabled={loading}
@@ -187,15 +182,14 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                   aria-describedby="password-requirements"
                   autoComplete="new-password"
                 />
-                <p id="password-requirements" className="sr-only">Password must be at least 6 characters long</p>
+                <p id="password-requirements" className="type-caption mt-1.5 text-text-secondary">At least 6 characters</p>
               </div>
               <Button 
                 type="submit" 
                 className="w-full" 
                 disabled={loading}
-                aria-label={loading ? 'Creating account, please wait' : 'Create account'}
               >
-                {loading ? 'Creating account...' : 'Sign Up'}
+                {loading ? 'Creating account…' : 'Sign Up'}
               </Button>
             </form>
           </TabsContent>
@@ -203,6 +197,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
 
         {error && (
           <p 
+            id="auth-error"
             className={`text-sm ${error.includes('Check your email') ? 'text-success' : 'text-destructive'}`}
             role={error.includes('Check your email') ? 'status' : 'alert'}
             aria-live="polite"
@@ -227,8 +222,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
             <Button
               onClick={handleAppleSignIn}
               disabled={loading}
-              className="w-full bg-black text-white hover:bg-black/90"
-              aria-label="Continue with Apple"
+              className="w-full bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
@@ -242,7 +236,6 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
             onClick={() => handleOAuth('google')}
             disabled={loading}
             className="w-full"
-            aria-label="Continue with Google"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
               <path

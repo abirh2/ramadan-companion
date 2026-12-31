@@ -1,13 +1,14 @@
+import type { Metadata } from 'next'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SurahSelector } from '@/components/quran/SurahSelector'
 import { JuzList } from '@/components/quran/JuzList'
-import { BackLink } from '@/components/BackLink'
+
+export const metadata: Metadata = { title: 'Quran' }
 
 export default function QuranBrowserPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-6">
-        <BackLink href="/" label="Home" />
         <h1 className="type-page-title text-text-primary">Quran</h1>
       </div>
 

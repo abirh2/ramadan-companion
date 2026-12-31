@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { ChapterSelector } from '@/components/hadith/ChapterSelector'
 import { notFound } from 'next/navigation'
 import { BackLink } from '@/components/BackLink'
@@ -17,6 +18,12 @@ const VALID_BOOK_SLUGS = [
   'sunan-nasai',
   'mishkat',
 ]
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { bookSlug } = await params
+  const name = bookSlug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  return { title: VALID_BOOK_SLUGS.includes(bookSlug) ? name : 'Hadith' }
+}
 
 export default async function BookChaptersPage({ params }: PageProps) {
   const resolvedParams = await params

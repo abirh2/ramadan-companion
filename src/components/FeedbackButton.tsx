@@ -106,7 +106,6 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
             <span className="type-body block text-text-primary">Feedback</span>
             <span className="type-caption mt-0.5 block text-text-secondary">Report a problem or suggest an improvement</span>
           </span>
-          <span className="type-caption text-text-secondary">Anonymous</span>
         </button>
       )}
 
@@ -116,7 +115,7 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
             <DialogTitle>Share Your Feedback</DialogTitle>
             <DialogDescription>
               Help us improve by reporting issues or suggesting new features.
-              Your feedback is anonymous.
+              Signed-in feedback is linked to your account so we can reply. Signed-out feedback is anonymous.
             </DialogDescription>
           </DialogHeader>
 
@@ -180,7 +179,7 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
                       ? 'Describe what happened…'
                       : 'Describe your suggestion…'
                   }
-                  className="type-body-secondary flex min-h-[120px] w-full resize-none rounded-control border border-border-strong bg-surface-primary px-3 py-3 text-text-primary placeholder:text-text-tertiary focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="type-body-secondary flex min-h-[120px] w-full resize-none rounded-control border border-border-strong bg-surface-primary px-3 py-3 text-text-primary placeholder:text-text-tertiary focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={submitting}
                   required
                   aria-required="true"
@@ -203,8 +202,8 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
               {/* Privacy Notice */}
               <div className="rounded-grouped bg-surface-grouped p-3">
                 <p className="type-caption text-text-secondary">
-                  Your feedback is anonymous and helps us improve the app. We do
-                  not collect personal information.
+                  Signed-in feedback is linked to your account. Signed-out feedback is
+                  anonymous. We do not collect other personal information.
                 </p>
               </div>
 
@@ -214,14 +213,12 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
                   variant="outline"
                   onClick={() => setOpen(false)}
                   disabled={submitting}
-                  aria-label="Cancel and close feedback dialog"
                 >
                   Cancel
                 </Button>
                 <Button 
                   type="submit" 
                   disabled={submitting || content.trim().length < 10}
-                  aria-label={submitting ? 'Submitting feedback...' : 'Submit feedback'}
                 >
                   {submitting && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                   Submit Feedback

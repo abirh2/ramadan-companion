@@ -25,7 +25,7 @@ import { AVAILABLE_RECITERS, DEFAULT_RECITER } from '@/lib/quranAudio'
  * substring text rather than a constructed regex.
  */
 const optionWithText = (text: string) => (_name: string, el: Element) =>
-  el.getAttribute('role') === 'option' && (el.textContent ?? '').includes(text)
+  el.getAttribute('role') === 'radio' && (el.textContent ?? '').includes(text)
 
 // --- useAuth mock: lets each test set the authenticated user -----------------
 const mockUser: { current: { id: string } | null } = { current: null }
@@ -168,8 +168,8 @@ describe('ControlSheet — sheet from ui/sheet, accessible name, focus behavior'
     await user.click(screen.getByRole('button', { name: /translation:/i }))
     const dialog = await screen.findByRole('dialog')
 
-    expect(within(dialog).getByRole('listbox', { name: /translation/i })).toBeInTheDocument()
-    expect(within(dialog).getAllByRole('option')).toHaveLength(QURAN_TRANSLATIONS.length)
+    expect(within(dialog).getByRole('radiogroup', { name: /translation/i })).toBeInTheDocument()
+    expect(within(dialog).getAllByRole('radio')).toHaveLength(QURAN_TRANSLATIONS.length)
   })
 })
 
@@ -210,10 +210,10 @@ describe('TranslationSelector — persistence and offered set (6.9, 7.2, 7.3, 7.
 
     await user.click(screen.getByRole('combobox'))
 
-    const options = await screen.findAllByRole('option')
+    const options = await screen.findAllByRole('radio')
     expect(options).toHaveLength(QURAN_TRANSLATIONS.length)
     for (const t of QURAN_TRANSLATIONS) {
-      expect(screen.getByRole('option', { name: optionWithText(t.name) })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: optionWithText(t.name) })).toBeInTheDocument()
     }
   })
 
@@ -233,7 +233,7 @@ describe('TranslationSelector — persistence and offered set (6.9, 7.2, 7.3, 7.
     const target = QURAN_TRANSLATIONS.find((t) => t.id !== 'en.sahih')!
 
     await user.click(screen.getByRole('combobox'))
-    await user.click(await screen.findByRole('option', { name: optionWithText(target.name) }))
+    await user.click(await screen.findByRole('radio', { name: optionWithText(target.name) }))
 
     await waitFor(() => {
       expect(localStorage.getItem('quran_translation')).toBe(target.id)
@@ -256,7 +256,7 @@ describe('TranslationSelector — persistence and offered set (6.9, 7.2, 7.3, 7.
     const target = QURAN_TRANSLATIONS.find((t) => t.id !== 'en.sahih')!
 
     await user.click(screen.getByRole('combobox'))
-    await user.click(await screen.findByRole('option', { name: optionWithText(target.name) }))
+    await user.click(await screen.findByRole('radio', { name: optionWithText(target.name) }))
 
     await waitFor(() => {
       expect(mockFrom).toHaveBeenCalledWith('profiles')
@@ -280,11 +280,11 @@ describe('ReciterSelector — offered set, default, and no persistence (8.1, 8.3
 
     await user.click(screen.getByRole('combobox'))
 
-    const options = await screen.findAllByRole('option')
+    const options = await screen.findAllByRole('radio')
     expect(options).toHaveLength(AVAILABLE_RECITERS.length)
     for (const r of AVAILABLE_RECITERS) {
       expect(
-        screen.getByRole('option', { name: r.englishName })
+        screen.getByRole('radio', { name: r.englishName })
       ).toBeInTheDocument()
     }
   })
@@ -322,7 +322,7 @@ describe('ReciterSelector — offered set, default, and no persistence (8.1, 8.3
 
     await user.click(screen.getByRole('combobox'))
     await user.click(
-      await screen.findByRole('option', {
+      await screen.findByRole('radio', {
         name: target.englishName,
       })
     )

@@ -15,17 +15,18 @@ interface ProtectedFeatureProps {
 
 export function ProtectedFeature({ 
   children, 
-  title = 'Authentication Required',
-  description = 'Please sign in to access this feature'
+  title = 'Sign in to continue',
+  description = 'Sign in to use this feature and sync your data across devices.'
 }: ProtectedFeatureProps) {
   const { user, loading } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   if (loading) {
     return (
-      <Card variant="grouped">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <Card variant="grouped" className="gap-0 py-0">
+        <CardContent className="flex min-h-[7.5rem] items-center justify-center p-5" role="status">
+          <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-hidden="true" />
+          <span className="sr-only">Checking sign-in</span>
         </CardContent>
       </Card>
     );
@@ -35,7 +36,7 @@ export function ProtectedFeature({
     return (
       <>
         <Card variant="grouped" className="gap-0 py-0">
-          <CardContent className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
+          <CardContent className="flex min-h-[7.5rem] flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
             <Lock className="size-5 shrink-0 text-text-secondary" strokeWidth={1.8} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <h2 className="type-body font-semibold text-text-primary">{title}</h2>

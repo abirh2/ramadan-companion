@@ -1,5 +1,8 @@
+import type { Metadata } from 'next'
 import { BookSelector } from '@/components/hadith/BookSelector'
 import { BackLink } from '@/components/BackLink'
+
+export const metadata: Metadata = { title: 'Hadith' }
 
 export default function HadithBrowserPage() {
   return (

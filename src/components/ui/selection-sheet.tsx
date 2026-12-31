@@ -163,9 +163,9 @@ export function SelectionSheet<TValue extends string = string>({
 
           <div
             id={listId}
-            role="listbox"
+            role="radiogroup"
             aria-label={label}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-2"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-2"
           >
             {filteredOptions.length > 0 ? (
               <div className="overflow-hidden rounded-grouped border border-border-subtle bg-surface-primary">
@@ -176,8 +176,8 @@ export function SelectionSheet<TValue extends string = string>({
                     <button
                       key={option.value}
                       type="button"
-                      role="option"
-                      aria-selected={selected}
+                      role="radio"
+                      aria-checked={selected}
                       aria-label={option.title}
                       aria-describedby={option.subtitle ? descriptionId : undefined}
                       onClick={() => handleSelect(option.value)}

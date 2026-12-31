@@ -30,12 +30,11 @@ export function AuthButton() {
     <>
       <Button
         onClick={() => setShowLoginModal(true)}
-        variant="default"
+        variant="outline"
         size="sm"
-        className="h-touch px-4"
-        aria-label="Sign in to your account"
+        className="h-touch w-20 px-4"
       >
-        Login
+        Sign In
       </Button>
       <LoginModal
         open={showLoginModal}

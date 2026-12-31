@@ -8,7 +8,6 @@ import { DuaList } from '@/components/zikr/DuaList'
 import { AsmaAlHusnaList } from '@/components/zikr/AsmaAlHusnaList'
 import { useZikr } from '@/hooks/useZikr'
 import { FeedbackButton } from '@/components/FeedbackButton'
-import { BackLink } from '@/components/BackLink'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export default function ZikrPage() {
@@ -31,7 +30,6 @@ export default function ZikrPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="mb-6">
-        <BackLink href="/" label="Home" />
         <h1 className="type-page-title text-text-primary">Zikr</h1>
       </header>
 

@@ -33,7 +33,7 @@ describe('AuthButton', () => {
     expect(loadingElement).toBeInTheDocument();
   });
 
-  it('shows Login button when user is not authenticated', () => {
+  it('shows Sign In button when user is not authenticated', () => {
     mockUseAuth.mockReturnValue({
       user: null,
       session: null,
@@ -49,7 +49,7 @@ describe('AuthButton', () => {
 
     render(<AuthButton />);
     
-    expect(screen.getByRole('button', { name: /sign in to your account/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^sign in$/i })).toBeInTheDocument();
   });
 
   it('shows UserMenu when user is authenticated', () => {

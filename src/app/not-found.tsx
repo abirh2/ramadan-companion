@@ -8,10 +8,10 @@ export default function NotFound() {
   return (
     <StatusScreen
       title="We could not find that page"
-      description="The link may be wrong, or the page may have moved. Your prayer times and the rest of the app are one tap away."
+      description="The link is wrong or the page moved. Your prayer times and the rest of the app are one tap away."
     >
-      <Link href="/" className={statusPrimaryAction}>Go to Home</Link>
-      <Link href="/more" className={statusSecondaryAction}>Open More</Link>
+      <Link href="/" className={statusPrimaryAction}>Home</Link>
+      <Link href="/times" className={statusSecondaryAction}>Prayer times</Link>
     </StatusScreen>
   )
 }

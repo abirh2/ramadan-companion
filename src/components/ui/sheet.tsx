@@ -60,23 +60,17 @@ function SheetContent({
         className={cn(
           "bg-surface-elevated text-text-primary data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-low transition ease-[cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:duration-180 data-[state=open]:duration-240 motion-reduce:transform-none motion-reduce:transition-none motion-reduce:duration-0",
           side === "right" &&
-            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right top-[var(--safe-area-top)] right-[var(--safe-area-right)] bottom-[var(--safe-area-bottom)] h-auto w-3/4 border-l sm:max-w-sm",
+            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right top-0 right-0 bottom-0 h-auto w-3/4 pt-[var(--safe-area-top)] pr-[var(--safe-area-right)] pb-[var(--safe-area-bottom)] border-l sm:max-w-sm",
           side === "left" &&
-            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left top-[var(--safe-area-top)] bottom-[var(--safe-area-bottom)] left-[var(--safe-area-left)] h-auto w-3/4 border-r sm:max-w-sm",
+            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left top-0 bottom-0 left-0 h-auto w-3/4 pt-[var(--safe-area-top)] pb-[var(--safe-area-bottom)] pl-[var(--safe-area-left)] border-r sm:max-w-sm",
           side === "top" &&
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top right-[var(--safe-area-right)] left-[var(--safe-area-left)] top-[var(--safe-area-top)] h-auto border-b",
           side === "bottom" &&
-            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom bottom-0 left-[calc(50%+(var(--safe-area-left)-var(--safe-area-right))/2)] h-auto max-h-[calc(min(88dvh,760px)-var(--safe-area-top))] w-[calc(100%-var(--safe-area-left)-var(--safe-area-right))] max-w-2xl -translate-x-1/2 rounded-t-surface border-t border-border-subtle pb-[max(var(--safe-area-bottom),0.5rem)]",
+            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom bottom-0 left-[calc(50%+(var(--safe-area-left)-var(--safe-area-right))/2)] h-auto max-h-[calc(min(88dvh,760px)-var(--safe-area-top))] w-[calc(100%-var(--safe-area-left)-var(--safe-area-right))] max-w-2xl -translate-x-1/2 rounded-t-surface border-t border-border-subtle shadow-sheet pb-[max(var(--safe-area-bottom),0.5rem)]",
           className
         )}
         {...props}
       >
-        {side === "bottom" && (
-          <span
-            aria-hidden="true"
-            className="mx-auto mt-2 block h-1 w-9 shrink-0 rounded-full bg-text-tertiary/35"
-          />
-        )}
         {children}
         <SheetPrimitive.Close className="focus:ring-ring absolute top-2 right-2 flex size-11 items-center justify-center rounded-control-sm text-text-tertiary transition-colors hover:bg-surface-grouped hover:text-text-primary focus:ring-2 focus:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />

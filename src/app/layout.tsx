@@ -23,6 +23,7 @@ const notoNaskhArabic = Noto_Naskh_Arabic({
   variable: "--font-noto-naskh-arabic",
   subsets: ["arabic"],
   display: "swap",
+  preload: false, // loads on demand when Arabic text renders
 });
 
 export const viewport: Viewport = {
@@ -36,7 +37,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Deen Companion",
+  title: { default: "Deen Companion", template: "%s | Deen Companion" },
   description: "A modern, minimal web app to assist with daily Islamic worship and reflection.",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -68,7 +69,7 @@ export default function RootLayout({
           <AuthProvider>
             <NativePlatformIntegration />
             <Header />
-            <main id="main-content" className="app-main flex-1" tabIndex={-1}>
+            <main id="main-content" className="app-main flex flex-1 flex-col" tabIndex={-1}>
               {children}
             </main>
             <Footer />

@@ -98,6 +98,7 @@ jest.mock('next-themes', () => ({
   ThemeProvider: ({ children }) => children,
   useTheme: () => ({
     theme: 'light',
+    resolvedTheme: 'light',
     setTheme: jest.fn(),
     themes: ['light', 'dark'],
   }),

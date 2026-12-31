@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { getSurahByNumber, isValidSurahNumber } from '@/lib/quranData'
 import { SurahReader } from '@/components/quran/SurahReader'
 import { notFound } from 'next/navigation'
@@ -5,6 +6,11 @@ import { notFound } from 'next/navigation'
 interface PageProps {
   params: Promise<{ surahNumber: string }>
   searchParams: Promise<{ ayah?: string }>
+}
+
+export async function generateMetadata({ params }: Pick<PageProps, 'params'>): Promise<Metadata> {
+  const surah = getSurahByNumber(parseInt((await params).surahNumber))
+  return { title: surah ? `Surah ${surah.englishName}` : 'Quran' }
 }
 
 export default async function SurahPage({ params, searchParams }: PageProps) {

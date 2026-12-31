@@ -22,7 +22,6 @@ import {
 import { buildPrayerRows, formatTime } from '@/components/prayer-times/prayerRowViewModel'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import type { PrayerName } from '@/types/prayer-tracking.types'
-import { BackLink } from '@/components/BackLink'
 import { LocationPrompt } from '@/components/prayer-times/LocationPrompt'
 
 // Compact countdown for the hero, e.g. "1h 20m" (mirrors the Home NextPrayerCard
@@ -149,7 +148,6 @@ export default function TimesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-6">
-        <BackLink href="/" label="Home" />
         <h1 className="sr-only">Prayer</h1>
       </div>
 

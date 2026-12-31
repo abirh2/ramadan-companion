@@ -24,8 +24,8 @@ describe('SelectionSheet', () => {
     await user.click(trigger)
 
     const dialog = await screen.findByRole('dialog', { name: 'Translation' })
-    expect(within(dialog).getByRole('option', { name: /muhammad asad/i })).toHaveAttribute(
-      'aria-selected',
+    expect(within(dialog).getByRole('radio', { name: /muhammad asad/i })).toHaveAttribute(
+      'aria-checked',
       'true'
     )
 
@@ -50,8 +50,8 @@ describe('SelectionSheet', () => {
     const search = await screen.findByRole('searchbox', { name: /search translation/i })
     await user.type(search, 'pickthall')
 
-    expect(screen.getAllByRole('option')).toHaveLength(1)
-    expect(screen.getByRole('option', { name: /pickthall/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+    expect(screen.getByRole('radio', { name: /pickthall/i })).toBeInTheDocument()
 
     await user.clear(search)
     await user.type(search, 'not available')
@@ -72,7 +72,7 @@ describe('SelectionSheet', () => {
 
     const trigger = screen.getByRole('combobox', { name: /translation/i })
     await user.click(trigger)
-    await user.click(await screen.findByRole('option', { name: /saheeh international/i }))
+    await user.click(await screen.findByRole('radio', { name: /saheeh international/i }))
 
     expect(onValueChange).toHaveBeenCalledWith('sahih')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
