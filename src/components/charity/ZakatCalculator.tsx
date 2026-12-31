@@ -26,14 +26,13 @@ const inputFields: Array<{ key: keyof ZakatCalculationInputs; label: string }> =
 export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving history' }: ZakatCalculatorProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>(getPreferredCurrency())
-  const [inputs, setInputs] = useState<ZakatCalculationInputs>({
-    cash: 0,
-    savings: 0,
-    gold: 0,
-    silver: 0,
-    businessAssets: 0,
-    debts: 0,
+  // Raw strings, so "0." and "0.5" survive typing.
+  const [raw, setRaw] = useState<Record<keyof ZakatCalculationInputs, string>>({
+    cash: '', savings: '', gold: '', silver: '', businessAssets: '', debts: '',
   })
+  const inputs = Object.fromEntries(
+    Object.entries(raw).map(([key, text]) => [key, Math.max(parseFloat(text) || 0, 0)])
+  ) as unknown as ZakatCalculationInputs
 
   const calculateZakat = (): ZakatCalculation => {
     const totalAssets = inputs.cash + inputs.savings + inputs.gold + inputs.silver + inputs.businessAssets
@@ -47,8 +46,7 @@ export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving his
   const calculation = calculateZakat()
 
   const handleInputChange = (field: keyof ZakatCalculationInputs, value: string) => {
-    const numValue = parseFloat(value) || 0
-    setInputs({ ...inputs, [field]: numValue })
+    setRaw((current) => ({ ...current, [field]: value }))
   }
 
   return (
@@ -70,7 +68,8 @@ export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving his
         <ChevronDown className={`size-5 shrink-0 text-text-tertiary transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
-      {isExpanded && (
+      <div className={`grid transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="min-h-0 overflow-hidden" inert={!isExpanded}>
         <div id="zakat-calculator-content" className="border-t border-border-subtle px-5 py-6 sm:px-6">
           <div className="mb-6 max-w-48">
             <CurrencySelector value={selectedCurrency} onChange={setSelectedCurrency} />
@@ -88,7 +87,7 @@ export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving his
                   step="0.01"
                   min="0"
                   placeholder="0.00"
-                  value={inputs[field.key] || ''}
+                  value={raw[field.key]}
                   onChange={(event) => handleInputChange(field.key, event.target.value)}
                 />
               </div>
@@ -116,18 +115,21 @@ export function ZakatCalculator({ onLogAsDonation, logLabel = 'Add to giving his
                 <p className="type-caption text-text-secondary">Estimated Zakat due (2.5%)</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums text-gold">{formatCurrency(calculation.zakatAmount, selectedCurrency)}</p>
               </div>
-              <Button onClick={() => onLogAsDonation(calculation.zakatAmount, selectedCurrency)} disabled={calculation.zakatAmount <= 0}>
-                <Plus className="size-4" aria-hidden="true" />
-                {logLabel}
-              </Button>
+              {calculation.zakatAmount > 0 && (
+                <Button onClick={() => onLogAsDonation(calculation.zakatAmount, selectedCurrency)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  {logLabel}
+                </Button>
+              )}
             </div>
           </div>
 
           <p className="type-caption mt-5 text-text-secondary">
-            This is an estimate based on the existing 2.5% calculation. Consult a qualified Islamic scholar for guidance specific to your circumstances.
+            Estimate only: 2.5% of net wealth. This tool does not check the nisab threshold or whether a full lunar year (hawl) has passed. Ask a qualified Islamic scholar about your situation.
           </p>
         </div>
-      )}
+        </div>
+      </div>
     </section>
   )
 }

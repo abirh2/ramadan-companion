@@ -16,6 +16,7 @@ import { LoginModal } from '@/components/auth/LoginModal'
 import { useAuth } from '@/hooks/useAuth'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { formatCurrency } from '@/lib/currency'
+import { localDateString } from '@/lib/localDate'
 import type { Donation, DonationFormData } from '@/types/donation.types'
 import { BackLink } from '@/components/BackLink'
 import {
@@ -49,6 +50,7 @@ export default function CharityPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [deletingDonation, setDeletingDonation] = useState<Donation | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
 
   const handleAddDonation = () => {
     setEditingDonation(undefined)
@@ -64,6 +66,7 @@ export default function CharityPage() {
 
   const handleDeleteDonation = (donation: Donation) => {
     setDeletingDonation(donation)
+    setDeleteError(false)
     setDeleteDialogOpen(true)
   }
 
@@ -71,6 +74,7 @@ export default function CharityPage() {
     if (!deletingDonation || !user) return
 
     setIsDeleting(true)
+    setDeleteError(false)
     try {
       const result = await deleteDonation(deletingDonation.id, user.id)
       if (result.success) {
@@ -79,9 +83,11 @@ export default function CharityPage() {
         setDeletingDonation(null)
       } else {
         console.error('Failed to delete donation:', result.error)
+        setDeleteError(true)
       }
     } catch (caughtError) {
       console.error('Error deleting donation:', caughtError)
+      setDeleteError(true)
     } finally {
       setIsDeleting(false)
     }
@@ -93,11 +99,26 @@ export default function CharityPage() {
       amount,
       currency,
       type: 'zakat',
-      date: new Date().toISOString().split('T')[0],
+      date: localDateString(),
       notes: 'Calculated zakat',
     })
     setFormOpen(true)
   }
+
+  const byCurrency = summary.byCurrency
+  const money = (key: 'yearlyTotal' | 'ramadanTotal' | 'allTimeTotal') =>
+    byCurrency
+      ? Object.entries(byCurrency).map(([code, totals]) => formatCurrency(totals[key], code)).join(' · ')
+      : formatCurrency(summary[key], preferredCurrency)
+  const signedOut = !user
+  const zakat = (
+    <div className={signedOut ? 'mb-8' : 'mt-10'}>
+      <ZakatCalculator
+        onLogAsDonation={user ? handleLogZakat : () => setLoginOpen(true)}
+        logLabel={user ? undefined : 'Sign in to save'}
+      />
+    </div>
+  )
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
@@ -107,6 +128,8 @@ export default function CharityPage() {
         <p className="type-body-secondary mt-2 text-text-secondary">Giving, simplified.</p>
       </header>
 
+      {/* The calculator runs locally, so signed-out visitors see it before the sign-in card. */}
+      {signedOut && zakat}
       <ProtectedFeature
         title="Track your giving"
         description="Sign in to save contributions securely and review them across devices."
@@ -137,8 +160,9 @@ export default function CharityPage() {
                 <div>
                   <p id="giving-summary-title" className="type-nav text-surface-feature-muted">This year</p>
                   <p className="type-feature-number mt-3 text-surface-feature-foreground" aria-live="polite">
-                    {formatCurrency(summary.yearlyTotal, preferredCurrency)}
+                    {money('yearlyTotal')}
                   </p>
+                  {byCurrency && <p className="type-caption mt-2 text-surface-feature-muted">Mixed currencies. Switch to one currency below to compare.</p>}
                   <p className="type-body-secondary mt-2 text-surface-feature-muted">
                     given · {summary.totalCount} total {summary.totalCount === 1 ? 'contribution' : 'contributions'}
                   </p>
@@ -157,13 +181,13 @@ export default function CharityPage() {
                 <div>
                   <dt className="type-caption text-surface-feature-muted">This Ramadan</dt>
                   <dd className="mt-1 font-semibold tabular-nums text-surface-feature-foreground">
-                    {formatCurrency(summary.ramadanTotal, preferredCurrency)}
+                    {money('ramadanTotal')}
                   </dd>
                 </div>
                 <div>
                   <dt className="type-caption text-surface-feature-muted">All time</dt>
                   <dd className="mt-1 font-semibold tabular-nums text-surface-feature-foreground">
-                    {formatCurrency(summary.allTimeTotal, preferredCurrency)}
+                    {money('allTimeTotal')}
                   </dd>
                 </div>
               </dl>
@@ -224,13 +248,7 @@ export default function CharityPage() {
           </div>
         )}
       </ProtectedFeature>
-      {/* The calculator runs locally, so it stays open to signed-out users. */}
-      <div className="mt-10">
-        <ZakatCalculator
-          onLogAsDonation={user ? handleLogZakat : () => setLoginOpen(true)}
-          logLabel={user ? undefined : 'Sign in to save'}
-        />
-      </div>
+      {!signedOut && zakat}
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
 
       <FeedbackButton pagePath="/charity" />
@@ -262,6 +280,9 @@ export default function CharityPage() {
                 {` · ${new Date(`${deletingDonation.date}T12:00:00`).toLocaleDateString()}`}
               </p>
             </div>
+          )}
+          {deleteError && (
+            <p role="alert" className="text-sm text-destructive">Could not delete. Check your connection and try again.</p>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>Cancel</Button>

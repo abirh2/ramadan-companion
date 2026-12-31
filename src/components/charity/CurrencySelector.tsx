@@ -22,6 +22,7 @@ export function CurrencySelector({
 }: CurrencySelectorProps) {
   const [currencies, setCurrencies] = useState<Currency[]>([])
   const [loading, setLoading] = useState(true)
+  const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   // Fetch currency list on mount
@@ -41,11 +42,11 @@ export function CurrencySelector({
     }
 
     loadCurrencies()
-  }, [])
+  }, [attempt])
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading currencies...
       </div>
@@ -54,8 +55,9 @@ export function CurrencySelector({
 
   if (error) {
     return (
-      <div className="text-sm text-destructive">
+      <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
         {error}
+        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 px-2 font-medium underline">Retry</button>
       </div>
     )
   }

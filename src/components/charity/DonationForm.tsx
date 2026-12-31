@@ -1,5 +1,6 @@
 'use client'
 
+import { localDateString } from '@/lib/localDate'
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -31,7 +32,7 @@ function initialFormData(donation?: Donation, initialValues?: Partial<DonationFo
     amount: donation?.amount || initialValues?.amount || 0,
     currency: donation?.currency || initialValues?.currency || getPreferredCurrency(),
     type: donation?.type || initialValues?.type || 'sadaqah',
-    date: donation?.date || initialValues?.date || new Date().toISOString().split('T')[0],
+    date: donation?.date || initialValues?.date || localDateString(),
     charity_name: donation?.charity_name || initialValues?.charity_name || '',
     category: donation?.category || initialValues?.category || '',
     charity_url: donation?.charity_url || initialValues?.charity_url || '',
@@ -45,11 +46,14 @@ export function DonationForm({ open, onOpenChange, onSuccess, donation, initialV
   const [error, setError] = useState<string | null>(null)
   const [amountError, setAmountError] = useState<string | null>(null)
   const [formData, setFormData] = useState<DonationFormData>(() => initialFormData(donation, initialValues))
+  const [amountText, setAmountText] = useState(() => String(formData.amount || ''))
   const isEditMode = !!donation
 
   useEffect(() => {
     if (open) {
-      setFormData(initialFormData(donation, initialValues))
+      const next = initialFormData(donation, initialValues)
+      setFormData(next)
+      setAmountText(String(next.amount || ''))
       setError(null)
       setAmountError(null)
     }
@@ -113,8 +117,9 @@ export function DonationForm({ open, onOpenChange, onSuccess, donation, initialV
                   step="0.01"
                   min="0.01"
                   placeholder="0.00"
-                  value={formData.amount || ''}
+                  value={amountText}
                   onChange={(event) => {
+                    setAmountText(event.target.value)
                     setFormData({ ...formData, amount: parseFloat(event.target.value) || 0 })
                     if (amountError) setAmountError(null)
                   }}

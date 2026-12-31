@@ -79,6 +79,8 @@ export interface DonationSummary {
   yearlyTotal: number
   allTimeTotal: number
   totalCount: number
+  /** Set only when original-currency entries mix currencies; amounts must not be summed. */
+  byCurrency?: Record<string, { ramadanTotal: number; yearlyTotal: number; allTimeTotal: number }>
 }
 
 /**

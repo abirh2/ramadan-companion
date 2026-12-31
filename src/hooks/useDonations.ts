@@ -181,10 +181,16 @@ export function useDonations(filters?: DonationFilters): UseDonationsResult {
   const ramadanStart = new Date('2024-03-10') // Placeholder - will be dynamic
   const ramadanEnd = new Date('2024-04-09') // Placeholder - will be dynamic
 
+  const byCurrency: NonNullable<DonationSummary['byCurrency']> = {}
   displayDonations.forEach((donation) => {
     const amount = Number(donation.convertedAmount)
     const donationDate = new Date(donation.date)
 
+    const code = String(donation.convertedCurrency)
+    const bucket = (byCurrency[code] ??= { ramadanTotal: 0, yearlyTotal: 0, allTimeTotal: 0 })
+    bucket.allTimeTotal += amount
+    if (donationDate.getFullYear() === currentYear) bucket.yearlyTotal += amount
+    if (donationDate >= ramadanStart && donationDate <= ramadanEnd) bucket.ramadanTotal += amount
     // All-time total
     summary.allTimeTotal += amount
 
@@ -209,6 +215,9 @@ export function useDonations(filters?: DonationFilters): UseDonationsResult {
       isFetchingRef.current = false
     }
   }, [fetchDonations])
+
+  // Original mode keeps each entry's own currency, so a single sum would be wrong.
+  if (viewMode === 'original' && Object.keys(byCurrency).length > 1) summary.byCurrency = byCurrency
 
   return {
     donations: state.donations,

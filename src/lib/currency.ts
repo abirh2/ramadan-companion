@@ -270,6 +270,14 @@ export async function fetchCurrencyList(): Promise<Currency[]> {
       { code: 'USD', name: 'United States Dollar' },
       { code: 'EUR', name: 'Euro' },
       { code: 'GBP', name: 'British Pound Sterling' },
+      { code: 'SAR', name: 'Saudi Riyal' },
+      { code: 'AED', name: 'United Arab Emirates Dirham' },
+      { code: 'CAD', name: 'Canadian Dollar' },
+      { code: 'AUD', name: 'Australian Dollar' },
+      { code: 'PKR', name: 'Pakistani Rupee' },
+      { code: 'BDT', name: 'Bangladeshi Taka' },
+      { code: 'INR', name: 'Indian Rupee' },
+      { code: 'TRY', name: 'Turkish Lira' },
     ]
   }
 }

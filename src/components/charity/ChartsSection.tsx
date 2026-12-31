@@ -155,7 +155,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
                 <YAxis
                   className="type-caption"
                   tick={{ fill: 'var(--muted-foreground)' }}
-                  tickFormatter={(value) => `$${value}`}
+                  tickFormatter={(value) => money(Number(value))}
                 />
                 <Tooltip
                   contentStyle={{
@@ -163,7 +163,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
                     border: '1px solid var(--border)',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: number | undefined) => [`$${value?.toFixed(2) ?? 0}`, 'Amount']}
+                  formatter={(value: number | undefined) => [money(value ?? 0), 'Amount']}
                 />
                 <Bar dataKey="amount" fill="var(--primary)" name="Monthly Total" radius={[8, 8, 0, 0]} />
               </BarChart>
@@ -199,7 +199,7 @@ export function ChartsSection({ donations, preferredCurrency }: ChartsSectionPro
                     border: '1px solid var(--border)',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: number | undefined) => `$${value?.toFixed(2) ?? 0}`}
+                  formatter={(value: number | undefined) => money(value ?? 0)}
                 />
                 <Legend />
               </PieChart>
