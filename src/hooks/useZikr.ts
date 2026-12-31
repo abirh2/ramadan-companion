@@ -36,8 +36,8 @@ interface UseZikrResult {
   toggleAudioFeedback: () => void
   toggleHapticFeedback: () => void
   
-  // Status
-  loading: boolean
+  // True when Fajr times are known; otherwise the counter resets by date
+  resetsAtFajr: boolean
 }
 
 export function useZikr(): UseZikrResult {
@@ -54,7 +54,6 @@ export function useZikr(): UseZikrResult {
     return initialState
   })
   const [feedbackPrefs, setFeedbackPrefs] = useState<ZikrFeedbackPreferences>(() => loadFeedbackPreferences())
-  const loading = false
   const hasCheckedResetRef = useRef(false)
   const lastHapticAtRef = useRef(0)
 
@@ -89,14 +88,11 @@ export function useZikr(): UseZikrResult {
 
   // Save state to localStorage whenever it changes
   useEffect(() => {
-    if (!loading) {
-      saveZikrState(state)
-    }
-  }, [state, loading])
+    saveZikrState(state)
+  }, [state])
 
   // Sync to native widget whenever state changes (after initial load)
   useEffect(() => {
-    if (loading) return
     const phrase = getZikrPhraseById(state.phraseId) || STANDARD_PHRASES[0]
     updateZikrWidget({
       arabic: phrase.arabic,
@@ -105,7 +101,7 @@ export function useZikr(): UseZikrResult {
       target: state.target ?? 0,
       updatedAt: new Date().toISOString(),
     }).catch(() => {/* non-critical */})
-  }, [state, loading])
+  }, [state])
 
   // On app foreground, reconcile counts with iOS 17+ in-widget increments.
   // The widget may have incremented the count while the app was closed.
@@ -144,16 +140,12 @@ export function useZikr(): UseZikrResult {
     }))
 
     // Trigger feedback
-    if (feedbackPrefs.audioEnabled) {
-      playClickSound()
-    }
-    if (feedbackPrefs.hapticEnabled) {
-      const kind = completesTarget ? 'completion' : 'increment'
-      const now = Date.now()
-      if (shouldTriggerZikrHaptic(kind, lastHapticAtRef.current, now)) {
-        lastHapticAtRef.current = now
-        void triggerHapticFeedback(kind)
-      }
+    const kind = completesTarget ? 'completion' : 'increment'
+    const now = Date.now()
+    if (shouldTriggerZikrHaptic(kind, lastHapticAtRef.current, now)) {
+      lastHapticAtRef.current = now
+      if (feedbackPrefs.audioEnabled) playClickSound()
+      if (feedbackPrefs.hapticEnabled) void triggerHapticFeedback(kind)
     }
   }, [feedbackPrefs, state.count, state.target])
 
@@ -220,6 +212,6 @@ export function useZikr(): UseZikrResult {
     setTarget,
     toggleAudioFeedback,
     toggleHapticFeedback,
-    loading,
+    resetsAtFajr: prayerTimes !== null,
   }
 }

@@ -33,6 +33,8 @@ export interface Dua {
   transliteration: string
   translation: string
   reference: string
+  /** Grade from the cited collection, only when known. Never guess. */
+  grading?: string
 }
 
 /**

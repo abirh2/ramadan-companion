@@ -176,23 +176,23 @@ export function resetZikrCounter(currentState: ZikrState): ZikrState {
  */
 export function loadFeedbackPreferences(): ZikrFeedbackPreferences {
   if (typeof window === 'undefined') {
-    return { audioEnabled: true, hapticEnabled: true }
+    return { audioEnabled: false, hapticEnabled: true }
   }
 
   try {
     const stored = localStorage.getItem(STORAGE_KEYS.FEEDBACK_PREFS)
     if (!stored) {
-      return { audioEnabled: true, hapticEnabled: true }
+      return { audioEnabled: false, hapticEnabled: true }
     }
 
     const parsed = JSON.parse(stored) as ZikrFeedbackPreferences
     return {
-      audioEnabled: parsed.audioEnabled !== false,
+      audioEnabled: parsed.audioEnabled === true,
       hapticEnabled: parsed.hapticEnabled !== false,
     }
   } catch (error) {
     console.error('Error loading feedback preferences:', error)
-    return { audioEnabled: true, hapticEnabled: true }
+    return { audioEnabled: false, hapticEnabled: true }
   }
 }
 
@@ -211,8 +211,10 @@ export function saveFeedbackPreferences(prefs: ZikrFeedbackPreferences): void {
   }
 }
 
+let sharedAudioContext: AudioContext | null = null
+
 /**
- * Play click sound using Web Audio API
+ * Play click sound using one shared Web Audio context (iOS needs resume() after a gesture)
  */
 export function playClickSound(): void {
   if (typeof window === 'undefined' || !('AudioContext' in window)) {
@@ -220,7 +222,10 @@ export function playClickSound(): void {
   }
 
   try {
-    const audioContext = new AudioContext()
+    sharedAudioContext ??= new AudioContext()
+    const audioContext = sharedAudioContext
+    if (audioContext.state === 'suspended') void audioContext.resume()
+
     const oscillator = audioContext.createOscillator()
     const gainNode = audioContext.createGain()
 
@@ -235,11 +240,6 @@ export function playClickSound(): void {
 
     oscillator.start(audioContext.currentTime)
     oscillator.stop(audioContext.currentTime + 0.05)
-
-    // Clean up
-    setTimeout(() => {
-      audioContext.close()
-    }, 100)
   } catch (error) {
     // Silently fail - audio feedback is optional
     console.debug('Audio playback failed:', error)

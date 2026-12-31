@@ -608,6 +608,18 @@
     from { opacity: 0; transform: scale(0.6); }
     to { opacity: 1; transform: scale(1); }
   }
+  /* Zikr target reached: one rare beat, lands with the completion haptic. */
+  .animate-zikr-goal { animation: zikr-goal 280ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes zikr-goal {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+    100% { transform: scale(1.02); }
+  }
+  .animate-zikr-goal-label { animation: zikr-goal-label 280ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes zikr-goal-label {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   /* Compass needle on 404 and error screens: swings, then settles once. */
   .compass-settle {
     transform-origin: 32px 32px;

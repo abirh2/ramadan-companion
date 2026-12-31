@@ -22,6 +22,8 @@ interface ZikrPhraseSelectorProps {
   onSetTarget: (target: number | null) => void
 }
 
+const MAX_TARGET = 100000
+
 export function ZikrPhraseSelector({
   phrases,
   currentPhraseId,
@@ -30,12 +32,16 @@ export function ZikrPhraseSelector({
   onSetTarget,
 }: ZikrPhraseSelectorProps) {
   const [open, setOpen] = useState(false)
+  const [targetMessage, setTargetMessage] = useState<{ text: string; error: boolean } | null>(null)
   const [customTarget, setCustomTarget] = useState(currentTarget?.toString() || '')
   const currentPhrase = phrases.find((phrase) => phrase.id === currentPhraseId) ?? phrases[0]
   const hasTarget = currentTarget !== null && currentTarget > 0
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) setCustomTarget(currentTarget?.toString() || '')
+    if (nextOpen) {
+      setCustomTarget(currentTarget?.toString() || '')
+      setTargetMessage(null)
+    }
     setOpen(nextOpen)
   }
 
@@ -52,7 +58,12 @@ export function ZikrPhraseSelector({
   const handleSetCustomTarget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const target = Number.parseInt(customTarget, 10)
-    if (Number.isFinite(target) && target > 0) onSetTarget(target)
+    if (Number.isInteger(target) && target > 0 && target <= MAX_TARGET) {
+      onSetTarget(target)
+      setTargetMessage({ text: `Target set to ${target}`, error: false })
+    } else {
+      setTargetMessage({ text: `Enter a whole number from 1 to ${MAX_TARGET}`, error: true })
+    }
   }
 
   return (
@@ -83,7 +94,7 @@ export function ZikrPhraseSelector({
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-        <div className="overflow-hidden rounded-grouped border border-border-subtle bg-surface-primary" role="listbox" aria-label="Zikr phrases">
+        <div className="overflow-hidden rounded-grouped border border-border-subtle bg-surface-primary" role="group" aria-label="Zikr phrases">
           {phrases.map((phrase) => {
             const selected = phrase.id === currentPhraseId
             return (
@@ -95,8 +106,7 @@ export function ZikrPhraseSelector({
                   setOpen(false)
                 }}
                 className={`flex min-h-[4.75rem] w-full touch-manipulation items-center gap-3 border-b border-border-subtle px-4 py-3 text-left transition-colors last:border-b-0 ${selected ? 'bg-teal-muted' : 'hover:bg-surface-grouped'}`}
-                role="option"
-                aria-selected={selected}
+                aria-pressed={selected}
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
@@ -131,22 +141,31 @@ export function ZikrPhraseSelector({
             </Button>
           </div>
 
-          <form className="mt-3 flex gap-2" onSubmit={handleSetCustomTarget}>
+          <form noValidate className="mt-3 flex gap-2" onSubmit={handleSetCustomTarget}>
             <label className="sr-only" htmlFor="zikr-custom-target">Custom target count</label>
             <Input
               id="zikr-custom-target"
               type="number"
               inputMode="numeric"
               min="1"
+              max={MAX_TARGET}
+              aria-describedby="zikr-target-message"
               placeholder="Custom target"
               value={customTarget}
               onChange={(event) => setCustomTarget(event.target.value)}
               className="h-12 flex-1"
             />
-            <Button type="submit" variant="outline" disabled={!customTarget || Number.parseInt(customTarget, 10) <= 0} className="h-12 px-5">
+            <Button type="submit" variant="outline" className="h-12 px-5">
               Set
             </Button>
           </form>
+          <p
+            id="zikr-target-message"
+            role={targetMessage?.error ? 'alert' : 'status'}
+            className={`type-caption mt-2 ${targetMessage?.error ? 'text-destructive' : 'text-text-secondary'}`}
+          >
+            {targetMessage?.text}
+          </p>
         </div>
         </div>
       </SheetContent>

@@ -88,7 +88,7 @@ describe('ZikrPhraseSelector', () => {
 
     expect(within(sheet).getByText(STANDARD_PHRASES[1].arabic)).toHaveAttribute('dir', 'rtl')
     expect(within(sheet).getByText(STANDARD_PHRASES[1].meaning)).toBeVisible()
-    const alhamdulillahOption = within(sheet).getByRole('option', { name: /alhamdulillah/i })
+    const alhamdulillahOption = within(sheet).getByRole('button', { name: /alhamdulillah/i })
     expect(within(alhamdulillahOption).getByText(`${STANDARD_PHRASES[1].defaultTarget}×`)).toBeVisible()
   })
 
@@ -108,7 +108,7 @@ describe('ZikrPhraseSelector', () => {
 
     const trigger = screen.getByRole('button', { name: /change zikr or target/i })
     await user.click(trigger)
-    await user.click(screen.getByRole('option', { name: /alhamdulillah/i }))
+    await user.click(screen.getByRole('button', { name: /alhamdulillah/i }))
     expect(onSelectPhrase).toHaveBeenCalledWith('alhamdulillah')
 
     await user.click(trigger)
@@ -120,5 +120,27 @@ describe('ZikrPhraseSelector', () => {
     await user.type(input, '40')
     await user.click(screen.getByRole('button', { name: /^set$/i }))
     expect(onSetTarget).toHaveBeenCalledWith(40)
+    expect(screen.getByRole('status')).toHaveTextContent('Target set to 40')
+  })
+
+  it('explains an invalid custom target instead of silently disabling Set', async () => {
+    const user = userEvent.setup()
+    const onSetTarget = jest.fn()
+    render(
+      <ZikrPhraseSelector
+        phrases={STANDARD_PHRASES}
+        currentPhraseId={phrase.id}
+        currentTarget={phrase.defaultTarget}
+        onSelectPhrase={jest.fn()}
+        onSetTarget={onSetTarget}
+      />
+    )
+    await user.click(screen.getByRole('button', { name: /change zikr or target/i }))
+    const input = screen.getByLabelText(/custom target count/i)
+    await user.clear(input)
+    await user.type(input, '99999999')
+    await user.click(screen.getByRole('button', { name: /^set$/i }))
+    expect(onSetTarget).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(/whole number from 1 to 100000/i)
   })
 })

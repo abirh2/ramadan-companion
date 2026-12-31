@@ -49,7 +49,7 @@ export function ZikrCounter({
       <button
         type="button"
         onClick={onIncrement}
-        className="group flex min-h-[29rem] w-full touch-manipulation select-none flex-col items-center justify-between px-6 py-8 text-center [-webkit-tap-highlight-color:transparent] transition-colors hover:bg-white/[0.025] active:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-surface-feature-foreground sm:min-h-[32rem] sm:px-10 sm:py-10"
+        className="group flex min-h-[22rem] w-full touch-manipulation select-none flex-col items-center justify-between px-6 py-8 text-center [-webkit-tap-highlight-color:transparent] transition-colors hover:bg-white/[0.025] active:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-surface-feature-foreground sm:min-h-[32rem] sm:px-10 sm:py-10"
         aria-label={`Increment ${currentPhrase.transliteration} zikr count. Count ${count}${hasTarget ? ` of ${target}` : ''}.`}
       >
         <span className="space-y-2">
@@ -65,7 +65,7 @@ export function ZikrCounter({
         </span>
 
         <span className="flex flex-col items-center" aria-hidden="true">
-          <span className={`text-[4.75rem] font-semibold leading-none tracking-[-0.04em] tabular-nums transition-[transform,color] duration-100 group-active:scale-[0.97] motion-reduce:group-active:scale-100 sm:text-[5.5rem] ${isGoalReached ? 'scale-[1.02] text-gold motion-reduce:scale-100' : 'text-surface-feature-foreground'}`}>
+          <span className={`text-[4.75rem] font-semibold leading-none tracking-[-0.04em] tabular-nums transition-[transform,color] duration-100 group-active:scale-[0.97] motion-reduce:group-active:scale-100 sm:text-[5.5rem] ${isGoalReached ? 'animate-zikr-goal scale-[1.02] text-gold motion-reduce:animate-none motion-reduce:scale-100' : 'text-surface-feature-foreground'}`}>
             {count}
           </span>
           <span className="mt-2 text-lg font-medium tabular-nums text-surface-feature-foreground/85">
@@ -75,7 +75,7 @@ export function ZikrCounter({
 
         <span className="flex min-h-12 items-center justify-center">
           {isGoalReached ? (
-            <span className="inline-flex items-center gap-2 text-sm font-semibold text-gold">
+            <span className="inline-flex animate-zikr-goal-label items-center gap-2 text-sm font-semibold text-gold motion-reduce:animate-none">
               <Check className="h-4 w-4" aria-hidden="true" />
               Complete · Alhamdulillah
             </span>
@@ -90,8 +90,8 @@ export function ZikrCounter({
       {hasTarget && (
         <div className="absolute inset-x-0 bottom-0 h-1 bg-black/15">
           <div
-            className={`h-full transition-[width,background-color] duration-300 ease-out ${isGoalReached ? 'bg-gold' : 'bg-surface-feature-muted'}`}
-            style={{ width: `${progress}%` }}
+            className={`h-full origin-left transition-[transform,background-color] duration-300 ease-out ${isGoalReached ? 'bg-gold' : 'bg-surface-feature-muted'}`}
+            style={{ transform: `scaleX(${progress / 100})` }}
             role="progressbar"
             aria-label="Zikr target progress"
             aria-valuemin={0}

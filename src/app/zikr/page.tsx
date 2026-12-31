@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2, Moon, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
+import { Check, Moon, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ZikrCounter } from '@/components/zikr/ZikrCounter'
 import { ZikrPhraseSelector } from '@/components/zikr/ZikrPhraseSelector'
@@ -24,7 +24,7 @@ export default function ZikrPage() {
     setTarget,
     toggleAudioFeedback,
     toggleHapticFeedback,
-    loading,
+    resetsAtFajr,
   } = useZikr()
 
   return (
@@ -33,15 +33,6 @@ export default function ZikrPage() {
         <h1 className="type-page-title text-text-primary">Zikr</h1>
       </header>
 
-      {loading ? (
-        <div className="flex min-h-[32rem] items-center justify-center" role="status" aria-live="polite">
-          <div className="space-y-3 text-center">
-            <Loader2 className="mx-auto h-9 w-9 animate-spin text-teal" aria-hidden="true" />
-            <p className="type-body-secondary text-text-secondary">Preparing your counter…</p>
-          </div>
-        </div>
-      ) : (
-        <>
           <Tabs defaultValue="counter" className="gap-6">
             <TabsList className="w-full" aria-label="Zikr sections">
               <TabsTrigger value="counter">Counter</TabsTrigger>
@@ -84,30 +75,34 @@ export default function ZikrPage() {
                 variant="outline"
                 onClick={toggleAudioFeedback}
                 aria-pressed={feedbackPrefs.audioEnabled}
-                className="min-h-11 text-text-secondary"
+                className={`min-h-11 ${feedbackPrefs.audioEnabled ? 'border-teal bg-teal-muted text-teal hover:bg-teal-muted' : 'text-text-secondary'}`}
               >
                 {feedbackPrefs.audioEnabled ? (
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
                 ) : (
                   <VolumeX className="h-4 w-4" aria-hidden="true" />
                 )}
-                Sound {feedbackPrefs.audioEnabled ? 'on' : 'off'}
+                Sound
+                {feedbackPrefs.audioEnabled && <Check className="h-4 w-4" aria-hidden="true" />}
               </Button>
               <Button
                 variant="outline"
                 onClick={toggleHapticFeedback}
                 aria-pressed={feedbackPrefs.hapticEnabled}
-                className="min-h-11 text-text-secondary"
+                className={`min-h-11 ${feedbackPrefs.hapticEnabled ? 'border-teal bg-teal-muted text-teal hover:bg-teal-muted' : 'text-text-secondary'}`}
               >
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
-                Haptics {feedbackPrefs.hapticEnabled ? 'on' : 'off'}
+                Haptics
+                {feedbackPrefs.hapticEnabled && <Check className="h-4 w-4" aria-hidden="true" />}
               </Button>
             </div>
 
             <div className="mt-4 flex items-start justify-center gap-2 px-3 text-text-tertiary">
               <Moon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p className="type-caption max-w-md text-center">
-                Your count resets at Fajr, marking the start of a new Islamic day.
+                {resetsAtFajr
+                  ? 'Your count resets at Fajr, marking the start of a new Islamic day.'
+                  : 'Your count resets at midnight until prayer times load.'}
               </p>
             </div>
           </section>
@@ -128,13 +123,12 @@ export default function ZikrPage() {
             <div>
               <h2 id="names-title" className="type-section-title text-text-primary">99 Names of Allah</h2>
               <p className="type-body-secondary mt-2 text-text-secondary">Asma ul-Husna — The Most Beautiful Names</p>
+              <p className="type-caption mt-1 text-text-tertiary">Names and meanings: AlAdhan API (api.aladhan.com).</p>
             </div>
             <AsmaAlHusnaList />
           </section>
             </TabsContent>
           </Tabs>
-        </>
-      )}
 
       <FeedbackButton pagePath="/zikr" />
     </div>
