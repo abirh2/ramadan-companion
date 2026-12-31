@@ -23,6 +23,8 @@ const ExportDialog = dynamic(() => import('./ExportDialog'), { ssr: false })
 const HOUR12 = true // The app has no 24-hour setting yet. The export dialog offers one.
 
 const centerStart = (day: number, length: number) => Math.max(1, Math.min(day - 3, length - 6))
+/** First day of the 10-day group (1-10, 11-20, 21-end) that holds `day`. */
+const blockOf = (day: number) => Math.floor((day - 1) / 10) * 10 + 1
 
 export function RamadanToday() {
   const ramadan = useRamadan()
@@ -33,7 +35,7 @@ export function RamadanToday() {
   const defaultDay = todayDay ?? (phase === 'after' && length ? length : 1)
   const [picked, setPicked] = useState<number | null>(null)
   const day = Math.min(picked ?? defaultDay, length ?? 1)
-  const [weekStartPicked, setWeekStart] = useState<number | null>(null)
+  const [blockPicked, setBlockStart] = useState<number | null>(null)
   const [fullMonth, setFullMonth] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exportMounted, setExportMounted] = useState(false)
@@ -42,11 +44,10 @@ export function RamadanToday() {
   // The diary waits for sign-in state so a signed-in person's notes never load under the guest key.
   const diary = useDiary(user?.id ?? null, authLoading || !month ? null : month.hijriYear)
 
-  const lastStart = Math.max(1, (length ?? 29) - 6)
-  const picked7 = weekStartPicked === null ? null : Math.min(Math.max(weekStartPicked, 1), lastStart)
-  const weekStart = picked7 !== null && day >= picked7 && day <= picked7 + 6 ? picked7 : centerStart(day, length ?? 29)
-  const select = (d: number) => { setPicked(d); if (d < weekStart || d > weekStart + 6) setWeekStart(centerStart(d, length ?? 29)) }
-  const backToToday = () => { setPicked(null); setWeekStart(null) }
+  // Paging keeps its own group; selecting a day (here or from the diary) brings its group back.
+  const blockStart = Math.min(blockPicked ?? blockOf(day), blockOf(length ?? 29))
+  const select = (d: number) => { setPicked(d); setBlockStart(null) }
+  const backToToday = () => { setPicked(null); setBlockStart(null) }
   const placeName = ramadan.location?.city && !/^-?\d/.test(ramadan.location.city) ? ramadan.location.city : 'your location'
   const method = ramadan.settings && CALCULATION_METHODS.find((m) => m.id === ramadan.settings!.method)
 
@@ -89,8 +90,8 @@ export function RamadanToday() {
             {status === 'ready' && (
               <>
                 <Timetable
-                  schedule={schedule} selectedDay={day} todayDay={todayDay} weekStart={weekStart} fullMonth={fullMonth} hour12={HOUR12}
-                  hasNote={diary.hasNote} onSelect={select} onWeekStart={setWeekStart} onToggleMonth={() => setFullMonth((v) => !v)}
+                  schedule={schedule} selectedDay={day} todayDay={todayDay} blockStart={blockStart} fullMonth={fullMonth} hour12={HOUR12}
+                  hasNote={diary.hasNote} onSelect={select} onBlockStart={setBlockStart} onToggleMonth={() => setFullMonth((v) => !v)}
                 />
                 <p className="type-caption text-text-secondary">
                   Calculated on this device for {placeName}{method ? ` with the ${method.name} method` : ''}. It can differ by a minute from the Prayer page. Local moon sighting may move the start by a day.
@@ -105,7 +106,7 @@ export function RamadanToday() {
           </div>
         </div>
       )}
-      {exportMounted && <ExportDialog open={exportOpen} onOpenChange={setExportOpen} ramadan={ramadan} weekStart={weekStart} hour12={HOUR12} />}
+      {exportMounted && <ExportDialog open={exportOpen} onOpenChange={setExportOpen} ramadan={ramadan} weekStart={centerStart(day, length ?? 29)} hour12={HOUR12} />}
     </div>
   )
 }

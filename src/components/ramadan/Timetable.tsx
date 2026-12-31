@@ -10,21 +10,21 @@ interface Props {
   schedule: ScheduleDay[]
   selectedDay: number
   todayDay: number | null
-  /** First day of the 7-day window. */
-  weekStart: number
+  /** First day of the 10-day group shown (1, 11 or 21). */
+  blockStart: number
   fullMonth: boolean
   hour12: boolean
   hasNote: (day: number) => boolean
   onSelect: (day: number) => void
-  onWeekStart: (start: number) => void
+  onBlockStart: (start: number) => void
   onToggleMonth: () => void
 }
 
-export function Timetable({ schedule, selectedDay, todayDay, weekStart, fullMonth, hour12, hasNote, onSelect, onWeekStart, onToggleMonth }: Props) {
+export function Timetable({ schedule, selectedDay, todayDay, blockStart, fullMonth, hour12, hasNote, onSelect, onBlockStart, onToggleMonth }: Props) {
   const list = useRef<HTMLUListElement>(null)
-  const start = weekStart
-  const last = Math.max(1, schedule.length - 6)
-  const rows = fullMonth ? schedule : schedule.slice(start - 1, start + 6)
+  const start = blockStart
+  const end = Math.min(start + 9, schedule.length)
+  const rows = fullMonth ? schedule : schedule.slice(start - 1, end)
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
@@ -40,17 +40,17 @@ export function Timetable({ schedule, selectedDay, todayDay, weekStart, fullMont
       <div className="flex items-center justify-between gap-2">
         <h2 id="timetable-title" className="type-section-title">Timetable</h2>
         <Button type="button" variant="outline" size="sm" onClick={onToggleMonth} aria-pressed={fullMonth}>
-          {fullMonth ? 'Show week' : `Full month (${schedule.length} days)`}
+          {fullMonth ? 'Show 10 days' : `Full month (${schedule.length} days)`}
         </Button>
       </div>
 
       {!fullMonth && (
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="ghost" size="icon" aria-label="Previous week" disabled={start <= 1} onClick={() => onWeekStart(start - 7)}>
+          <Button type="button" variant="ghost" size="icon" aria-label="Previous 10 days" disabled={start <= 1} onClick={() => onBlockStart(start - 10)}>
             <ChevronLeft aria-hidden="true" />
           </Button>
-          <p className="type-caption text-text-secondary" aria-live="polite">Days {start} to {Math.min(start + 6, schedule.length)}</p>
-          <Button type="button" variant="ghost" size="icon" aria-label="Next week" disabled={start >= last} onClick={() => onWeekStart(start + 7)}>
+          <p className="type-caption text-text-secondary" aria-live="polite">Days {start} to {end}</p>
+          <Button type="button" variant="ghost" size="icon" aria-label="Next 10 days" disabled={end >= schedule.length} onClick={() => onBlockStart(start + 10)}>
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
