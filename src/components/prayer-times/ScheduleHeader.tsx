@@ -7,6 +7,8 @@ interface ScheduleHeaderProps {
   hijriDate: string | null
   hijriUnavailable: boolean
   onOpenDatePicker: () => void
+  /** e.g. "2 of 5 prayed today"; omitted when tracking is unavailable. */
+  progress?: string | null
 }
 
 /**
@@ -27,6 +29,7 @@ export function ScheduleHeader({
   hijriDate,
   hijriUnavailable,
   onOpenDatePicker,
+  progress,
 }: ScheduleHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-4 sm:px-5">
@@ -38,8 +41,8 @@ export function ScheduleHeader({
         ) : hijriDate ? (
           <p className="type-body-secondary truncate text-text-secondary">{hijriDate}</p>
         ) : null}
+        {progress ? <p className="type-caption text-text-secondary">{progress}</p> : null}
       </div>
-
       <button
         type="button"
         onClick={onOpenDatePicker}

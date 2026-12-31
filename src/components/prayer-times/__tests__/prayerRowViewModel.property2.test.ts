@@ -152,7 +152,11 @@ describe('prayerRowViewModel — buildPrayerRows', () => {
       // Fajr (the documented wraparound in getUpNextPrayer).
       const expectedUpNextName = earliestStrictlyFuture ?? 'Fajr'
 
-      if (upNextRows.length === 1) {
+      if (!earliestStrictlyFuture) {
+        // Every prayer today has passed (or is now): no row is tagged `upnext`;
+        // tomorrow's Fajr is shown by the schedule footer instead.
+        expect(upNextRows.length).toBe(0)
+      } else if (upNextRows.length === 1) {
         // The single upnext row must be the module's target up-next prayer,
         // and it must not itself be in the `now` state.
         expect(upNextRows[0].name).toBe(expectedUpNextName)

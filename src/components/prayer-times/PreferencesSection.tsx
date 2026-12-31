@@ -37,8 +37,7 @@ export function deriveCalculationMethodLabel(method: CalculationMethodId): strin
 export function deriveMadhabLabel(madhab: MadhabId): string {
   const match = MADHABS.find((m) => m.id === madhab)
   if (!match) return 'Unknown'
-  const primaryDescription = match.description.split(',')[0]
-  return `${match.name} (${primaryDescription})`
+  return match.name
 }
 
 export function deriveLocationLabel(location: LocationData | null): string | null {

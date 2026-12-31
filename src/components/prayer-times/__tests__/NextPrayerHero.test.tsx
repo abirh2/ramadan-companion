@@ -45,7 +45,7 @@ describe('NextPrayerHero', () => {
       />
     )
 
-    expect(screen.getByText(/Fajr\s+tomorrow/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Fajr\s+tomorrow/i })).toBeInTheDocument()
   })
 
   it('omits the "tomorrow" indicator when nextPrayer.isTomorrow is false (R1.8)', () => {

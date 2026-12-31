@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion } from '@/lib/platform'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useTheme } from 'next-themes'
@@ -118,7 +119,7 @@ export function FoodMap({
     mapRef.current?.flyTo(
       [userLocation.lat, userLocation.lng],
       getZoomLevel(searchRadiusMiles),
-      { duration: 0.6 }
+      { duration: 0.6, animate: !prefersReducedMotion() }
     )
   }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Sheet,
   SheetContent,
@@ -11,10 +11,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectionSheet } from '@/components/ui/selection-sheet'
-import { Settings, MapPin, Loader2, Search } from 'lucide-react'
+import { Settings, MapPin, Loader2, Search, AlertCircle } from 'lucide-react'
 import { CALCULATION_METHODS, MADHABS, type CalculationMethodId, type MadhabId } from '@/types/ramadan.types'
 import type { LocationData } from '@/types/ramadan.types'
-import { geocodeCity, requestGeolocation } from '@/lib/location'
+import { geocodeCity, geolocationFailureMessage, requestGeolocationWithReason } from '@/lib/location'
 
 interface PreferencesDetailModalProps {
   open: boolean
@@ -46,12 +46,38 @@ export function PreferencesDetailModal({
   const [isSearching, setIsSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [locationError, setLocationError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  // The sheet is mounted before data loads and `open` is controlled by the parent,
+  // so Radix never reports "open". Re-sync the draft from live props on every open.
+  useEffect(() => {
+    if (!open) return
+    setTempMethod(calculationMethod)
+    setTempMadhab(madhab)
+    setTempLocation(location)
+    setCitySearch('')
+    setCityResults([])
+    setSearchError(null)
+    setLocationError(null)
+    setSaveError(null)
+    // Props are read only at the moment the sheet opens; later changes must not wipe edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const locationChanged =
+    !!tempLocation &&
+    (tempLocation.lat !== location?.lat ||
+      tempLocation.lng !== location?.lng ||
+      tempLocation.city !== location?.city)
+  const hasChanges = locationChanged || tempMethod !== calculationMethod || tempMadhab !== madhab
 
   // Handle requesting current location from browser
   const handleRequestLocation = async () => {
     setIsRequestingLocation(true)
+    setLocationError(null)
     try {
-      const geoLocation = await requestGeolocation()
+      const { location: geoLocation, reason } = await requestGeolocationWithReason()
       if (geoLocation) {
         setTempLocation({
           lat: geoLocation.lat,
@@ -60,11 +86,11 @@ export function PreferencesDetailModal({
           type: 'detected'
         })
       } else {
-        alert('Unable to get your location. Please check your browser permissions.')
+        setLocationError(geolocationFailureMessage(reason))
       }
     } catch (error) {
       console.error('Error requesting location:', error)
-      alert('Failed to get location. Please try again.')
+      setLocationError(geolocationFailureMessage('unavailable'))
     } finally {
       setIsRequestingLocation(false)
     }
@@ -112,13 +138,9 @@ export function PreferencesDetailModal({
   // Handle save
   const handleSave = async () => {
     setIsSaving(true)
+    setSaveError(null)
     try {
-      // Only update if changed
-      if (tempLocation && (
-        tempLocation.lat !== location?.lat || 
-        tempLocation.lng !== location?.lng ||
-        tempLocation.city !== location?.city
-      )) {
+      if (tempLocation && locationChanged) {
         await onLocationChange(tempLocation.lat, tempLocation.lng, tempLocation.city, tempLocation.type)
       }
       if (tempMethod !== calculationMethod) {
@@ -130,27 +152,14 @@ export function PreferencesDetailModal({
       onOpenChange(false)
     } catch (error) {
       console.error('Error saving preferences:', error)
-      alert('Failed to save preferences. Please try again.')
+      setSaveError('Could not save your settings. Try again.')
     } finally {
       setIsSaving(false)
     }
   }
 
-  // Reset temp values when modal opens/closes
-  const handleOpenChange = (newOpen: boolean) => {
-    if (newOpen) {
-      setTempMethod(calculationMethod)
-      setTempMadhab(madhab)
-      setTempLocation(location)
-      setCitySearch('')
-      setCityResults([])
-      setSearchError(null)
-    }
-    onOpenChange(newOpen)
-  }
-
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[90dvh] gap-0 overflow-hidden p-0">
         <SheetHeader className="border-b border-border-subtle px-5 pb-4 pt-2 text-left">
           <SheetTitle className="flex items-center gap-2 pr-12">
@@ -231,6 +240,12 @@ export function PreferencesDetailModal({
             )}
           </Button>
 
+          {locationError && (
+            <p role="alert" className="type-caption flex items-start gap-1.5 text-destructive">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {locationError}
+            </p>
+          )}
           {/* City Search */}
           <div className="space-y-2">
             <label htmlFor="city-search" className="text-sm font-medium">Or Search for a City</label>
@@ -262,17 +277,17 @@ export function PreferencesDetailModal({
 
             {/* Search Error */}
             {searchError && (
-              <p className="type-caption text-destructive">{searchError}</p>
+              <p role="alert" className="type-caption text-destructive">{searchError}</p>
             )}
 
             {/* City Results */}
             {cityResults.length > 0 && (
               <div className="max-h-48 space-y-1 overflow-y-auto rounded-grouped border border-border-subtle">
-                {cityResults.map((result, index) => (
+                {cityResults.map((result) => (
                   <button
-                    key={index}
+                    key={`${result.lat},${result.lng}`}
                     onClick={() => handleSelectCity(result)}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors"
+                    className="flex min-h-touch w-full items-center px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
                   >
                     {result.displayName}
                   </button>
@@ -282,11 +297,14 @@ export function PreferencesDetailModal({
           </div>
         </div>
 
+        {saveError && (
+          <p role="alert" className="type-caption shrink-0 px-5 pb-2 text-destructive">{saveError}</p>
+        )}
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border-subtle px-5 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
+          <Button onClick={handleSave} disabled={isSaving || !hasChanges}>
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

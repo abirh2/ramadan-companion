@@ -25,3 +25,13 @@ export function getIOSBrowserPrefixed(): `ios-${Exclude<IOSBrowser, 'not-ios'>}`
   if (browser === 'not-ios') return 'not-ios'
   return `ios-${browser}`
 }
+
+/** True when the user asked the OS or browser for reduced motion. JS-driven motion must check this itself. */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Scroll behavior that respects reduced motion. */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth'
+}

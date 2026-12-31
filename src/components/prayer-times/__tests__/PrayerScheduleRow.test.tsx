@@ -152,7 +152,7 @@ describe('PrayerScheduleRow', () => {
     renderRow(fajrRow)
 
     // Imsak label derived from row.imsak, formatted for display.
-    expect(screen.getByText('Imsak 5:02 AM')).toBeInTheDocument()
+    expect(screen.getByText(/Imsak 5:02 AM/)).toBeInTheDocument()
   })
 
   it('does not render Imsak on non-Fajr rows (R3.6)', () => {
@@ -176,9 +176,9 @@ describe('PrayerScheduleRow', () => {
 
     // Checked state uses the Check icon (icon signal, not color alone).
     expect(container.querySelector('svg.lucide-check')).toBeInTheDocument()
-    // Accessible label conveys completion in text.
+    // Completion is exposed as a pressed state on a fixed-name button.
     expect(
-      screen.getByRole('button', { name: /marked complete/i }),
+      screen.getByRole('button', { name: /^Fajr$|^\w+$/, pressed: true }),
     ).toBeInTheDocument()
   })
 
@@ -187,7 +187,7 @@ describe('PrayerScheduleRow', () => {
 
     expect(container.querySelector('svg.lucide-circle')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /^Mark .* complete$/i }),
+      screen.getByRole('button', { name: /^\w+$/, pressed: false }),
     ).toBeInTheDocument()
   })
 

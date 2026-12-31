@@ -30,7 +30,7 @@ interface NextPrayerHeroProps {
  * - Scheduled time in `type-section-title tabular-nums`, formatted "at 4:36 PM"
  *   (R1.3).
  * - Location de-emphasized in `type-caption text-surface-feature-muted` with a
- *   `MapPin`, truncated and smaller than both the name and the countdown (R1.4).
+ *   `MapPin`, on its own line so the full place name shows, and smaller than both the name and the countdown (R1.4).
  * - When `!nextPrayer` or `error`, an "unavailable" placeholder replaces the
  *   name/countdown/time inside the same `surface-feature` block (R1.9).
  * - While `loading`, a skeleton variant renders inside `surface-feature` with an
@@ -101,24 +101,26 @@ export function NextPrayerHero({
       className="surface-feature relative overflow-hidden p-5 sm:p-6"
       aria-labelledby="next-prayer-hero-heading"
     >
-      <div className="flex min-w-0 items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="type-nav text-surface-feature-muted">Next prayer</p>
-          <h2
-            id="next-prayer-hero-heading"
-            className="mt-1 text-[2rem] font-semibold leading-none tracking-[-0.025em] text-surface-feature-foreground"
-          >
-            {nextLabel}
-          </h2>
-        </div>
+      <div className="min-w-0">
+        <p className="type-nav text-surface-feature-muted">Next prayer</p>
+        <h2
+          id="next-prayer-hero-heading"
+          className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[2rem] font-semibold leading-none tracking-[-0.025em] text-surface-feature-foreground"
+        >
+          {nextPrayer.name}{' '}
+          {nextPrayer.isTomorrow ? (
+            <span className="type-body font-normal tracking-normal text-surface-feature-muted">
+              tomorrow
+            </span>
+          ) : null}
+        </h2>
         {location && (
-          <div className="type-caption flex min-w-0 max-w-[42%] items-center gap-1.5 text-surface-feature-muted">
-            <MapPin className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{location.city}</span>
-          </div>
+          <p className="type-caption mt-2 flex items-start gap-1.5 text-surface-feature-muted">
+            <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{location.city}</span>
+          </p>
         )}
       </div>
-
       <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <p

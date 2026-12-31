@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { scrollBehavior } from '@/lib/platform'
 import { Clock, Loader2 } from 'lucide-react'
 import { usePrayerTimes } from '@/hooks/usePrayerTimes'
 import { usePrayerTracking } from '@/hooks/usePrayerTracking'
@@ -20,6 +21,7 @@ import {
   deriveLocationLabel,
 } from '@/components/prayer-times/PreferencesSection'
 import { buildPrayerRows, formatTime } from '@/components/prayer-times/prayerRowViewModel'
+import { Button } from '@/components/ui/button'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import type { PrayerName } from '@/types/prayer-tracking.types'
 import { LocationPrompt } from '@/components/prayer-times/LocationPrompt'
@@ -32,7 +34,9 @@ function formatCountdown(countdown: string): string {
 
   if (hours) return `${hours}h ${minutes ?? '0'}m`
   if (minutes) return `${minutes}m`
-  return 'Less than a minute'
+  // Short on purpose: a long string wraps at 40px and makes the hero jump. The
+  // timer's aria-label carries the full wording.
+  return 'Under 1m'
 }
 
 export default function TimesPage() {
@@ -46,6 +50,7 @@ export default function TimesPage() {
     madhab,
     loading,
     error,
+    calculationSource,
     locationNeeded,
     refetch,
     updateLocation,
@@ -58,6 +63,7 @@ export default function TimesPage() {
     statistics,
     timeRange,
     loading: trackingLoading,
+    error: trackingError,
     accountCreatedAt,
     togglePrayer,
     setTimeRange,
@@ -67,16 +73,25 @@ export default function TimesPage() {
   const [dateModalOpen, setDateModalOpen] = useState(false)
   const [prefsModalOpen, setPrefsModalOpen] = useState(false)
 
-  // Clock used to derive the schedule row states. It ticks every second so the
-  // countdown/"up next"/"now" states stay fresh (well within the 60s minimum
-  // refresh requirement). This mirrors the cadence of the countdown that the
-  // usePrayerTimes hook already recomputes.
+  // Clock used to derive the schedule row states. Row text only changes by the
+  // minute, so tick on the minute boundary and catch up when the tab returns.
   const [now, setNow] = useState<Date>(() => new Date())
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(timer)
+    let timer: ReturnType<typeof setTimeout>
+    const tick = () => {
+      setNow(new Date())
+      timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50)
+    }
+    timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') setNow(new Date())
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
-
   // Scroll to qibla section when navigating from the menu (#qibla hash)
   useEffect(() => {
     if (loading) return
@@ -84,7 +99,7 @@ export default function TimesPage() {
     if (window.location.hash !== '#qibla') return
     // Small delay lets the layout settle after data loads
     const timer = setTimeout(() => {
-      document.getElementById('qibla')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('qibla')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     }, 150)
     return () => clearTimeout(timer)
   }, [loading])
@@ -140,6 +155,22 @@ export default function TimesPage() {
       }
     : null
 
+  const completedCount = todayCompletion
+    ? (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).filter(
+        (p) => todayCompletion[`${p}_completed`]
+      ).length
+    : 0
+  const scheduleNotes = [
+    heroNextPrayer?.isTomorrow
+      ? `${heroNextPrayer.name} tomorrow ${formatTime(heroNextPrayer.time)}`
+      : null,
+    calculationSource === 'local' ? 'Calculated on this device.' : null,
+    todayCompletion
+      ? user
+        ? 'Tap a circle to mark a prayer.'
+        : 'Tap a circle to mark a prayer. Saved on this device.'
+      : null,
+  ].filter((n): n is string => Boolean(n))
   // Derive preference labels using the reused CALCULATION_METHODS/MADHABS logic.
   const calculationMethodLabel = deriveCalculationMethodLabel(calculationMethod)
   const madhabLabel = deriveMadhabLabel(madhab)
@@ -151,8 +182,8 @@ export default function TimesPage() {
         <h1 className="sr-only">Prayer</h1>
       </div>
 
-      {loading ? (
-        // Loading State — semantic tokens only, with an sr-only status message.
+      {loading && !prayerTimes ? (
+        // Loading State (first load only; later refreshes keep the page mounted) — semantic tokens only, with an sr-only status message.
         <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
           <div className="space-y-3 text-center">
             <Loader2
@@ -173,15 +204,20 @@ export default function TimesPage() {
           }}
         />
       ) : error ? (
-        // Error State — semantic tokens only; points users to the preferences below.
+        // Error State — retry plus the settings sheet, so the user is never stuck.
         <div className="flex items-center justify-center py-20" role="alert" aria-live="assertive">
           <div className="max-w-md space-y-3 text-center">
             <Clock className="mx-auto h-12 w-12 text-text-tertiary" aria-hidden="true" />
-            <h2 className="type-section-title text-text-primary">Unable to Load Prayer Times</h2>
+            <h2 className="type-section-title text-text-primary">Could not load prayer times.</h2>
             <p className="type-body text-text-secondary">{error}</p>
-            <p className="type-caption text-text-tertiary">
-              Try adjusting your location settings in Preferences below.
-            </p>
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <Button onClick={() => void refetch()} className="min-h-touch">
+                Try again
+              </Button>
+              <Button variant="ghost" onClick={() => setPrefsModalOpen(true)} className="min-h-touch">
+                Change location or settings
+              </Button>
+            </div>
           </div>
         </div>
       ) : (
@@ -193,7 +229,7 @@ export default function TimesPage() {
             <NextPrayerHero
               nextPrayer={heroNextPrayer}
               location={location}
-              loading={loading}
+              loading={loading && !prayerTimes}
               error={error}
               formatTime={formatTime}
               formatCountdown={formatCountdown}
@@ -201,22 +237,25 @@ export default function TimesPage() {
             <SectionJumpBar />
 
             {/* Prayer Schedule (with integrated ScheduleHeader) */}
-            <div id="schedule" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
+            <div id="schedule" tabIndex={-1} className="focus:outline-none scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
             <PrayerSchedule
               header={{
                 gregorianDate,
                 hijriDate: hijriDate || null,
                 hijriUnavailable,
                 onOpenDatePicker: () => setDateModalOpen(true),
+                progress: todayCompletion ? `${completedCount} of 5 prayed today` : null,
               }}
               rows={rows}
               showCompletion={Boolean(todayCompletion)}
               onToggle={(name: PrayerName) => togglePrayer(name)}
               formatTime={formatTime}
+              notes={scheduleNotes}
+              error={trackingError ? 'Could not save that change. Try again.' : null}
             />
-
             </div>
             {/* Prayer Statistics */}
+            <div id="stats" tabIndex={-1} className="scroll-mt-[calc(var(--safe-area-top)+7rem)] focus:outline-none lg:scroll-mt-6">
             <PrayerStatistics
               statistics={statistics}
               timeRange={timeRange}
@@ -225,12 +264,13 @@ export default function TimesPage() {
               isAuthenticated={!!user}
               accountCreatedAt={accountCreatedAt}
             />
+            </div>
           </section>
 
           {/* Right Column - Sidebar */}
           <aside className="space-y-6" aria-label="Settings and Qibla compass">
             {/* Preferences (with notifications entry) */}
-            <section id="preferences" aria-labelledby="preferences-title" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
+            <section id="preferences" tabIndex={-1} aria-labelledby="preferences-title" className="focus:outline-none scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
               <h2 id="preferences-title" className="sr-only">Prayer Preferences</h2>
               <PreferencesSection
                 calculationMethodLabel={calculationMethodLabel}
@@ -244,7 +284,7 @@ export default function TimesPage() {
             </section>
 
             {/* Qibla Compass */}
-            <section id="qibla" aria-label="Qibla compass" className="scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
+            <section id="qibla" tabIndex={-1} aria-label="Qibla compass" className="focus:outline-none scroll-mt-[calc(var(--safe-area-top)+7rem)] lg:scroll-mt-6">
               <QiblaCompass
                 qiblaDirection={qiblaDirection}
                 locationLabel={locationLabel}

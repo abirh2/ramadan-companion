@@ -55,10 +55,10 @@ export function PrayerScheduleRow({
         >
           <Sunrise className="size-5" />
         </span>
-        <span className="type-body-secondary min-w-0 flex-1 text-text-tertiary">
+        <span className="type-body min-w-0 flex-1 text-text-secondary">
           {row.name}
         </span>
-        <span className="type-body-secondary tabular-nums text-text-tertiary">
+        <span className="type-body shrink-0 font-semibold tabular-nums text-text-secondary">
           {formatTime(row.time)}
         </span>
       </div>
@@ -78,7 +78,12 @@ export function PrayerScheduleRow({
   // rather than dropping the time to `text-text-tertiary`, which sits at the
   // 4.5:1 boundary on the light `surface-grouped` background.
   const nameClass = isPassed ? 'text-text-secondary' : 'text-text-primary'
-  const timeClass = isPassed ? 'text-text-secondary' : 'text-text-secondary'
+  const timeClass = isPassed ? 'text-text-secondary' : 'text-text-primary'
+  // State and Imsak live in the caption so the right column holds only the time.
+  const caption = [
+    isPassed ? 'Passed' : row.timeUntil,
+    row.imsak ? `Imsak ${formatTime(row.imsak)}` : null,
+  ].filter(Boolean)
 
   return (
     <div
@@ -89,11 +94,7 @@ export function PrayerScheduleRow({
           type="button"
           onClick={() => onToggle(row.name as PrayerName)}
           aria-pressed={row.completed}
-          aria-label={
-            row.completed
-              ? `${row.name} marked complete`
-              : `Mark ${row.name} complete`
-          }
+          aria-label={row.name}
           className={`flex min-h-touch min-w-touch shrink-0 touch-manipulation items-center justify-center rounded-full transition-[color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal ${
             row.completed
               ? 'text-success'
@@ -101,7 +102,7 @@ export function PrayerScheduleRow({
           }`}
         >
           {row.completed ? (
-            <Check className="size-5 scale-105 transition-transform duration-150 motion-reduce:scale-100" aria-hidden="true" />
+            <Check className="pop-in size-5" aria-hidden="true" />
           ) : (
             <Circle className="size-5" aria-hidden="true" />
           )}
@@ -134,36 +135,19 @@ export function PrayerScheduleRow({
           ) : null}
         </div>
 
-        <div className="mt-0.5 flex items-center gap-1.5">
-          <span className={`type-caption tabular-nums ${timeClass}`}>
-            {formatTime(row.time)}
-          </span>
-          {row.imsak ? (
-            <>
-              <span className="type-caption text-text-tertiary" aria-hidden="true">
-                &middot;
-              </span>
-              <span className="type-caption text-text-tertiary">
-                Imsak {formatTime(row.imsak)}
-              </span>
-            </>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="shrink-0 text-right">
-        {isPassed ? (
-          <span className="type-caption text-text-tertiary">Passed</span>
-        ) : row.timeUntil ? (
-          <span
-            className={`type-caption tabular-nums ${
+        {caption.length > 0 ? (
+          <p
+            className={`type-caption mt-0.5 tabular-nums ${
               isNow || isUpNext ? 'text-teal' : 'text-text-secondary'
             }`}
           >
-            {row.timeUntil}
-          </span>
+            {caption.join(' \u00b7 ')}
+          </p>
         ) : null}
       </div>
+      <span className={`type-body shrink-0 font-semibold tabular-nums ${timeClass}`}>
+        {formatTime(row.time)}
+      </span>
     </div>
   )
 }

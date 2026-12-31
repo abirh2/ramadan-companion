@@ -198,7 +198,7 @@ describe('PrayerStatistics', () => {
     it('displays statistics summary', async () => {
       await waitFor(() => {
         expect(screen.getByText('Completion Rate')).toBeInTheDocument()
-        expect(screen.getByText('80%')).toBeInTheDocument()
+        expect(screen.getAllByText('80%').length).toBeGreaterThanOrEqual(1)
         expect(screen.getByText('Total Prayers')).toBeInTheDocument()
         expect(screen.getByText('120/150')).toBeInTheDocument()
         expect(screen.getByText('Days Tracked')).toBeInTheDocument()

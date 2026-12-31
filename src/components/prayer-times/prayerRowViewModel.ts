@@ -165,7 +165,10 @@ export function buildPrayerRows(
 ): PrayerRowViewModel[] {
   if (!prayerTimes) return []
 
-  const upNext = getUpNextPrayer(prayerTimes, now)
+  // After Isha every row is today's and passed; tomorrow's Fajr is shown by the
+  // schedule footer, so no row is tagged "up next".
+  const allPassed = UP_NEXT_ORDER.every((p) => getTimeUntil(prayerTimes[p], now) === null)
+  const upNext = allPassed ? null : getUpNextPrayer(prayerTimes, now)
 
   return SCHEDULE.map(({ name, isPrayer }) => {
     const time = prayerTimes[name as keyof PrayerTime]

@@ -92,17 +92,19 @@ function CompassTexture() {
 function CompassDial({
   bearing,
   rotation,
+  dialRotation,
   deviceHeading,
   dynamic,
   aligned,
 }: {
   bearing: number
   rotation: number
+  /** Unwrapped dial angle, so crossing north never spins the long way round. */
+  dialRotation: number
   deviceHeading: number | null
   dynamic: boolean
   aligned: boolean
 }) {
-  const dialRotation = dynamic && deviceHeading !== null ? -deviceHeading : 0
 
   return (
     <div className="relative aspect-square w-full max-w-[19rem] sm:max-w-[21rem]">
@@ -137,7 +139,7 @@ function CompassDial({
         <g
           className="motion-reduce:transition-none"
           style={{
-            transform: `rotate(${dialRotation}deg)`,
+            transform: `rotate(${dynamic ? dialRotation : 0}deg)`,
             transformBox: 'view-box',
             transformOrigin: 'center',
             transition: dynamic ? 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
@@ -225,6 +227,7 @@ export function QiblaCompass({
   const [isMobile] = useState(() => isMobileDevice())
   const [hasOrientation] = useState(() => hasOrientationSupport())
   const [displayRotation, setDisplayRotation] = useState(qiblaDirection?.direction ?? 0)
+  const [dialAngle, setDialAngle] = useState(0)
   const [trackingSession, setTrackingSession] = useState(0)
   const alignmentHapticLatchedRef = useRef(false)
   const lastHapticAtRef = useRef(0)
@@ -261,6 +264,7 @@ export function QiblaCompass({
       setDeviceHeading(null)
       setAccuracy(null)
       setDisplayRotation(bearing)
+      setDialAngle(0)
     }
   }, [bearing, handleEnableDynamic, mode])
 
@@ -271,6 +275,7 @@ export function QiblaCompass({
       setDeviceHeading(heading.alpha)
       setAccuracy(heading.accuracy)
       setDisplayRotation((previous) => closestEquivalentAngle(bearing - heading.alpha, previous))
+      setDialAngle((previous) => closestEquivalentAngle(-heading.alpha, previous))
     })
   }, [bearing, canUseDynamicCompass, mode, trackingSession])
 
@@ -385,12 +390,14 @@ export function QiblaCompass({
       </div>
 
       <div className="relative mt-6 flex justify-center sm:mt-8">
-        <CompassDial bearing={bearing} rotation={rotation} deviceHeading={deviceHeading} dynamic={mode === 'dynamic'} aligned={aligned} />
+        <CompassDial bearing={bearing} rotation={rotation} dialRotation={dialAngle} deviceHeading={deviceHeading} dynamic={mode === 'dynamic'} aligned={aligned} />
       </div>
 
       <div className="relative mt-5 min-h-12 text-center">
+        {/* Announce only the aligned state; turn guidance ticks too often to be live. */}
+        <p role="status" className="sr-only">{aligned ? 'Facing Qibla' : ''}</p>
         {aligned ? (
-          <div className="inline-flex items-center gap-2 text-surface-feature-foreground">
+          <div aria-hidden="true" className="inline-flex items-center gap-2 text-surface-feature-foreground">
             <span className="flex size-6 items-center justify-center rounded-full bg-gold text-surface-feature">
               <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
             </span>
@@ -418,7 +425,7 @@ export function QiblaCompass({
           <p className="type-caption text-surface-feature-muted">
             {showLowAccuracy
               ? `Compass accuracy is low${accuracy === null ? '' : ` (${accuracy.toFixed(0)}°)`}. Move your phone in a figure-eight to calibrate.`
-              : 'Motion access was denied. The bearing remains available as a manual compass.'}
+              : 'Motion access is off, so the live compass is unavailable. To turn it on, allow Motion & Orientation in your browser or device settings, then reload. Meanwhile, face north and turn right by the bearing.'}
           </p>
         </div>
       )}
@@ -426,7 +433,7 @@ export function QiblaCompass({
       {!canUseDynamicCompass && (
         <div className="relative mt-4 flex items-start gap-3 border-t border-white/10 pt-4" role="note">
           <Compass className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-          <p className="type-caption text-surface-feature-muted">Live compass isn’t available on this device. Use the bearing with your device’s north direction.</p>
+          <p className="type-caption text-surface-feature-muted">Live compass isn’t available on this device. Face north, then turn right by the bearing.</p>
         </div>
       )}
 
@@ -438,13 +445,12 @@ export function QiblaCompass({
           </div>
         )}
 
-        {canUseDynamicCompass && (
+        {canUseDynamicCompass && permission !== 'denied' && (
           <Button
             onClick={handleToggleMode}
             disabled={isEnabling}
             variant="ghost"
             className="min-h-touch w-full rounded-control bg-white/[0.08] px-4 text-sm font-semibold text-surface-feature-foreground hover:bg-white/[0.14] hover:text-surface-feature-foreground focus-visible:ring-2 focus-visible:ring-gold disabled:text-surface-feature-muted"
-            aria-label={mode === 'dynamic' ? 'Switch to manual Qibla bearing' : 'Use live device compass'}
           >
             {isEnabling ? (
               <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Enabling compass…</>

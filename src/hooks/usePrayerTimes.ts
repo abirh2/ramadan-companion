@@ -18,6 +18,7 @@ import type {
 import {
   getUserLocation,
   requestGeolocation,
+  isGeolocationGranted,
   saveLocationToStorage,
   getStoredLocation,
   getLocationSilently,
@@ -300,9 +301,10 @@ export function usePrayerTimes(): UsePrayerTimesResult {
       // Get location with fallback chain
       let location = getUserLocation(profile)
 
-      // If no location, try geolocation
+      // If no location, detect it only when permission is already granted. Otherwise
+      // the LocationPrompt explains why and asks on tap.
       if (!location) {
-        const geoLocation = await requestGeolocation()
+        const geoLocation = (await isGeolocationGranted()) ? await requestGeolocation() : null
         if (geoLocation) {
           location = geoLocation
           // Save to storage
@@ -315,7 +317,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
         } else {
           // No place known: ask for one instead of showing times for a guess.
           if (intervalRef.current) {
-            clearInterval(intervalRef.current)
+            clearTimeout(intervalRef.current)
             intervalRef.current = null
           }
           setState((prev) => ({
@@ -477,12 +479,12 @@ export function usePrayerTimes(): UsePrayerTimesResult {
 
       // Start countdown interval
       if (intervalRef.current) {
-        clearInterval(intervalRef.current)
+        clearTimeout(intervalRef.current)
       }
 
-      intervalRef.current = setInterval(() => {
+      // The countdown shows minutes only, so tick on the minute boundary instead of every second.
+      const tick = () => {
         if (!mountedRef.current) return
-        
         // Check if day changed (crossed midnight) - refetch everything
         const currentDate = new Date().toDateString()
         if (lastDateRef.current !== currentDate) {
@@ -490,11 +492,11 @@ export function usePrayerTimes(): UsePrayerTimesResult {
           fetchData()
           return
         }
-        
         const updatedNextPrayer = calculateNextPrayer(prayerTimes!, tomorrowTimes)
-        
         setState((prev) => ({ ...prev, nextPrayer: updatedNextPrayer }))
-      }, 1000)
+        intervalRef.current = setTimeout(tick, 60000 - (Date.now() % 60000) + 50)
+      }
+      intervalRef.current = setTimeout(tick, 60000 - (Date.now() % 60000) + 50)
     } catch (error) {
       console.error('Error fetching prayer times:', error)
       if (mountedRef.current) {
@@ -520,7 +522,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
       window.removeEventListener('deen:native-foreground', handleNativeForeground)
       mountedRef.current = false
       if (intervalRef.current) {
-        clearInterval(intervalRef.current)
+        clearTimeout(intervalRef.current)
         intervalRef.current = null
       }
       // Note: Notifications now handled by backend cron + Web Push API
@@ -553,19 +555,27 @@ export function usePrayerTimes(): UsePrayerTimesResult {
         const madhab = state.madhab
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-        // Fetch prayer times for new location
-        const prayerTimesResponse = await fetch(
-          `/api/prayertimes?latitude=${lat}&longitude=${lng}&method=${method}&school=${madhab}&timezone=${encodeURIComponent(timezone)}`,
-          { signal: AbortSignal.timeout(10000) }
-        )
-
-        if (!prayerTimesResponse.ok) {
-          throw new Error(`API returned ${prayerTimesResponse.status}`)
+        // Fetch prayer times for new location; fall back to on-device calculation offline.
+        let prayerTimes: PrayerTime
+        let calculationSource: PrayerTimesSource = 'api'
+        try {
+          const prayerTimesResponse = await fetch(
+            `/api/prayertimes?latitude=${lat}&longitude=${lng}&method=${method}&school=${madhab}&timezone=${encodeURIComponent(timezone)}`,
+            { signal: AbortSignal.timeout(10000) }
+          )
+          if (!prayerTimesResponse.ok) {
+            throw new Error(`API returned ${prayerTimesResponse.status}`)
+          }
+          const prayerTimesData: PrayerTimesApiResponse = await prayerTimesResponse.json()
+          prayerTimes = prayerTimesData.data.timings
+        } catch (apiError) {
+          console.warn('AlAdhan API unavailable, using local calculation:', apiError)
+          prayerTimes = calculatePrayerTimesLocal(lat, lng, method, madhab, timezone)
+          if (!validatePrayerTimes(prayerTimes)) {
+            throw new Error('Unable to calculate prayer times. Please check your connection.')
+          }
+          calculationSource = 'local'
         }
-
-        const prayerTimesData: PrayerTimesApiResponse = await prayerTimesResponse.json()
-        const prayerTimes = prayerTimesData.data.timings
-
         // Fetch Qibla for new location
         let qiblaData: QiblaData | null = null
         try {
@@ -588,6 +598,7 @@ export function usePrayerTimes(): UsePrayerTimesResult {
           ...prev,
           prayerTimes,
           nextPrayer,
+          calculationSource,
           qiblaDirection: qiblaData,
           location: newLocation,
           loading: false,

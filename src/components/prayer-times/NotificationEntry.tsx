@@ -67,7 +67,7 @@ export function NotificationEntry() {
   // Logged in (or native): render the existing NotificationSettings compactly
   // within the settings hierarchy. Its internal logic is untouched.
   return (
-    <div id="notifications" className="scroll-mt-6 px-4 py-3">
+    <div id="notifications" className="scroll-mt-6">
       <NotificationSettings />
     </div>
   )

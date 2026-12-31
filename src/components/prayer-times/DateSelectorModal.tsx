@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Sheet,
   SheetContent,
@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Calendar as CalendarIcon, Loader2, Clock } from 'lucide-react'
+import { calculatePrayerTimesLocal, validatePrayerTimes } from '@/lib/prayerTimes'
 import type { PrayerTime, CalculationMethodId, MadhabId, LocationData } from '@/types/ramadan.types'
 
 interface DateSelectorModalProps {
@@ -26,6 +27,8 @@ interface DatePrayerTimes {
   gregorianDate: string
   hijriDate: string
   times: PrayerTime | null
+  /** True when the times were calculated on this device because the API was unreachable. */
+  local?: boolean
   loading: boolean
   error: string | null
 }
@@ -47,8 +50,12 @@ export function DateSelectorModal({
     error: null,
   })
 
+  // Counts requests so a slow earlier fetch cannot overwrite a newer one.
+  const requestRef = useRef(0)
   // Fetch prayer times for selected date
   const fetchPrayerTimesForDate = async (date: Date) => {
+    const requestId = ++requestRef.current
+    const isStale = () => requestId !== requestRef.current
     if (!currentLocation) {
       setDateTimes({
         date: date.toISOString().split('T')[0],
@@ -103,17 +110,59 @@ export function DateSelectorModal({
         error: null,
       })
     } catch (error) {
+      // A newer request replaced this one; let it own the state.
+      if (isStale()) return
       console.error('Error fetching prayer times for date:', error)
-      setDateTimes({
-        date: date.toISOString().split('T')[0],
-        gregorianDate: '',
-        hijriDate: '',
-        times: null,
-        loading: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch prayer times',
-      })
+      const dateKey = date.toISOString().split('T')[0]
+      // Offline: calculate on this device so the sheet still shows times.
+      try {
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+        const local = calculatePrayerTimesLocal(
+          currentLocation.lat,
+          currentLocation.lng,
+          calculationMethod,
+          madhab,
+          timezone,
+          date
+        )
+        if (!validatePrayerTimes(local)) throw new Error('invalid local times')
+        setDateTimes({
+          date: dateKey,
+          gregorianDate: date.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          }),
+          hijriDate: '',
+          times: local,
+          local: true,
+          loading: false,
+          error: null,
+        })
+      } catch {
+        setDateTimes({
+          date: dateKey,
+          gregorianDate: '',
+          hijriDate: '',
+          times: null,
+          loading: false,
+          error: 'Could not load prayer times for this date. Check your connection and try again.',
+        })
+      }
     }
   }
+
+  // Load the selected date as soon as the sheet opens so the list is never empty.
+  useEffect(() => {
+    if (open && selectedDate) void fetchPrayerTimesForDate(selectedDate)
+    const ref = requestRef
+    return () => {
+      ref.current++
+    }
+    // Only re-run when the sheet opens; the handlers below fetch on later changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   // Handle date selection from calendar
   const handleDateSelect = (date: Date | undefined) => {
@@ -127,14 +176,7 @@ export function DateSelectorModal({
   const handleToday = () => {
     const today = new Date()
     setSelectedDate(today)
-    setDateTimes({
-      date: '',
-      gregorianDate: '',
-      hijriDate: '',
-      times: null,
-      loading: false,
-      error: null,
-    })
+    void fetchPrayerTimesForDate(today)
   }
 
   // Format time to 12-hour format
@@ -153,7 +195,7 @@ export function DateSelectorModal({
         <SheetHeader className="border-b border-border-subtle px-5 pb-4 pt-2 text-left">
           <SheetTitle className="flex items-center gap-2 pr-12">
             <CalendarIcon className="h-5 w-5" />
-            Prayer Times for Date
+            Prayer times by date
           </SheetTitle>
           <SheetDescription>
             Select a date to view prayer times for that day
@@ -179,7 +221,7 @@ export function DateSelectorModal({
 
           {/* Date Information */}
           {dateTimes.gregorianDate && (
-            <div className="space-y-1 rounded-grouped bg-surface-grouped p-3">
+            <div className="space-y-1 rounded-grouped bg-surface-grouped p-3" role="status">
               <p className="text-sm font-medium">{dateTimes.gregorianDate}</p>
               {dateTimes.hijriDate && (
                 <p className="type-caption text-muted-foreground">{dateTimes.hijriDate}</p>
@@ -189,14 +231,15 @@ export function DateSelectorModal({
 
           {/* Loading State */}
           {dateTimes.loading && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <div className="flex items-center justify-center py-8" role="status">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+              <span className="sr-only">Loading prayer times</span>
             </div>
           )}
 
           {/* Error State */}
           {dateTimes.error && (
-            <div className="rounded-grouped border border-destructive/30 bg-destructive-muted p-3">
+            <div role="alert" className="rounded-grouped border border-destructive/30 bg-destructive-muted p-3">
               <p className="text-sm text-destructive">{dateTimes.error}</p>
             </div>
           )}
@@ -205,6 +248,9 @@ export function DateSelectorModal({
           {dateTimes.times && !dateTimes.loading && (
             <div className="space-y-2">
               <p className="text-sm font-medium">Prayer Times</p>
+              {dateTimes.local && (
+                <p className="type-caption text-text-secondary">Calculated on this device.</p>
+              )}
               <div className="space-y-1 overflow-hidden rounded-grouped border border-border-subtle">
                 {prayerNames.map((prayer) => (
                   <div

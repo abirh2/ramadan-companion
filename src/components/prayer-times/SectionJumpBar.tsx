@@ -1,8 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { scrollBehavior } from '@/lib/platform'
 const SECTIONS = [
   { id: 'schedule', label: 'Times' },
+  { id: 'stats', label: 'Stats' },
   { id: 'preferences', label: 'Settings' },
   { id: 'qibla', label: 'Qibla' },
 ] as const
@@ -13,41 +15,43 @@ const SECTIONS = [
 export function SectionJumpBar({ className }: { className?: string }) {
   const [active, setActive] = useState(-1)
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-    // Order matches the page. Section counts as current while it crosses a band just under the header + bar.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const i = SECTIONS.findIndex((s) => s.id === e.target.id)
-          if (e.isIntersecting) setActive(i)
-        }
-      },
-      { rootMargin: '-120px 0px -40% 0px' }
-    )
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
+    // Current section = the last one whose top has passed the band under the header + bar.
+    const update = () => {
+      let current = -1
+      SECTIONS.forEach((s, i) => {
+        const el = document.getElementById(s.id)
+        if (el && el.getBoundingClientRect().top <= 140) current = i
+      })
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        current = SECTIONS.length - 1
+      }
+      setActive(current)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
   }, [])
+
   const jump = (e: React.MouseEvent, id: string, i: number) => {
     e.preventDefault()
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    const el = document.getElementById(id)
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    // Move focus to the target so keyboard and screen reader users continue from there.
+    el?.focus({ preventScroll: true })
     setActive(i)
   }
   return (
     <nav
       aria-label="Jump to section"
       className={cn(
-        'sticky top-[calc(var(--safe-area-top)+3.5rem)] z-30 grid grid-cols-3 rounded-grouped bg-surface-grouped p-1 shadow-sm lg:hidden',
+        'sticky top-[calc(var(--safe-area-top)+3.5rem)] z-30 grid grid-cols-4 rounded-grouped bg-surface-grouped p-1 shadow-sm lg:hidden',
         className
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-control bg-surface-primary shadow-sm transition-[transform,opacity] duration-200 ease-out',
+          'pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-control bg-surface-primary shadow-sm transition-[transform,opacity] duration-200 ease-out',
           active < 0 && 'opacity-0'
         )}
         style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}

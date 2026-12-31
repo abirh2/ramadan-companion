@@ -127,6 +127,8 @@ export function PrayerStatistics({
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
+            aria-controls="prayer-statistics-content"
             className="flex items-center gap-1"
           >
             {isExpanded ? (
@@ -145,15 +147,16 @@ export function PrayerStatistics({
       </CardHeader>
 
       {isExpanded && (
-        <CardContent className="space-y-6 border-t border-border-subtle px-5 py-5">
+        <CardContent id="prayer-statistics-content" className="space-y-6 border-t border-border-subtle px-5 py-5">
           {/* Time Range Selector */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="Statistics range">
             {TIME_RANGE_OPTIONS.map((option) => (
               <Button
                 key={option.value}
                 variant={timeRange === option.value ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => onTimeRangeChange(option.value)}
+                aria-pressed={timeRange === option.value}
                 disabled={loading}
               >
                 {option.label}
@@ -177,8 +180,8 @@ export function PrayerStatistics({
                   </div>
                   <div className="h-2 w-full rounded-full bg-surface-elevated">
                     <div
-                      className="h-2 rounded-full bg-teal transition-all"
-                      style={{ width: `${progressPercentage}%` }}
+                      className="h-2 w-full origin-left rounded-full bg-teal transition-transform duration-300"
+                      style={{ transform: `scaleX(${progressPercentage / 100})` }}
                     />
                   </div>
                   <p className="type-caption text-text-secondary">
@@ -232,11 +235,17 @@ export function PrayerStatistics({
               {/* Line Chart - Daily Completion Trend */}
               <div className="space-y-3">
                 <h3 className="text-sm font-medium">Daily Completion Trend</h3>
+                <div
+                  role="img"
+                  aria-label={`Daily prayers completed, ${TIME_RANGE_OPTIONS.find((o) => o.value === timeRange)?.label.toLowerCase()}: ${statistics.completedPrayers} of ${statistics.totalPrayers} prayers, ${statistics.overallCompletionRate.toFixed(0)} percent.`}
+                >
                 <ResponsiveContainer width="100%" height={250}>
                   <LineChart data={statistics.dailyCompletions}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                     <XAxis
                       dataKey="date"
+                      interval="preserveStartEnd"
+                      minTickGap={24}
                       className="type-caption"
                       tick={{ fill: 'var(--muted-foreground)' }}
                       tickFormatter={(value) => {
@@ -274,12 +283,23 @@ export function PrayerStatistics({
                     />
                   </LineChart>
                 </ResponsiveContainer>
+                </div>
               </div>
 
               {/* Pie Chart - Overall Completion */}
               <div className="space-y-3">
                 <h3 className="text-sm font-medium">Overall Completion</h3>
-                <div className="flex items-center justify-center">
+                <div
+                  className="relative flex items-center justify-center"
+                  role="img"
+                  aria-label={`Overall completion: ${statistics.completedPrayers} of ${statistics.totalPrayers} prayers completed, ${statistics.overallCompletionRate.toFixed(0)} percent.`}
+                >
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-[calc(50%-1.25rem)] -translate-x-1/2 text-2xl font-semibold tabular-nums text-text-primary"
+                    aria-hidden="true"
+                  >
+                    {statistics.overallCompletionRate.toFixed(0)}%
+                  </span>
                   <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
                       <Pie
@@ -336,8 +356,8 @@ export function PrayerStatistics({
                           </div>
                           <div className="w-full bg-muted rounded-full h-2">
                             <div
-                              className="bg-primary h-2 rounded-full transition-all"
-                              style={{ width: `${prayer.rate}%` }}
+                              className="bg-primary h-2 w-full origin-left rounded-full transition-transform duration-300"
+                              style={{ transform: `scaleX(${prayer.rate / 100})` }}
                             />
                           </div>
                         </div>

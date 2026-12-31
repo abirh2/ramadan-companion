@@ -10,6 +10,7 @@ interface ScheduleHeaderProps {
   hijriDate: string | null
   hijriUnavailable: boolean
   onOpenDatePicker: () => void
+  progress?: string | null
 }
 
 interface PrayerScheduleProps {
@@ -18,6 +19,10 @@ interface PrayerScheduleProps {
   showCompletion: boolean
   onToggle: (name: PrayerName) => void
   formatTime: (t: string) => string
+  /** Short helper lines under the list (tomorrow's Fajr, offline source, guest hint). */
+  notes?: string[]
+  /** Plain-language save error for a tick that did not stick. */
+  error?: string | null
 }
 
 /**
@@ -42,6 +47,8 @@ export function PrayerSchedule({
   showCompletion,
   onToggle,
   formatTime,
+  notes = [],
+  error,
 }: PrayerScheduleProps) {
   return (
     <section className="overflow-hidden rounded-grouped border border-border-subtle bg-surface-grouped">
@@ -50,6 +57,7 @@ export function PrayerSchedule({
         hijriDate={header.hijriDate}
         hijriUnavailable={header.hijriUnavailable}
         onOpenDatePicker={header.onOpenDatePicker}
+        progress={header.progress}
       />
 
       {rows.map((row, index) => (
@@ -62,6 +70,20 @@ export function PrayerSchedule({
           isLast={index === rows.length - 1}
         />
       ))}
+      {notes.length > 0 || error ? (
+        <div className="space-y-1 border-t border-border-subtle px-4 py-3 sm:px-5">
+          {notes.map((note) => (
+            <p key={note} className="type-caption text-text-secondary">
+              {note}
+            </p>
+          ))}
+          {error ? (
+            <p role="alert" className="type-caption text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   )
 }

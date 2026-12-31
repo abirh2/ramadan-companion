@@ -18,10 +18,37 @@ export const MECCA_COORDS: LocationData = {
  * - Browser/PWA: Uses navigator.geolocation API
  */
 export async function requestGeolocation(): Promise<LocationData | null> {
-  if (Capacitor.isNativePlatform()) {
-    return requestGeolocationNative()
-  } else {
-    return requestGeolocationBrowser()
+  return (await requestGeolocationWithReason()).location
+}
+
+export type GeolocationFailure = 'denied' | 'unavailable'
+export interface GeolocationResult {
+  location: LocationData | null
+  /** Set when `location` is null, so the UI can tell "turn on permission" from "no signal". */
+  reason?: GeolocationFailure
+}
+
+export async function requestGeolocationWithReason(): Promise<GeolocationResult> {
+  return Capacitor.isNativePlatform() ? requestGeolocationNative() : requestGeolocationBrowser()
+}
+
+/** User-facing copy for a failed location request. */
+export function geolocationFailureMessage(reason: GeolocationFailure = 'unavailable'): string {
+  return reason === 'denied'
+    ? 'Location access is off. Allow it in Settings or search for a city.'
+    : 'Could not find your position. Try again or search for a city.'
+}
+
+/** True when location permission is already granted, so detecting needs no prompt. */
+export async function isGeolocationGranted(): Promise<boolean> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      return (await Geolocation.checkPermissions()).location === 'granted'
+    }
+    if (typeof navigator === 'undefined' || !navigator.permissions) return false
+    return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'
+  } catch {
+    return false
   }
 }
 
@@ -29,7 +56,7 @@ export async function requestGeolocation(): Promise<LocationData | null> {
  * Native geolocation using Capacitor plugin
  * Handles explicit permission request flow required by mobile platforms
  */
-async function requestGeolocationNative(): Promise<LocationData | null> {
+async function requestGeolocationNative(): Promise<GeolocationResult> {
   try {
     // Check current permission status
     const permission = await Geolocation.checkPermissions()
@@ -39,7 +66,7 @@ async function requestGeolocationNative(): Promise<LocationData | null> {
       const requestResult = await Geolocation.requestPermissions()
       if (requestResult.location !== 'granted') {
         console.error('Geolocation permission denied')
-        return null
+        return { location: null, reason: 'denied' }
       }
     }
 
@@ -57,14 +84,16 @@ async function requestGeolocationNative(): Promise<LocationData | null> {
     const city = await reverseGeocode(lat, lng)
 
     return {
-      lat,
-      lng,
-      city: city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-      type: 'detected',
+      location: {
+        lat,
+        lng,
+        city: city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        type: 'detected',
+      },
     }
   } catch (error) {
     console.error('Geolocation error:', error)
-    return null
+    return { location: null, reason: 'unavailable' }
   }
 }
 
@@ -72,10 +101,10 @@ async function requestGeolocationNative(): Promise<LocationData | null> {
  * Browser geolocation using navigator.geolocation API
  * Used for PWA and web browser contexts
  */
-async function requestGeolocationBrowser(): Promise<LocationData | null> {
+async function requestGeolocationBrowser(): Promise<GeolocationResult> {
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     console.error('Geolocation is not supported by this browser')
-    return null
+    return { location: null, reason: 'unavailable' }
   }
 
   return new Promise((resolve) => {
@@ -88,15 +117,17 @@ async function requestGeolocationBrowser(): Promise<LocationData | null> {
         const city = await reverseGeocode(lat, lng)
 
         resolve({
-          lat,
-          lng,
-          city: city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-          type: 'detected',
+          location: {
+            lat,
+            lng,
+            city: city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+            type: 'detected',
+          },
         })
       },
       (error) => {
         console.error('Geolocation error:', error.message)
-        resolve(null)
+        resolve({ location: null, reason: error.code === 1 ? 'denied' : 'unavailable' })
       },
       {
         timeout: 10000,

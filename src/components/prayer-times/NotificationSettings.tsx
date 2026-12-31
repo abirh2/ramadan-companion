@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Bell, BellOff, Check, AlertCircle, Smartphone, LogIn } from 'lucide-react'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { LoginModal } from '@/components/auth/LoginModal'
 import { Switch } from '@/components/ui/switch'
@@ -61,15 +60,15 @@ export function NotificationSettings() {
     const iosBrowser = getIOSBrowser()
     
     return (
-      <Card variant="grouped" className="gap-0 p-6">
+      <div className="px-4 py-3">
         <div className="flex items-start gap-3">
           <Smartphone className="h-5 w-5 text-muted-foreground mt-0.5" />
           <div className="flex-1">
-            <h3 className="font-semibold text-sm">Prayer Notifications</h3>
+            <h3 className="type-body text-text-primary">Prayer Notifications</h3>
             
             {deviceIsIOS && iosBrowser !== 'safari' ? (
               // iOS non-Safari browser
-              <div className="text-sm text-muted-foreground mt-1 space-y-2">
+              <div className="type-caption mt-1 space-y-2 text-text-secondary">
                 <p>
                   You&apos;re using {iosBrowser === 'chrome' ? 'Chrome' : iosBrowser === 'firefox' ? 'Firefox' : iosBrowser === 'edge' ? 'Edge' : 'a browser'} on iOS.
                   Due to Apple&apos;s restrictions, notifications only work in <strong>Safari</strong> on iOS devices.
@@ -85,14 +84,14 @@ export function NotificationSettings() {
               </div>
             ) : (
               // Non-iOS or other unsupported browser
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="type-caption mt-1 text-text-secondary">
                 Notifications are not supported in your browser. Try using Chrome,
                 Edge, or Safari for the best experience.
               </p>
             )}
           </div>
         </div>
-      </Card>
+      </div>
     )
   }
 
@@ -100,12 +99,12 @@ export function NotificationSettings() {
   if (!user && !Capacitor.isNativePlatform()) {
     return (
       <>
-        <Card variant="grouped" className="gap-0 p-6">
+        <div className="px-4 py-3">
           <div className="flex items-start gap-3">
             <LogIn className="h-5 w-5 text-primary mt-0.5" />
             <div className="flex-1">
-              <h3 className="font-semibold text-sm">Prayer Notifications</h3>
-              <p className="text-sm text-muted-foreground mt-1">
+              <h3 className="type-body text-text-primary">Prayer Notifications</h3>
+              <p className="type-caption mt-1 text-text-secondary">
                 Sign in to enable prayer time notifications. You&apos;ll receive notifications at exact prayer times, even when the app is closed.
               </p>
               <Button className="mt-4" size="sm" onClick={() => setLoginOpen(true)}>
@@ -114,7 +113,7 @@ export function NotificationSettings() {
               </Button>
             </div>
           </div>
-        </Card>
+        </div>
         <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
       </>
     )
@@ -123,34 +122,40 @@ export function NotificationSettings() {
   // Permission denied
   if (permission === 'denied') {
     return (
-      <Card variant="grouped" className="gap-0 p-6">
+      <div className="px-4 py-3">
         <div className="flex items-start gap-3">
-          <AlertCircle className="mt-0.5 h-5 w-5 text-warning" />
-          <div className="flex-1">
-            <h3 className="font-semibold text-sm">Notifications Blocked</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              You have blocked notifications for this site. To enable them:
+          <AlertCircle className="mt-0.5 size-4 text-warning" aria-hidden="true" />
+          <div className="flex-1" role="status">
+            <h3 className="type-body text-text-primary">Notifications Blocked</h3>
+            <p className="type-caption mt-1 text-text-secondary">
+              You have blocked notifications for this {Capacitor.isNativePlatform() || isIOS() ? 'app' : 'site'}. To enable them:
             </p>
-            <ol className="text-sm text-muted-foreground mt-2 ml-4 list-decimal space-y-1">
-              <li>Click the lock icon in your browser&apos;s address bar</li>
-              <li>Find &quot;Notifications&quot; and change to &quot;Allow&quot;</li>
-              <li>Refresh this page</li>
+            <ol className="type-caption mt-2 ml-4 list-decimal space-y-1 text-text-secondary">
+              {Capacitor.isNativePlatform() || isIOS() ? (
+                <li>Open Settings &gt; Notifications &gt; Deen Companion and turn on Allow Notifications</li>
+              ) : (
+                <>
+                  <li>Click the lock icon in your browser&apos;s address bar</li>
+                  <li>Find &quot;Notifications&quot; and change to &quot;Allow&quot;</li>
+                  <li>Refresh this page</li>
+                </>
+              )}
             </ol>
           </div>
         </div>
-      </Card>
+      </div>
     )
   }
 
   // Permission not yet granted - show CTA
   if (permission !== 'granted') {
     return (
-      <Card variant="grouped" className="gap-0 p-6">
+      <div className="px-4 py-3">
         <div className="flex items-start gap-3">
           <Bell className="h-5 w-5 text-primary mt-0.5" />
           <div className="flex-1">
-            <h3 className="font-semibold text-sm">Prayer Notifications</h3>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h3 className="type-body text-text-primary">Prayer Notifications</h3>
+            <p className="type-caption mt-1 text-text-secondary">
               Get notified at exact prayer times with motivational reminders from
               authentic hadith.
             </p>
@@ -165,7 +170,7 @@ export function NotificationSettings() {
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     )
   }
 
@@ -174,19 +179,19 @@ export function NotificationSettings() {
   const isNative = Capacitor.isNativePlatform()
 
   return (
-    <Card variant="grouped" className="gap-0 p-6">
+    <div className="px-4 py-3">
       <div className="space-y-4">
         {/* Header with master toggle */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {preferences.enabled ? (
-              <Bell className="h-5 w-5 text-primary" />
+              <Bell className="size-4 text-primary" aria-hidden="true" />
             ) : (
-              <BellOff className="h-5 w-5 text-muted-foreground" />
+              <BellOff className="size-4 text-text-secondary" aria-hidden="true" />
             )}
             <div>
-              <h3 className="font-semibold text-sm">Prayer Notifications</h3>
-              <p className="type-caption text-muted-foreground">
+              <h3 className="type-body text-text-primary">Prayer Notifications</h3>
+              <p className="type-caption text-text-secondary">
                 {preferences.enabled
                   ? `${enabledCount} prayer${enabledCount !== 1 ? 's' : ''} enabled`
                   : 'Disabled'}
@@ -203,12 +208,12 @@ export function NotificationSettings() {
               }
             }}
             disabled={loading}
+            aria-label="Prayer notifications"
           />
         </div>
-
         {/* Info text */}
         {preferences.enabled && (
-          <p className="type-caption text-muted-foreground">
+          <p className="type-caption text-text-secondary">
             Get notified at exact prayer times with reminders from authentic
             hadith
           </p>
@@ -233,7 +238,7 @@ export function NotificationSettings() {
                       )}
                       <div>
                         <p className="text-sm font-medium">{info.label}</p>
-                        <p className="type-caption text-muted-foreground">
+                        <p className="type-caption text-text-secondary">
                           {info.description}
                         </p>
                       </div>
@@ -242,15 +247,17 @@ export function NotificationSettings() {
                       checked={isEnabled}
                       onCheckedChange={() => togglePrayer(prayerName)}
                       disabled={loading}
+                      aria-label={`${info.label} notification`}
                     />
                   </div>
 
                   {isEnabled && isNative && (
-                    <div className="flex gap-1.5 ml-6">
+                    <div className="flex gap-1.5 ml-6" role="group" aria-label={`Remind before ${info.label}`}>
                       {([0, 5, 10] as const).map((mins: MinutesBefore) => (
                         <button
                           key={mins}
                           onClick={() => setPrayerMinutesBefore(prayerName, mins)}
+                          aria-pressed={setting.minutesBefore === mins}
                           disabled={loading}
                           className={`min-h-touch rounded-control-sm border px-2 py-2 type-caption font-medium transition-colors ${
                             setting.minutesBefore === mins
@@ -271,7 +278,7 @@ export function NotificationSettings() {
 
         {/* Test Notification Button - native only */}
         {Capacitor.isNativePlatform() && preferences.enabled && (
-          <div className="pt-2 border-t">
+          <div className="pt-2 border-t" role="status">
             <Button
               variant="outline"
               size="sm"
@@ -309,12 +316,12 @@ export function NotificationSettings() {
 
         {/* Error display */}
         {error && (
-          <div className="flex items-center gap-2 rounded-control bg-destructive-muted p-3 text-sm text-destructive">
+          <div role="alert" className="flex items-center gap-2 rounded-control bg-destructive-muted p-3 text-sm text-destructive">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <p>{error}</p>
           </div>
         )}
       </div>
-    </Card>
+    </div>
   )
 }

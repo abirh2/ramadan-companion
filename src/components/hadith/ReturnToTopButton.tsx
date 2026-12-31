@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { scrollBehavior } from '@/lib/platform'
 import { Button } from '@/components/ui/button'
 import { ArrowUp } from 'lucide-react'
 
@@ -27,7 +28,7 @@ export function ReturnToTopButton() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: scrollBehavior(),
     })
   }
 

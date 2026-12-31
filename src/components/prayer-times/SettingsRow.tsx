@@ -43,10 +43,10 @@ export function SettingsRow({
         </span>
       ) : null}
 
-      <span className="type-body min-w-0 flex-1 text-text-primary">{label}</span>
+      <span className="type-body shrink-0 text-text-primary">{label}</span>
 
       <span
-        className={`type-body-secondary min-w-0 truncate text-right ${
+        className={`type-body-secondary min-w-0 flex-1 truncate text-right ${
           placeholder ? 'text-text-tertiary' : 'text-text-secondary'
         }`}
       >

@@ -68,7 +68,7 @@ describe('QiblaCompass', () => {
     expect(screen.getByText('S')).toBeInTheDocument()
     expect(screen.getByText('W')).toBeInTheDocument()
     expect(screen.getByText(/Live compass isn’t available/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /live device compass/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /use live compass/i })).not.toBeInTheDocument()
   })
 
   describe('live compass', () => {
@@ -82,7 +82,7 @@ describe('QiblaCompass', () => {
       const user = userEvent.setup()
       await user.click(
         render(<QiblaCompass qiblaDirection={qiblaDirection} />).getByRole('button', {
-          name: /live device compass/i,
+          name: /use live compass/i,
         })
       )
 
@@ -97,7 +97,7 @@ describe('QiblaCompass', () => {
       jest.mocked(orientation.requestOrientationPermission).mockResolvedValue('granted')
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
 
       await waitFor(() => {
         expect(orientation.requestOrientationPermission).toHaveBeenCalledTimes(1)
@@ -111,9 +111,9 @@ describe('QiblaCompass', () => {
       jest.mocked(orientation.requestOrientationPermission).mockResolvedValue('denied')
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
 
-      expect(await screen.findByText(/Motion access was denied/)).toBeInTheDocument()
+      expect(await screen.findByText(/Motion access is off/)).toBeInTheDocument()
       expect(screen.getByText(/58\.5°/)).toBeInTheDocument()
       expect(orientation.startOrientationTracking).not.toHaveBeenCalled()
     })
@@ -128,7 +128,7 @@ describe('QiblaCompass', () => {
       })
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
       await waitFor(() => expect(headingCallback).toBeDefined())
       act(() => headingCallback?.({ alpha: 45, accuracy: 20, timestamp: Date.now() }))
 
@@ -145,11 +145,11 @@ describe('QiblaCompass', () => {
       })
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
       await waitFor(() => expect(headingCallback).toBeDefined())
       act(() => headingCallback?.({ alpha: 58, accuracy: 5, timestamp: Date.now() }))
 
-      expect(await screen.findByText('Facing Qibla')).toBeInTheDocument()
+      expect(await screen.findByRole('status')).toHaveTextContent('Facing Qibla')
       expect(qiblaHaptics.triggerQiblaAlignmentHaptic).toHaveBeenCalledTimes(1)
       expect(screen.getByText('N')).toBeInTheDocument()
       expect(screen.getByText('E')).toBeInTheDocument()
@@ -168,7 +168,7 @@ describe('QiblaCompass', () => {
       })
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
       await waitFor(() => expect(headingCallback).toBeDefined())
       act(() => headingCallback?.({ alpha: 45, accuracy: 5, timestamp: Date.now() }))
 
@@ -181,7 +181,7 @@ describe('QiblaCompass', () => {
       jest.mocked(orientation.startOrientationTracking).mockReturnValue(cleanup)
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
       await waitFor(() => expect(orientation.startOrientationTracking).toHaveBeenCalledTimes(1))
 
       act(() => window.dispatchEvent(new Event('deen:native-foreground')))
@@ -201,7 +201,7 @@ describe('QiblaCompass', () => {
 
       now.mockReturnValue(10_000)
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
       await waitFor(() => expect(headingCallback).toBeDefined())
       act(() => headingCallback?.({ alpha: 58, accuracy: 5, timestamp: 10_000 }))
       expect(qiblaHaptics.triggerQiblaAlignmentHaptic).toHaveBeenCalledTimes(1)
@@ -224,11 +224,11 @@ describe('QiblaCompass', () => {
       jest.mocked(orientation.startOrientationTracking).mockReturnValue(cleanup)
 
       render(<QiblaCompass qiblaDirection={qiblaDirection} />)
-      await user.click(screen.getByRole('button', { name: /live device compass/i }))
-      await user.click(await screen.findByRole('button', { name: /manual Qibla bearing/i }))
+      await user.click(screen.getByRole('button', { name: /use live compass/i }))
+      await user.click(await screen.findByRole('button', { name: /use manual bearing/i }))
 
       await waitFor(() => expect(cleanup).toHaveBeenCalled())
-      expect(screen.getByRole('button', { name: /live device compass/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /use live compass/i })).toBeInTheDocument()
     })
   })
 })

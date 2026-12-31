@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { LocateFixed, MapPin, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { geocodeCity, requestGeolocation } from '@/lib/location'
+import { geocodeCity, geolocationFailureMessage, requestGeolocationWithReason } from '@/lib/location'
 import type { GeocodingResult, LocationData } from '@/types/ramadan.types'
 import { cn } from '@/lib/utils'
 
@@ -24,9 +24,9 @@ export function LocationPrompt({ onSelect, tone = 'default' }: LocationPromptPro
   const useMyLocation = async () => {
     setBusy(true)
     setMessage(null)
-    const geo = await requestGeolocation()
+    const { location: geo, reason } = await requestGeolocationWithReason()
     if (geo) await onSelect(geo.lat, geo.lng, geo.city, 'detected')
-    else setMessage('We could not get your location. Allow location access in your browser or device settings, or search for a city.')
+    else setMessage(geolocationFailureMessage(reason))
     setBusy(false)
   }
 
