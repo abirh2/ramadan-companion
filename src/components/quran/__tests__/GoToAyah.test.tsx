@@ -290,7 +290,7 @@ describe('GoToAyah', () => {
     expect(go.className).toMatch(/rounded-control-sm/)
 
     // The field wrapper uses the semantic surface + control-radius treatment.
-    const wrapper = container.querySelector('.rounded-control')
+    const wrapper = container.querySelector('.rounded-\\[13px\\]')
     expect(wrapper).not.toBeNull()
   })
 })
@@ -318,7 +318,7 @@ describe('SurahReader deep-link handling', () => {
     })
     expect(scrollIntoViewMock).toHaveBeenCalled()
     expect(scrollIntoViewMock).toHaveBeenCalledWith(
-      expect.objectContaining({ block: 'center' })
+      expect.objectContaining({ block: 'start' })
     )
 
     // No out-of-range message for a valid deep link.

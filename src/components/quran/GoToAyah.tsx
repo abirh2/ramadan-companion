@@ -9,9 +9,10 @@ interface GoToAyahProps {
   surahNumber: number
   totalAyahs: number
   className?: string
+  onGoTo?: (ayah: number) => void
 }
 
-export function GoToAyah({ surahNumber, totalAyahs, className }: GoToAyahProps) {
+export function GoToAyah({ surahNumber, totalAyahs, className, onGoTo }: GoToAyahProps) {
   const router = useRouter()
   const [ayahInput, setAyahInput] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -34,6 +35,7 @@ export function GoToAyah({ surahNumber, totalAyahs, className }: GoToAyahProps) 
 
     setError(null)
     router.push(`/quran/${surahNumber}?ayah=${ayahNum}`)
+    onGoTo?.(ayahNum)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -53,15 +55,15 @@ export function GoToAyah({ surahNumber, totalAyahs, className }: GoToAyahProps) 
     <div className={cn('space-y-1.5', className)}>
       <div
         className={cn(
-          'flex min-h-touch items-center gap-1 rounded-control border bg-surface-primary pl-3 pr-0.5 transition-colors',
+          'flex h-12 items-center gap-2 rounded-[13px] border bg-surface-primary p-px pl-3 transition-colors focus-within:ring-2 focus-within:ring-ring',
           error
             ? 'border-destructive'
-            : 'border-border-subtle focus-within:border-border-strong'
+            : 'border-border-subtle focus-within:border-ring'
         )}
       >
         <label
           htmlFor={`${errorId}-input`}
-          className="type-caption text-text-tertiary select-none"
+          className="type-caption text-text-secondary select-none"
         >
           Go to ayah
         </label>
@@ -78,7 +80,7 @@ export function GoToAyah({ surahNumber, totalAyahs, className }: GoToAyahProps) 
           aria-label={`Go to ayah, from 1 to ${totalAyahs}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="min-h-touch min-w-0 flex-1 border-0 bg-transparent p-0 type-body text-text-primary placeholder:text-text-tertiary/70 focus:outline-none"
+          className="min-h-touch min-w-0 flex-1 border-0 bg-transparent p-0 type-body text-text-primary placeholder:text-text-tertiary focus:outline-none"
         />
         <button
           type="button"

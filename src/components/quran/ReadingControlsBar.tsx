@@ -20,6 +20,8 @@ interface ReadingControlsBarProps {
   totalAyahs: number
   bookmark?: BookmarkData | null
   onGoToBookmark: () => void
+  /** Called on a valid go-to so the reader scrolls even when the URL does not change. */
+  onGoToAyah?: (ayah: number) => void
 }
 
 /**
@@ -42,6 +44,7 @@ export function ReadingControlsBar({
   totalAyahs,
   bookmark,
   onGoToBookmark,
+  onGoToAyah,
 }: ReadingControlsBarProps) {
   return (
     <div className="grid grid-cols-2 items-start gap-2">
@@ -57,7 +60,7 @@ export function ReadingControlsBar({
         compact
       />
 
-      <GoToAyah className="col-span-2" surahNumber={surahNumber} totalAyahs={totalAyahs} />
+      <GoToAyah className="col-span-2" surahNumber={surahNumber} totalAyahs={totalAyahs} onGoTo={onGoToAyah} />
 
       {bookmark && (
         <Button

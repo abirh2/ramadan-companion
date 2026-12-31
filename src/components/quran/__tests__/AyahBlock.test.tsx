@@ -143,7 +143,7 @@ describe('AyahBlock', () => {
     render(<AyahBlock ayahPair={makePair()} {...baseProps} />)
 
     const transliteration = screen.getByText(TRANSLITERATION_TEXT)
-    expect(transliteration).toHaveClass('type-quran-translation')
+    expect(transliteration).toHaveClass('type-body-secondary')
   })
 
   it('omits the transliteration element entirely when transliteration text is absent (Req 9.7)', () => {

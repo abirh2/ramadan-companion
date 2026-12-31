@@ -189,7 +189,7 @@ describe('SurahList', () => {
 
     expect(screen.queryAllByRole('link')).toHaveLength(0)
     expect(
-      screen.getByText(/No surahs found matching "zzzznomatch"/i)
+      screen.getByText(/No surah matches "zzzznomatch"/i)
     ).toBeInTheDocument()
   })
 })
@@ -219,7 +219,7 @@ describe('SurahSelector', () => {
     // Type a query with no matches -> empty message, no rows
     await user.type(search, 'zzzznomatch')
     expect(
-      screen.getByText(/No surahs found matching "zzzznomatch"/i)
+      screen.getByText(/No surah matches "zzzznomatch"/i)
     ).toBeInTheDocument()
     expect(screen.queryAllByRole('link')).toHaveLength(0)
 
@@ -227,7 +227,7 @@ describe('SurahSelector', () => {
     await user.clear(search)
     expect(screen.getAllByRole('link')).toHaveLength(114)
     expect(
-      screen.queryByText(/No surahs found matching/i)
+      screen.queryByText(/No surah matches/i)
     ).not.toBeInTheDocument()
   })
 

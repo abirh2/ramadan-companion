@@ -1,17 +1,29 @@
 'use client'
 
+import { memo } from 'react'
 import { AyahActionBar } from './AyahActionBar'
-import type { AyahPair, QuranReciterId, QuranFavoriteData, BookmarkData } from '@/types/quran.types'
+import { QURAN_TRANSLATIONS } from '@/types/quran.types'
+import type {
+  AyahPair,
+  QuranReciterId,
+  QuranTranslationId,
+  QuranFavoriteData,
+  BookmarkData,
+} from '@/types/quran.types'
 
 interface AyahBlockProps {
   ayahPair: AyahPair
   surahNumber: number
   surahName: string
   reciter: QuranReciterId
+  /** Translation shown, for the provenance caption and saved favorites. */
+  translationId?: QuranTranslationId
   isFavorited: (ayahNumber: number) => boolean
   addFavorite: (data: QuranFavoriteData) => Promise<boolean>
   removeFavorite: (ayahNumber: number) => Promise<boolean>
   getBookmark: (surahNumber: number) => BookmarkData | undefined
+  /** Stable reader of the newest bookmark, for handlers on blocks that did not re-render. */
+  getLatestBookmark?: (surahNumber: number) => BookmarkData | undefined
   saveBookmark: (surahNumber: number, ayahNumber: number) => Promise<boolean>
   deleteBookmark: (surahNumber: number) => Promise<boolean>
   /** Highlights this block as the active verse (token-based, not a card). */
@@ -20,15 +32,17 @@ interface AyahBlockProps {
   isFirst?: boolean
 }
 
-export function AyahBlock({
+function AyahBlockImpl({
   ayahPair,
   surahNumber,
   surahName,
   reciter,
+  translationId = 'en.asad',
   isFavorited,
   addFavorite,
   removeFavorite,
   getBookmark,
+  getLatestBookmark,
   saveBookmark,
   deleteBookmark,
   isActive = false,
@@ -41,13 +55,16 @@ export function AyahBlock({
   // block's own top padding + hairline divider (suppressed on the first block).
   const dividerClasses = isFirst ? '' : 'border-t border-border-subtle pt-8 mt-8'
   const activeClasses = isActive
-    ? 'bg-surface-grouped/60 px-4 -mx-4 rounded-grouped ring-1 ring-inset ring-border-subtle'
+    ? 'bg-teal-muted px-4 -mx-4 rounded-grouped ring-2 ring-inset ring-teal'
     : ''
+  const translator = QURAN_TRANSLATIONS.find((t) => t.id === translationId)?.name
 
   return (
     <article
-      className={`space-y-3 ${dividerClasses} ${activeClasses}`.trim()}
+      // Skip rendering off-screen ayahs: a long surah has hundreds.
+      className={`space-y-3 transition-colors duration-300 [contain-intrinsic-size:auto_420px] [content-visibility:auto] ${dividerClasses} ${activeClasses}`.trim()}
       data-active={isActive || undefined}
+      aria-current={isActive || undefined}
     >
       {/* Quiet ayah number — smaller and lower-contrast than Arabic/translation */}
       <p className="type-eyebrow text-text-tertiary">
@@ -66,9 +83,12 @@ export function AyahBlock({
 
       {/* Transliteration — secondary, lower contrast; omitted entirely when absent */}
       {transliteration.text ? (
-        <p className="type-quran-translation text-text-tertiary italic break-words">
+        <p className="type-body-secondary text-text-tertiary italic break-words">
           {transliteration.text}
         </p>
+      ) : null}
+      {translator ? (
+        <span className="block type-caption text-text-secondary">Translation: {translator}</span>
       ) : null}
 
       {/* Actions — coherent icon-button group with More overflow */}
@@ -80,11 +100,13 @@ export function AyahBlock({
           globalNumber={globalNumber}
           arabicText={arabic.text}
           translationText={translation.text}
+          translationId={translationId}
           reciter={reciter}
           isFavorited={isFavorited}
           addFavorite={addFavorite}
           removeFavorite={removeFavorite}
           getBookmark={getBookmark}
+          getLatestBookmark={getLatestBookmark}
           saveBookmark={saveBookmark}
           deleteBookmark={deleteBookmark}
         />
@@ -92,3 +114,21 @@ export function AyahBlock({
     </article>
   )
 }
+
+/**
+ * Re-render only when this ayah's own data or state changed. The lookup
+ * functions get a new identity whenever any bookmark or favorite changes, so
+ * compare their answer for this ayah instead of the function.
+ */
+export const AyahBlock = memo(AyahBlockImpl, (prev, next) => {
+  const changed = (Object.keys(next) as (keyof AyahBlockProps)[]).some(
+    (k) => k !== 'getBookmark' && k !== 'isFavorited' && prev[k] !== next[k]
+  )
+  if (changed) return false
+  const n = next.ayahPair.numberInSurah
+  return (
+    prev.isFavorited(next.ayahPair.globalNumber) === next.isFavorited(next.ayahPair.globalNumber) &&
+    (prev.getBookmark(next.surahNumber)?.ayah_number === n) ===
+      (next.getBookmark(next.surahNumber)?.ayah_number === n)
+  )
+})

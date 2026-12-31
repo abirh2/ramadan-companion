@@ -311,7 +311,7 @@ describe('GoToAyah / SurahReader — go-to-ayah and deep-link range (property-ba
               })
               expect(scrollIntoViewMock).toHaveBeenCalled()
               expect(scrollIntoViewMock).toHaveBeenCalledWith(
-                expect.objectContaining({ block: 'center' })
+                expect.objectContaining({ block: 'start' })
               )
             } finally {
               unmount()

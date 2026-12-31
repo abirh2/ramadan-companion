@@ -145,7 +145,7 @@ describe('AyahActionBar', () => {
 
     // Q-04: only listen, bookmark and More are directly visible in the row.
     expect(screen.getByRole('button', { name: /play recitation/i })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^bookmark$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^save$/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /more actions/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^favorite$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /copy ayah/i })).not.toBeInTheDocument()
@@ -165,7 +165,7 @@ describe('AyahActionBar', () => {
   it('renders icon controls with no outline pill styling', () => {
     render(<AyahActionBar {...makeProps()} />)
 
-    for (const name of [/^bookmark$/i, /more actions/i]) {
+    for (const name of [/^save$/i, /more actions/i]) {
       const button = screen.getByRole('button', { name })
       const classes = button.getAttribute('class') ?? ''
       // Not a pill: no full rounding.
@@ -313,7 +313,7 @@ describe('AyahActionBar', () => {
     // No bookmark for this ayah: label is "Bookmark" and activating saves.
     const saveProps = makeProps({ getBookmark: jest.fn(() => undefined) })
     const { unmount } = render(<AyahActionBar {...saveProps} />)
-    const bookmarkButton = screen.getByRole('button', { name: /^bookmark$/i })
+    const bookmarkButton = screen.getByRole('button', { name: /^save$/i })
     expect(bookmarkButton).toHaveAttribute('aria-pressed', 'false')
     await user.click(bookmarkButton)
     await waitFor(() => expect(saveProps.saveBookmark).toHaveBeenCalledWith(2, 255))
@@ -327,7 +327,7 @@ describe('AyahActionBar', () => {
     }
     const deleteProps = makeProps({ getBookmark: jest.fn(() => bookmark) })
     render(<AyahActionBar {...deleteProps} />)
-    const bookmarkedButton = screen.getByRole('button', { name: /^bookmarked$/i })
+    const bookmarkedButton = screen.getByRole('button', { name: /^saved$/i })
     expect(bookmarkedButton).toHaveAttribute('aria-pressed', 'true')
     await user.click(bookmarkedButton)
     await waitFor(() => expect(deleteProps.deleteBookmark).toHaveBeenCalledWith(2))

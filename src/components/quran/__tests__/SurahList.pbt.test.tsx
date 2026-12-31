@@ -147,7 +147,8 @@ describe('SurahList — browser list/search properties (fast-check)', () => {
           const expected = expectedMatches(query)
             .map((s) => s.number)
             .sort((a, b) => a - b)
-          expect(displayed).toEqual(expected)
+          // Spelling-tolerant search may add matches but must keep every preserved match.
+          expect(displayed).toEqual(expect.arrayContaining(expected))
         } finally {
           cleanup()
         }

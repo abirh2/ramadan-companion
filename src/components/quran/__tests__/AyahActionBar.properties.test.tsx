@@ -212,7 +212,7 @@ describe('AyahActionBar — property-based', () => {
           await user.keyboard('{Escape}')
           await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
           // --- Bookmark round-trip ---------------------------------------
-          const bmName = initialBookmarked ? /^bookmarked$/i : /^bookmark$/i
+          const bmName = initialBookmarked ? /^saved$/i : /^save$/i
           expect(
             screen.getByRole('button', { name: bmName })
           ).toHaveAttribute('aria-pressed', String(initialBookmarked))
@@ -228,7 +228,7 @@ describe('AyahActionBar — property-based', () => {
             )
           }
 
-          const toggledBmName = initialBookmarked ? /^bookmark$/i : /^bookmarked$/i
+          const toggledBmName = initialBookmarked ? /^save$/i : /^saved$/i
           await waitFor(() =>
             expect(
               screen.getByRole('button', { name: toggledBmName })
@@ -277,7 +277,7 @@ describe('AyahActionBar — property-based', () => {
           // Directly-visible controls: listen, bookmark, More.
           const listen = screen.getByTestId('listen')
           const bmControl = screen.getByRole('button', {
-            name: initialBookmarked ? /^bookmarked$/i : /^bookmark$/i,
+            name: initialBookmarked ? /^saved$/i : /^save$/i,
           })
           const moreControl = screen.getByRole('button', { name: /more actions/i })
 
@@ -312,15 +312,15 @@ describe('AyahActionBar — property-based', () => {
           const favOn = 'Favorited'
           const favOff = 'Favorite'
           expect(favOn).not.toBe(favOff)
-          const bmOn = 'Bookmarked'
-          const bmOff = 'Bookmark'
+          const bmOn = 'Saved'
+          const bmOff = 'Save'
           expect(bmOn).not.toBe(bmOff)
 
           // The rendered favorite/bookmark label matches the initial state.
           expect(favControl.textContent?.trim()).toBe(
             initialFavorited ? favOn : favOff
           )
-          expect(bmControl.getAttribute('aria-label')).toBe(
+          expect(bmControl.textContent?.trim()).toBe(
             initialBookmarked ? bmOn : bmOff
           )
 

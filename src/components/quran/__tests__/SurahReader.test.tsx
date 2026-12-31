@@ -189,8 +189,8 @@ describe('SurahReader — loading / error / offline states', () => {
     renderReader()
 
     expect(screen.getByText(/loading surah/i)).toBeInTheDocument()
-    // No composed content while loading.
-    expect(screen.queryByTestId('reader-header')).not.toBeInTheDocument()
+    // Header paints from static metadata; the body waits for data.
+    expect(screen.getByTestId('reader-header')).toBeInTheDocument()
     expect(screen.queryByTestId('ayah-block')).not.toBeInTheDocument()
   })
 
@@ -252,7 +252,6 @@ describe('SurahReader — loading / error / offline states', () => {
     fullSurahState = { surahData: null, loading: false, error: null, translation: 'en.asad' }
     renderReader()
 
-    expect(screen.queryByTestId('reader-header')).not.toBeInTheDocument()
     expect(screen.queryByTestId('reading-controls-bar')).not.toBeInTheDocument()
     expect(screen.queryByTestId('ayah-block')).not.toBeInTheDocument()
   })

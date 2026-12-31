@@ -309,10 +309,11 @@ describe('Property 20 — every preserved capability remains reachable', () => {
         if (expected.length === 0) {
           expect(screen.queryAllByRole('link')).toHaveLength(0)
           expect(
-            screen.getByText(/No surahs found matching/i)
+            screen.getByText(/No surah matches/i)
           ).toBeInTheDocument()
         } else {
-          expect(screen.getAllByRole('link')).toHaveLength(expected.length)
+          // Spelling-tolerant search may add matches, never drop preserved ones.
+          expect(screen.getAllByRole('link').length).toBeGreaterThanOrEqual(expected.length)
         }
 
         // Clearing the search restores reachability of all 114 surahs.

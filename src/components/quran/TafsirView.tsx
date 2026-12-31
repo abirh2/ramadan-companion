@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sheet'
 import { SelectionSheet } from '@/components/ui/selection-sheet'
 import { useTafsir } from '@/hooks/useTafsir'
+import { useIsDesktop } from '@/hooks/useIsDesktop'
 import type { TafsirResource } from '@/types/quran.types'
 
 interface TafsirViewProps {
@@ -52,27 +53,6 @@ function groupTafsirsByLanguage(tafsirs: TafsirResource[]) {
     language: lang,
     tafsirs: grouped.get(lang)!,
   }))
-}
-
-/**
- * Tracks whether the viewport is at desktop width so the tafsir view can render
- * a centered Dialog on desktop and a bottom Sheet on mobile. Presentation-only.
- */
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const query = window.matchMedia('(min-width: 768px)')
-    const update = () => setIsDesktop(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-
-  return isDesktop
 }
 
 export function TafsirView({
@@ -126,7 +106,7 @@ export function TafsirView({
 
   // Shared inner body used by both the desktop Dialog and mobile Sheet
   const body = (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 md:px-0 md:pb-0">
       {/* Tafsir Selector */}
       <div className="space-y-2">
         <SelectionSheet
@@ -155,7 +135,7 @@ export function TafsirView({
       </div>
 
       {/* Tafsir Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-grouped border border-border-subtle bg-surface-grouped p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-grouped border border-border-subtle bg-surface-grouped p-4">
         {contentLoading ? (
           <div className="flex items-center justify-center py-12">
             <p className="text-muted-foreground">Loading tafsir...</p>
@@ -174,7 +154,7 @@ export function TafsirView({
           </div>
         ) : tafsirContent ? (
           <div
-            className="prose prose-sm dark:prose-invert max-w-none"
+            className="tafsir-content text-sm"
             dangerouslySetInnerHTML={{ __html: tafsirContent.text }}
           />
         ) : (
@@ -185,7 +165,7 @@ export function TafsirView({
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 
   // Desktop: centered Dialog
@@ -210,7 +190,7 @@ export function TafsirView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="max-h-[85vh] overflow-hidden flex flex-col"
+        className="max-h-[85dvh] overflow-hidden flex flex-col"
       >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>

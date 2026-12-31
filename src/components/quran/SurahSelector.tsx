@@ -5,8 +5,18 @@ import { Input } from '@/components/ui/input'
 import { Search } from 'lucide-react'
 import { SurahList } from './SurahList'
 
-export function SurahSelector() {
-  const [searchQuery, setSearchQuery] = useState('')
+interface SurahSelectorProps {
+  initialQuery?: string
+  /** Mirrors the search into the URL. */
+  onQueryChange?: (query: string) => void
+}
+
+export function SurahSelector({ initialQuery = '', onQueryChange }: SurahSelectorProps) {
+  const [searchQuery, setQuery] = useState(initialQuery)
+  const setSearchQuery = (value: string) => {
+    setQuery(value)
+    onQueryChange?.(value)
+  }
 
   return (
     <div className="space-y-4">
@@ -27,7 +37,7 @@ export function SurahSelector() {
       </div>
 
       {/* Surah Display */}
-      <SurahList searchQuery={searchQuery} />
+      <SurahList searchQuery={searchQuery} onClearSearch={() => setSearchQuery('')} />
     </div>
   )
 }

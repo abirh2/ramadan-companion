@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFullSurah } from '@/hooks/useFullSurah'
 import { useQuranBookmarks } from '@/hooks/useQuranBookmarks'
 import { useQuranBrowserFavorites } from '@/hooks/useQuranBrowserFavorites'
@@ -62,7 +62,8 @@ function resolveDeepLinkAyah(
 }
 
 export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahReaderProps) {
-  const { surahData, loading, error, translation, setTranslation } = useFullSurah(surahNumber)
+  const { surahData, refreshing, error, translation, setTranslation, refetch } =
+    useFullSurah(surahNumber)
   const { getBookmark, saveBookmark, deleteBookmark } = useQuranBookmarks()
   const { isFavorited, addFavorite, removeFavorite } = useQuranBrowserFavorites()
   const ayahRefs = useRef<{ [key: number]: HTMLDivElement | null }>({})
@@ -85,22 +86,35 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
     setActiveAyah(initialAyah)
   }, [initialAyah])
 
-  // Scroll the active ayah into view within 1000ms. Reduced-motion is honored:
-  // the scroll behavior falls back to 'auto' (no animation) when the user
-  // prefers reduced motion.
+  // Bumped on every go-to so jumping to the same ayah again scrolls again.
+  const [jumpKey, setJumpKey] = useState(0)
+  const goToAyah = useCallback((ayah: number) => {
+    setActiveAyah(ayah)
+    setJumpKey((k) => k + 1)
+  }, [])
+
+  // Scroll the active ayah to just below the header, then fade the highlight.
+  // Reduced-motion is honored: the scroll behavior falls back to 'auto'.
   useEffect(() => {
     if (!surahData || !activeAyah) return
-
-    if (ayahRefs.current[activeAyah]) {
-      const timer = setTimeout(() => {
-        ayahRefs.current[activeAyah]?.scrollIntoView({
-          behavior: scrollBehavior(),
-          block: 'center',
-        })
-      }, 300)
-      return () => clearTimeout(timer)
+    const el = ayahRefs.current[activeAyah]
+    if (!el) return
+    const scrollTimer = setTimeout(() => {
+      el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    }, 300)
+    const fadeTimer = setTimeout(() => setActiveAyah(null), 4300)
+    return () => {
+      clearTimeout(scrollTimer)
+      clearTimeout(fadeTimer)
     }
-  }, [surahData, activeAyah])
+  }, [surahData, activeAyah, jumpKey])
+
+  // Stable reader of the newest bookmarks, so memoized blocks never act on stale data.
+  const getBookmarkRef = useRef(getBookmark)
+  useEffect(() => {
+    getBookmarkRef.current = getBookmark
+  })
+  const getLatestBookmark = useCallback((n: number) => getBookmarkRef.current(n), [])
 
   // Get bookmark for current surah
   const bookmark = getBookmark(surahNumber)
@@ -125,12 +139,7 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
 
   // Handle Go to Bookmark button click
   const handleGoToBookmark = () => {
-    if (bookmark && ayahRefs.current[bookmark.ayah_number]) {
-      ayahRefs.current[bookmark.ayah_number]?.scrollIntoView({
-        behavior: scrollBehavior(),
-        block: 'center',
-      })
-    }
+    if (bookmark) goToAyah(bookmark.ayah_number)
   }
 
   // Handle scroll to top button click
@@ -141,24 +150,37 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
     })
   }
 
-  if (loading) {
-    return (
-      <div className="text-center py-12">
-        <p className="type-body text-text-secondary">Loading surah...</p>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-12">
-        <p className="type-body text-destructive">Error loading surah: {error}</p>
-      </div>
-    )
-  }
-
   if (!surahData) {
-    return null
+    // Header comes from static metadata, so the page has content before the fetch ends.
+    return (
+      <div className="space-y-6">
+        <ReaderHeader metadata={surahMetadata} />
+        {error ? (
+          <div className="space-y-3 py-8 text-center">
+            <p role="alert" className="type-body text-destructive">
+              Error loading surah: {error}
+            </p>
+            {typeof navigator !== 'undefined' && !navigator.onLine && (
+              <p className="type-caption text-text-secondary">You appear to be offline.</p>
+            )}
+            <Button type="button" variant="outline" className="min-h-11" onClick={refetch}>
+              Try again
+            </Button>
+          </div>
+        ) : (
+          <div role="status" aria-busy="true" className="space-y-8 py-4">
+            <p className="type-body text-text-secondary">Loading surah...</p>
+            {[0, 1, 2].map((i) => (
+              <div key={i} aria-hidden="true" className="space-y-3">
+                <div className="ml-auto h-8 w-4/5 rounded bg-surface-grouped motion-safe:animate-pulse" />
+                <div className="h-4 w-full rounded bg-surface-grouped motion-safe:animate-pulse" />
+                <div className="h-4 w-2/3 rounded bg-surface-grouped motion-safe:animate-pulse" />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -176,6 +198,7 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
         totalAyahs={totalAyahs}
         bookmark={bookmark}
         onGoToBookmark={handleGoToBookmark}
+        onGoToAyah={goToAyah}
       />
 
       {/* Deep-link out-of-range: opened at ayah 1, surface the valid range. */}
@@ -190,7 +213,13 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
       )}
 
       {/* Ayahs — reading canvas region (warm ivory / tinted midnight, never teal) */}
-      <div className="bg-canvas">
+      <p role="status" className={refreshing ? 'type-caption text-text-secondary' : 'sr-only'}>
+        {refreshing ? 'Updating translation…' : ''}
+      </p>
+      <div
+        className={refreshing ? 'bg-canvas opacity-60 transition-opacity' : 'bg-canvas transition-opacity'}
+        aria-busy={refreshing || undefined}
+      >
         {surahData.bismillah && (
           <p
             dir="rtl"
@@ -204,6 +233,7 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
         {surahData.ayahs.map((ayahPair, index) => (
           <div
             key={ayahPair.numberInSurah}
+            className="scroll-mt-[calc(var(--safe-area-top)+4.5rem)]"
             ref={(el) => {
               ayahRefs.current[ayahPair.numberInSurah] = el
             }}
@@ -213,10 +243,12 @@ export function SurahReader({ surahNumber, surahMetadata, ayahParam }: SurahRead
               surahNumber={surahNumber}
               surahName={surahMetadata.englishName}
               reciter={reciter}
+              translationId={translation}
               isFavorited={isFavorited}
               addFavorite={addFavorite}
               removeFavorite={removeFavorite}
               getBookmark={getBookmark}
+              getLatestBookmark={getLatestBookmark}
               saveBookmark={saveBookmark}
               deleteBookmark={deleteBookmark}
               isFirst={index === 0}

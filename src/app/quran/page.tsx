@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SurahSelector } from '@/components/quran/SurahSelector'
-import { JuzList } from '@/components/quran/JuzList'
+import { Suspense } from 'react'
+import { QuranBrowser } from '@/components/quran/QuranBrowser'
 
 export const metadata: Metadata = { title: 'Quran' }
 
@@ -12,20 +11,9 @@ export default function QuranBrowserPage() {
         <h1 className="type-page-title text-text-primary">Quran</h1>
       </div>
 
-      <Tabs defaultValue="surah" className="w-full">
-        <TabsList className="mx-auto mb-6 grid w-full max-w-md grid-cols-2" aria-label="Quran browsing options">
-          <TabsTrigger value="surah">Surahs</TabsTrigger>
-          <TabsTrigger value="juz">Juz</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="surah" role="tabpanel">
-          <SurahSelector />
-        </TabsContent>
-
-        <TabsContent value="juz" role="tabpanel">
-          <JuzList />
-        </TabsContent>
-      </Tabs>
+      <Suspense>
+        <QuranBrowser />
+      </Suspense>
     </div>
   )
 }

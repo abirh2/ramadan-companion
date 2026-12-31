@@ -25,9 +25,16 @@ import {
   MoreHorizontal,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useIsDesktop } from '@/hooks/useIsDesktop'
 import { AyahAudioPlayer } from './AyahAudioPlayer'
 import { TafsirView } from './TafsirView'
-import type { QuranReciterId, QuranFavoriteData, BookmarkData } from '@/types/quran.types'
+import { QURAN_TRANSLATIONS } from '@/types/quran.types'
+import type {
+  QuranReciterId,
+  QuranTranslationId,
+  QuranFavoriteData,
+  BookmarkData,
+} from '@/types/quran.types'
 
 interface AyahActionsProps {
   surahNumber: number
@@ -36,35 +43,16 @@ interface AyahActionsProps {
   globalNumber: number
   arabicText: string
   translationText: string
+  /** Translation the text came from. Saved with favorites and added to copy/share. */
+  translationId?: QuranTranslationId
   reciter: QuranReciterId
   isFavorited: (ayahNumber: number) => boolean
   addFavorite: (data: QuranFavoriteData) => Promise<boolean>
   removeFavorite: (ayahNumber: number) => Promise<boolean>
   getBookmark: (surahNumber: number) => BookmarkData | undefined
+  getLatestBookmark?: (surahNumber: number) => BookmarkData | undefined
   saveBookmark: (surahNumber: number, ayahNumber: number) => Promise<boolean>
   deleteBookmark: (surahNumber: number) => Promise<boolean>
-}
-
-/**
- * Tracks whether the viewport is at desktop width so the overflow "More" control
- * can open a dropdown-menu on desktop and a bottom Sheet on mobile.
- * Presentation-only; mirrors the pattern used by TafsirView.
- */
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const query = window.matchMedia('(min-width: 768px)')
-    const update = () => setIsDesktop(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-
-  return isDesktop
 }
 
 // Shared visual treatment for every control in the action group: a ghost icon
@@ -79,18 +67,32 @@ export function AyahActionBar({
   globalNumber,
   arabicText,
   translationText,
+  translationId = 'en.asad',
   reciter,
   isFavorited,
   addFavorite,
   removeFavorite,
   getBookmark,
+  getLatestBookmark,
   saveBookmark,
   deleteBookmark,
 }: AyahActionsProps) {
   const [copied, setCopied] = useState(false)
   const [tafsirOpen, setTafsirOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null)
   const isDesktop = useIsDesktop()
+
+  // Notices clear themselves after 5s.
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  const showNotice = (text: string, undo?: () => void) => setNotice({ text, undo })
+  const translatorName =
+    QURAN_TRANSLATIONS.find((t) => t.id === translationId)?.name ?? translationId
 
   const isFav = isFavorited(globalNumber)
 
@@ -123,7 +125,7 @@ export function AyahActionBar({
         surahName,
         arabicText,
         translationText,
-        translationId: 'en.asad', // TODO: Get from context
+        translationId,
       })
     }
   }
@@ -133,15 +135,22 @@ export function AyahActionBar({
       // Remove bookmark if clicking on the currently bookmarked ayah
       await deleteBookmark(surahNumber)
     } else {
-      // Save new bookmark (overwrites any previous bookmark in this surah)
-      await saveBookmark(surahNumber, ayahNumber)
+      // One bookmark per surah: tell the reader when it replaces an older one.
+      const previous = (getLatestBookmark ?? getBookmark)(surahNumber)?.ayah_number
+      const saved = await saveBookmark(surahNumber, ayahNumber)
+      if (saved && previous) {
+        showNotice(`Bookmark moved from ayah ${previous} to ${ayahNumber}.`, () => {
+          setNotice(null)
+          void saveBookmark(surahNumber, previous)
+        })
+      }
     }
   }
 
   const handleShare = async () => {
     const shareData = {
       title: `Quran ${surahNumber}:${ayahNumber}`,
-      text: `${arabicText}\n\n${translationText}`,
+      text: `${arabicText}\n\n${translationText}\n\nTranslation: ${translatorName}`,
       url: `${window.location.origin}/quran/${surahNumber}?ayah=${ayahNumber}`,
     }
 
@@ -153,8 +162,13 @@ export function AyahActionBar({
       }
     } else {
       // Fallback: copy link
-      await navigator.clipboard.writeText(shareData.url)
-      alert('Link copied to clipboard!')
+      try {
+        await navigator.clipboard.writeText(shareData.url)
+        showNotice('Link copied.')
+      } catch (err) {
+        console.error('Copy link failed:', err)
+        showNotice('Copy failed. Select the text and copy it by hand.')
+      }
     }
   }
 
@@ -163,7 +177,6 @@ export function AyahActionBar({
   // --- Accessible labels; toggle actions reflect their current state ---
   const favoriteLabel = isFav ? 'Favorited' : 'Favorite'
   const copyLabel = copied ? 'Copied' : 'Copy ayah'
-  const bookmarkLabel = isBookmarked ? 'Bookmarked' : 'Bookmark'
   const tafsirLabel = 'Read tafsir'
   const shareLabel = 'Share ayah'
 
@@ -174,14 +187,13 @@ export function AyahActionBar({
       variant="ghost"
       onClick={handleBookmark}
       className={cn(targetClasses, 'gap-2 px-3', isBookmarked && 'text-primary')}
-      aria-label={bookmarkLabel}
       aria-pressed={isBookmarked}
     >
       <Bookmark
         className={cn('h-4 w-4 transition-transform duration-150', isBookmarked && 'scale-105 fill-current motion-reduce:scale-100')}
         aria-hidden="true"
       />
-      <span aria-hidden="true">{isBookmarked ? 'Saved' : 'Save'}</span>
+      <span>{isBookmarked ? 'Saved' : 'Save'}</span>
     </Button>
   )
   // Overflow actions. `keepOpen` keeps the menu up so toggle feedback (Favorited, Copied) stays visible.
@@ -192,7 +204,8 @@ export function AyahActionBar({
     { key: 'share', Icon: Share2, label: shareLabel, run: handleShare, keepOpen: false, active: false },
   ]
   return (
-    <div className="flex items-center gap-1 border-t pt-4">
+    <div className="border-t pt-4">
+    <div className="flex items-center gap-1">
       <AyahAudioPlayer globalAyahNumber={globalNumber} reciter={reciter} showLabel />
       {bookmarkButton}
       {isDesktop ? (
@@ -276,6 +289,19 @@ export function AyahActionBar({
           ayahNumber={ayahNumber}
         />
       )}
+    </div>
+      <p role="status" aria-live="polite" className={notice ? 'mt-2 flex items-center gap-3 type-caption text-text-secondary' : 'sr-only'}>
+        {notice?.text}
+        {notice?.undo && (
+          <button
+            type="button"
+            onClick={notice.undo}
+            className="min-h-11 px-2 font-semibold text-primary underline"
+          >
+            Undo
+          </button>
+        )}
+      </p>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, ChevronRight } from 'lucide-react'
 import type { JuzData, SurahMetadata } from '@/lib/quranData'
 import type { BookmarkData } from '@/types/quran.types'
 
@@ -30,7 +30,7 @@ export function JuzRow({ juz, startSurah, endSurah, bookmark }: JuzRowProps) {
   return (
     <Link
       href={`/quran/${juz.startSurah}?ayah=${juz.startAyah}`}
-      className="flex min-h-touch touch-manipulation items-center gap-4 px-4 py-3 transition-[background-color,transform] duration-150 hover:bg-surface-grouped active:scale-[0.99] active:bg-teal-muted motion-reduce:active:scale-100 focus-visible:relative focus-visible:z-10 focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-touch touch-manipulation items-center gap-3 px-4 py-3 transition-[background-color,transform] duration-150 hover:bg-surface-grouped active:scale-[0.99] active:bg-teal-muted motion-reduce:active:scale-100 focus-visible:relative focus-visible:z-10 focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Leading quiet Juz number */}
       <span className="type-eyebrow shrink-0 tabular-nums text-text-tertiary">
@@ -38,7 +38,7 @@ export function JuzRow({ juz, startSurah, endSurah, bookmark }: JuzRowProps) {
       </span>
 
       {/* Start / end surah range */}
-      <span className="type-body-secondary min-w-0 flex-1 truncate text-text-secondary">
+      <span className="type-body-secondary min-w-0 flex-1 text-text-secondary">
         {startSurah?.englishName} ({juz.startSurah}:{juz.startAyah})
         {' \u2013 '}
         {endSurah?.englishName} ({juz.endSurah}:{juz.endAyah})
@@ -51,6 +51,7 @@ export function JuzRow({ juz, startSurah, endSurah, bookmark }: JuzRowProps) {
           aria-label="Bookmarked"
         />
       )}
+      <ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary" aria-hidden="true" />
     </Link>
   )
 }
