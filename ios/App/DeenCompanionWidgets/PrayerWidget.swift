@@ -252,7 +252,7 @@ struct PrayerSmallView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("DEEN COMPANION")
+            Text("NEXT PRAYER")
                 .font(.caption2.weight(.semibold))
                 .tracking(0.4)
                 .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))

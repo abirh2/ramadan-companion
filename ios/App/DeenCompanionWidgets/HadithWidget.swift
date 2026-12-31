@@ -8,6 +8,8 @@ struct HadithEntry: TimelineEntry {
     let arabic: String
     let translation: String
     let source: String
+    var grade: String = ""
+    var isPlaceholder: Bool = false
 }
 
 // MARK: - Timeline Provider
@@ -69,7 +71,7 @@ struct HadithMediumView: View {
                         .tracking(0.5)
                 }
                 Spacer()
-                PillBadge(text: "Sahih")
+                if !entry.grade.isEmpty { PillBadge(text: entry.grade) }
             }
 
             Spacer(minLength: 6)
@@ -113,7 +115,7 @@ struct HadithLargeView: View {
                         .tracking(0.5)
                 }
                 Spacer()
-                PillBadge(text: "Sahih")
+                if !entry.grade.isEmpty { PillBadge(text: entry.grade) }
             }
 
             Rectangle()
@@ -163,11 +165,15 @@ struct HadithWidgetEntryView: View {
 
     var body: some View {
         Group {
+            if entry.isPlaceholder {
+                WidgetEmptyState(title: "Today's hadith is not loaded", message: "Open Deen Companion once.")
+            } else {
             switch family {
             case .systemLarge:
                 HadithLargeView(entry: entry)
             default:
                 HadithMediumView(entry: entry)
+            }
             }
         }
         .widgetURL(URL(string: "com.deencompanion.app:///hadith"))

@@ -61,6 +61,9 @@ object WidgetPrefs {
     fun hadithSource(context: Context): String =
         prefs(context).getString("widget_hadith_source", "") ?: ""
 
+    fun hadithGrade(context: Context): String =
+        prefs(context).getString("widget_hadith_grade", "") ?: ""
+
     // --- Zikr ---
     fun zikrArabic(context: Context): String =
         prefs(context).getString("widget_zikr_arabic", "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0671\u0644\u0644\u0651\u064E\u0670\u0647\u0650") ?: "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0671\u0644\u0644\u0651\u064E\u0670\u0647\u0650"

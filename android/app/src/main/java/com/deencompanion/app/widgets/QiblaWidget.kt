@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
 import com.deencompanion.app.R
@@ -25,18 +27,19 @@ class QiblaWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val direction = WidgetPrefs.qiblaDirection(context).ifEmpty { "--" }
+            val direction = WidgetPrefs.qiblaDirection(context)
+            val hasBearing = direction.isNotEmpty()
             val compass = WidgetPrefs.qiblaCompass(context)
-            val city = WidgetPrefs.qiblaCity(context)
+            val city = if (hasBearing) WidgetPrefs.qiblaCity(context) else "Allow location in the app to see Qibla."
 
             val views = RemoteViews(context.packageName, R.layout.widget_qibla)
-            views.setTextViewText(R.id.widget_qibla_degrees, "${direction}\u00B0")
+            views.setTextViewText(R.id.widget_qibla_degrees, if (hasBearing) "${direction}\u00B0" else "")
+            views.setViewVisibility(R.id.widget_qibla_degrees, if (hasBearing) View.VISIBLE else View.GONE)
             views.setTextViewText(R.id.widget_qibla_compass, compass)
             views.setTextViewText(R.id.widget_qibla_city, city)
 
-            val tapIntent = Intent(context, MainActivity::class.java).apply {
+            val tapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///times"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", "/times")
             }
             val pendingIntent = PendingIntent.getActivity(
                 context, widgetId + 700, tapIntent,

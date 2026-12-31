@@ -26,6 +26,7 @@ enum SharedDefaults {
     static var hadithArabic: String { store?.string(forKey: "widget_hadith_arabic") ?? "" }
     static var hadithTranslation: String { store?.string(forKey: "widget_hadith_translation") ?? "" }
     static var hadithSource: String { store?.string(forKey: "widget_hadith_source") ?? "" }
+    static var hadithGrade: String { store?.string(forKey: "widget_hadith_grade") ?? "" }
 
     // MARK: - Zikr Widget
 

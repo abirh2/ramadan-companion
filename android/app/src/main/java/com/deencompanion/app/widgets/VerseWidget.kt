@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
 import com.deencompanion.app.R
@@ -26,21 +28,21 @@ class VerseWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val arabic = WidgetPrefs.verseArabic(context).ifEmpty {
-                "Open the app to load today's verse."
+            val arabic = WidgetPrefs.verseArabic(context)
+            val translation = WidgetPrefs.verseTranslation(context).ifEmpty {
+                "Today's ayah is not loaded. Open Deen Companion once."
             }
-            val translation = WidgetPrefs.verseTranslation(context)
             val source = WidgetPrefs.verseSource(context)
 
             val views = RemoteViews(context.packageName, R.layout.widget_verse)
             views.setTextViewText(R.id.widget_verse_label, "Ayah of the Day")
             views.setTextViewText(R.id.widget_verse_arabic, arabic)
+            views.setViewVisibility(R.id.widget_verse_arabic, if (arabic.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_verse_translation, translation)
             views.setTextViewText(R.id.widget_verse_source, source)
 
-            val tapIntent = Intent(context, MainActivity::class.java).apply {
+            val tapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///quran"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", "/quran")
             }
             val pendingIntent = PendingIntent.getActivity(
                 context, widgetId + 100, tapIntent,

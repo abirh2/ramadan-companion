@@ -31,7 +31,7 @@ struct QiblaProvider: TimelineProvider {
     private func currentEntry() -> QiblaEntry {
         let direction = SharedDefaults.qiblaDirection
         if direction.isEmpty {
-            return QiblaEntry(date: Date(), direction: "--", compass: "", city: "Open app")
+            return QiblaEntry(date: Date(), direction: "", compass: "", city: "")
         }
         return QiblaEntry(
             date: Date(),
@@ -137,8 +137,15 @@ struct QiblaWidgetEntryView: View {
     let entry: QiblaEntry
 
     var body: some View {
-        QiblaSmallView(entry: entry)
-            .widgetURL(URL(string: "com.deencompanion.app:///times"))
+        Group {
+            // No bearing yet: an arrow pointing up would read as "Qibla is north".
+            if Double(entry.direction) == nil {
+                WidgetEmptyState(title: "No Qibla yet", message: "Allow location in the app to see Qibla.")
+            } else {
+                QiblaSmallView(entry: entry)
+            }
+        }
+        .widgetURL(URL(string: "com.deencompanion.app:///times"))
     }
 }
 

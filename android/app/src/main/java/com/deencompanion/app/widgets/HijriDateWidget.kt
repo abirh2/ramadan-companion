@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
@@ -100,9 +101,8 @@ class HijriDateWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_hijri_gregorian, gregorianDate)
             views.setTextViewText(R.id.widget_hijri_weekday, weekday)
 
-            val tapIntent = Intent(context, MainActivity::class.java).apply {
+            val tapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///calendar"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", "/calendar")
             }
             val pendingIntent = PendingIntent.getActivity(
                 context, widgetId + 500, tapIntent,

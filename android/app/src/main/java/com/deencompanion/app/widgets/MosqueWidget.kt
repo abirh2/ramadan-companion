@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
 import com.deencompanion.app.R
@@ -25,18 +26,19 @@ class MosqueWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
-            val name = WidgetPrefs.mosqueName(context).ifEmpty { "Open app" }
+            val name = WidgetPrefs.mosqueName(context).ifEmpty { "No mosque yet" }
             val distance = WidgetPrefs.mosqueDistance(context)
-            val address = WidgetPrefs.mosqueAddress(context)
+            val address = WidgetPrefs.mosqueAddress(context).ifEmpty {
+                if (distance.isEmpty()) "Allow location in the app to find mosques near you" else ""
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_mosque)
             views.setTextViewText(R.id.widget_mosque_name, name)
             views.setTextViewText(R.id.widget_mosque_distance, distance)
             views.setTextViewText(R.id.widget_mosque_address, address)
 
-            val tapIntent = Intent(context, MainActivity::class.java).apply {
+            val tapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///places/mosques"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", "/places/mosques")
             }
             val pendingIntent = PendingIntent.getActivity(
                 context, widgetId + 800, tapIntent,

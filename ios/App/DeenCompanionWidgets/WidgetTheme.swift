@@ -131,3 +131,25 @@ struct WidgetHeader: View {
         }
     }
 }
+
+// MARK: - Empty State
+
+/// Neutral card for widgets with no data yet. Plain help text, never styled as scripture.
+struct WidgetEmptyState: View {
+    let title: String
+    let message: String
+    @Environment(\.colorScheme) var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(WidgetTheme.primaryText(for: colorScheme))
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}

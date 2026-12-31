@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.RemoteViews
 import com.deencompanion.app.MainActivity
 import com.deencompanion.app.R
@@ -53,9 +54,8 @@ class ZikrWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_zikr_tap_btn, incrementPending)
 
             // Tap on the rest of the widget → open app to /zikr
-            val appIntent = Intent(context, MainActivity::class.java).apply {
+            val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse("com.deencompanion.lite:///zikr"), context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", "/zikr")
             }
             val appPending = PendingIntent.getActivity(
                 context,

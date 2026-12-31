@@ -122,6 +122,7 @@ export function useHadithOfTheDay(): UseHadithOfTheDayResult {
           arabic: data.hadithArabic ?? '',
           translation: data.hadithEnglish ?? '',
           source: sourceLabel,
+          grade: data.status ?? '',
           updatedAt: new Date().toISOString(),
         }).catch(() => {/* non-critical */})
       }

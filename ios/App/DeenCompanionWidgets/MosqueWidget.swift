@@ -31,7 +31,7 @@ struct MosqueProvider: TimelineProvider {
     private func currentEntry() -> MosqueEntry {
         let name = SharedDefaults.mosqueName
         if name.isEmpty {
-            return MosqueEntry(date: Date(), name: "Open app", distance: "", address: "Find nearby mosques")
+            return MosqueEntry(date: Date(), name: "No mosque yet", distance: "", address: "Allow location in the app to find mosques near you")
         }
         return MosqueEntry(
             date: Date(),
@@ -88,6 +88,11 @@ struct MosqueSmallView: View {
                 Text(entry.distance)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(WidgetTheme.accent(for: colorScheme))
+            } else if !entry.address.isEmpty {
+                Text(entry.address)
+                    .font(.caption2)
+                    .foregroundStyle(WidgetTheme.secondaryText(for: colorScheme))
+                    .lineLimit(3)
             }
         }
         .padding(14)

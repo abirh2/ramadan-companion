@@ -43,6 +43,8 @@ export interface HadithWidgetData {
   translation: string
   /** Attribution line, e.g. "Sahih Muslim 123" */
   source: string
+  /** Grade from the source, e.g. "Hasan". Empty hides the badge. */
+  grade?: string
   /** ISO timestamp of last update */
   updatedAt: string
 }
@@ -213,6 +215,7 @@ export async function updateHadithWidget(data: HadithWidgetData): Promise<void> 
       widget_hadith_arabic: truncateForWidget(data.arabic, WIDGET_ARABIC_MAX),
       widget_hadith_translation: truncateForWidget(data.translation, WIDGET_TRANSLATION_MAX),
       widget_hadith_source: data.source,
+      widget_hadith_grade: data.grade ?? '',
       widget_hadith_update: data.updatedAt,
     })
   } catch (err) {

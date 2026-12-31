@@ -8,6 +8,7 @@ struct VerseEntry: TimelineEntry {
     let arabic: String
     let translation: String
     let source: String
+    var isPlaceholder: Bool = false
 }
 
 // MARK: - Timeline Provider
@@ -38,12 +39,7 @@ struct VerseProvider: TimelineProvider {
         let source = SharedDefaults.verseSource
 
         if arabic.isEmpty {
-            return VerseEntry(
-                date: Date(),
-                arabic: "\u{0628}\u{0650}\u{0633}\u{0652}\u{0645}\u{0650} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0670}\u{0647}\u{0650} \u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{0652}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650} \u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{0650}\u{064A}\u{0645}\u{0650}",
-                translation: "Open the app to load today's verse.",
-                source: ""
-            )
+            return VerseEntry(date: Date(), arabic: "", translation: "", source: "", isPlaceholder: true)
         }
         return VerseEntry(date: Date(), arabic: arabic, translation: translation, source: source)
     }
@@ -153,12 +149,11 @@ struct VerseWidgetEntryView: View {
 
     var body: some View {
         Group {
-            switch family {
-            case .systemMedium:
-                VerseMediumView(entry: entry)
-            case .systemLarge:
+            if entry.isPlaceholder {
+                WidgetEmptyState(title: "Today's ayah is not loaded", message: "Open Deen Companion once.")
+            } else if family == .systemLarge {
                 VerseLargeView(entry: entry)
-            default:
+            } else {
                 VerseMediumView(entry: entry)
             }
         }

@@ -197,6 +197,7 @@ struct HijriWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
 
     var body: some View {
+        Group {
         switch family {
         case .systemSmall:
             HijriSmallView(entry: entry)
@@ -211,6 +212,8 @@ struct HijriWidgetEntryView: View {
         default:
             HijriSmallView(entry: entry)
         }
+        }
+        .widgetURL(URL(string: "com.deencompanion.app:///calendar"))
     }
 }
 

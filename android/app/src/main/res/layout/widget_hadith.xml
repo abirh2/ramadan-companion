@@ -27,7 +27,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SAHIH"
+            android:id="@+id/widget_hadith_grade"
+            android:visibility="gone"
+            android:contentDescription="Hadith grade"
             android:textSize="12sp"
             android:textColor="@color/widget_accent"
             android:textStyle="bold"
@@ -58,7 +60,6 @@
         android:id="@+id/widget_hadith_translation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Open the app to load today's hadith."
         android:textSize="13sp"
         android:textColor="@color/widget_text"
         android:maxLines="4"
