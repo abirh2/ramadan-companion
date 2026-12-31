@@ -40,7 +40,12 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
   )
   const startDay = view === 'islamic' ? (firstDate.getDay() + 1) % 7 : firstDate.getDay()
   const weekdays = view === 'islamic' ? ISLAMIC_WEEKDAYS : GREGORIAN_WEEKDAYS
-  const paddedDates: (CalendarDate | null)[] = [...Array(startDay).fill(null), ...dates]
+  const used = startDay + dates.length
+  const paddedDates: (CalendarDate | null)[] = [
+    ...Array(startDay).fill(null),
+    ...dates,
+    ...Array((7 - (used % 7)) % 7).fill(null), // fill the last row so no border colour shows
+  ]
 
   return (
     <div className="w-full" data-calendar-view={view}>
@@ -90,7 +95,7 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
                 {primaryDay}
               </span>
               <span className={cn(
-                'mt-1 max-w-full truncate type-caption font-medium leading-tight text-text-tertiary',
+                'mt-1 max-w-full truncate type-caption font-medium leading-tight text-text-secondary',
                 date.isSelected && 'text-white/75 dark:text-surface-feature-foreground/75'
               )}>
                 {secondaryDate}
@@ -101,16 +106,13 @@ export function CalendarGrid({ dates, onDateSelect, view }: CalendarGridProps) {
                   date.isSelected && 'bg-white'
                 )} aria-hidden="true" />
               )}
-              <span className="sr-only">
-                {date.isToday ? ' Today.' : ''}
-                {date.isSelected ? ' Selected.' : ''}
-              </span>
             </button>
           )
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 type-caption text-text-tertiary" aria-label="Calendar legend">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 type-caption text-text-tertiary" role="group" aria-label="Calendar legend">
+        <span>{view === 'gregorian' ? 'Small number: Hijri day' : 'Small: Gregorian date'}</span>
         <span className="inline-flex items-center gap-2"><span className="h-0.5 w-3 bg-teal" aria-hidden="true" />Today</span>
         <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />Islamic event</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-0.5 bg-gold" aria-hidden="true" />New Hijri month</span>

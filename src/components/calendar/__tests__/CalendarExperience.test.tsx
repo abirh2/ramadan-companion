@@ -70,6 +70,11 @@ describe('Calendar experience', () => {
     expect(screen.queryByText(/Rabīʿ/)).not.toBeInTheDocument()
     expect(container.querySelector('.bg-gold.w-0\\.5')).toBeInTheDocument()
   })
+  it('pads the last grid row so no border colour shows', () => {
+    const { container } = render(<GregorianCalendar dates={dates} onDateSelect={jest.fn()} />)
+    // Thursday start: 4 leading blanks + 1 date + 2 trailing blanks = 7 cells
+    expect(container.querySelectorAll('[aria-hidden="true"].min-h-16')).toHaveLength(6)
+  })
   it('renders today as one compact Gregorian and Hijri line', () => {
     render(<TodayHeader date={dates[0]} />)
 

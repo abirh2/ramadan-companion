@@ -53,17 +53,18 @@ export function UpcomingEvents({ events, loading, error }: UpcomingEventsProps) 
           {importantEvents.map((event) => {
             const approaching = event.isActive || (event.daysUntil >= 0 && event.daysUntil <= 30)
             return (
-              <li key={event.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(9rem,auto)_auto]">
+              <li key={event.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    {approaching && <span className="size-1.5 shrink-0 rounded-full bg-gold" aria-label="Approaching soon" />}
+                    {approaching && <span className="size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />}
                     <p className="truncate text-sm font-semibold text-text-primary">{event.name}</p>
                   </div>
-                  <p className="mt-0.5 truncate font-arabic text-sm text-text-tertiary" lang="ar" dir="rtl">{event.arabicName}</p>
+                  <p className="mt-0.5 type-caption text-text-secondary">{formatEventDate(event.startDate)}</p>
+                  <p className="truncate font-arabic text-xl leading-[1.9] text-text-secondary" lang="ar" dir="rtl">{event.arabicName}</p>
                 </div>
-                <p className="col-start-1 row-start-2 mt-0.5 type-caption text-text-tertiary sm:col-start-2 sm:row-start-1 sm:mt-0 sm:text-text-secondary">{formatEventDate(event.startDate)}</p>
                 <div className="text-right">
                   <p className={approaching ? 'text-sm font-semibold tabular-nums text-gold' : 'text-sm font-medium tabular-nums text-text-secondary'}>
+                    {approaching && !event.isActive && <span className="sr-only">Soon: </span>}
                     {formatCountdown(event)}
                   </p>
                 </div>

@@ -9,7 +9,7 @@ import { CalendarSidebar } from '@/components/calendar/CalendarSidebar'
 import { TodayHeader } from '@/components/calendar/TodayHeader'
 import { UpcomingEvents } from '@/components/calendar/UpcomingEvents'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
 import { FeedbackButton } from '@/components/FeedbackButton'
 import { BackLink } from '@/components/BackLink'
 import { DateDetails } from '@/components/calendar/DateDetails'
@@ -57,7 +57,7 @@ export default function CalendarPage() {
         <h1 className="mt-2 type-page-title text-text-primary">Islamic Calendar</h1>
       </header>
 
-      <div className="mt-5">
+      <div className="mt-2">
         <TodayHeader date={todayDate} error={error} />
       </div>
 
@@ -76,16 +76,9 @@ export default function CalendarPage() {
             />
           </div>
 
-          {loading && (
-            <div className="flex h-96 items-center justify-center" role="status">
-              <Loader2 className="size-7 animate-spin text-teal" aria-hidden="true" />
-              <span className="sr-only">Loading calendar...</span>
-            </div>
-          )}
-
-          {error && (
+          {error ? (
             <div
-              className="flex h-96 items-center justify-center rounded-grouped bg-surface-grouped px-5 text-center"
+              className="mt-5 flex h-96 items-center justify-center rounded-grouped bg-surface-grouped px-5 text-center"
               role="alert"
               aria-live="polite"
             >
@@ -96,30 +89,38 @@ export default function CalendarPage() {
                 <p className="mt-1 type-caption text-text-secondary">{error}</p>
               </div>
             </div>
-          )}
-
-          {!loading && !error && (
-            <div className="mt-5 sm:mt-5">
-              {view === 'gregorian' ? (
+          ) : (
+            <div className={`mt-5 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+              {calendarDates.length === 0 ? (
+                <div role="status" className="grid grid-cols-7 gap-px overflow-hidden rounded-grouped bg-border-subtle">
+                  <span className="sr-only">Loading calendar...</span>
+                  {Array.from({ length: 35 }, (_, i) => (
+                    <div key={i} className="min-h-16 animate-pulse bg-surface-primary sm:min-h-20" aria-hidden="true" />
+                  ))}
+                </div>
+              ) : view === 'gregorian' ? (
                 <GregorianCalendar dates={calendarDates} onDateSelect={handleSelect} />
               ) : (
                 <IslamicCalendar dates={calendarDates} onDateSelect={handleSelect} />
               )}
             </div>
           )}
+
+          <p className="mt-4 type-caption text-text-secondary">
+            Hijri dates are calculated by the AlAdhan service, not by moon sighting. Local sighting can differ by one day.{' '}
+            <Link href="/about" className="text-teal underline underline-offset-2">Sources</Link>
+          </p>
         </section>
 
-        {!loading && !error && (
-          <CalendarSidebar
-            selectedDate={selectedDate}
-            schoolFilters={schoolFilters}
-            onSchoolFiltersChange={setSchoolFilters}
-          />
-        )}
+        <CalendarSidebar
+          selectedDate={selectedDate}
+          schoolFilters={schoolFilters}
+          onSchoolFiltersChange={setSchoolFilters}
+        />
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="overflow-y-auto p-4 lg:hidden" aria-describedby={undefined}>
+        <SheetContent side="bottom" className="overflow-y-auto p-0 lg:hidden" aria-describedby={undefined}>
           <DateDetails date={selectedDate} inSheet />
         </SheetContent>
       </Sheet>

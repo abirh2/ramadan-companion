@@ -40,7 +40,7 @@ export function CalendarControls({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4">
-        <div className="inline-grid grid-cols-2 rounded-control bg-surface-grouped p-1" aria-label="Calendar system">
+        <div className="inline-grid grid-cols-2 rounded-control bg-surface-grouped p-1" role="group" aria-label="Calendar system">
           <Button
             variant="ghost"
             size="sm"
@@ -76,10 +76,10 @@ export function CalendarControls({
         </Button>
 
         <div className="min-w-0 text-center">
-          <h2 className="truncate text-lg font-semibold tracking-[-0.015em] text-text-primary sm:text-xl">
+          <h2 aria-live="polite" className="truncate text-lg font-semibold tracking-[-0.015em] text-text-primary sm:text-xl">
             {getMonthName()} {currentYear}
           </h2>
-          {secondaryLabel && <p className="mt-0.5 text-balance type-caption text-text-tertiary">{secondaryLabel}</p>}
+          <p className="mt-0.5 min-h-[2.25rem] text-balance type-caption text-text-tertiary">{secondaryLabel}</p>
         </div>
 
         <Button

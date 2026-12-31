@@ -8,13 +8,18 @@ interface DateDetailsProps {
   inSheet?: boolean
 }
 
+// In a sheet the content is flat (no nested card) and the title row clears the sheet's close button.
 export function DateDetails({ date, inSheet }: DateDetailsProps) {
+  const sectionClass = inSheet ? 'px-4 pb-5' : 'rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5'
+  const headerClass = inSheet ? 'flex min-h-11 items-center justify-between gap-3 border-b border-border-subtle pr-12' : 'flex items-center justify-between gap-3'
   const Title = inSheet ? SheetTitle : 'h2'
   const titleId = inSheet ? undefined : 'date-details-title'
   if (!date) {
     return (
-      <section aria-labelledby={titleId} className={`rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5${inSheet ? ' pt-12' : ''}`}>
-        <Title id={titleId} className="text-base font-semibold text-text-primary">Date details</Title>
+      <section aria-labelledby={titleId} className={sectionClass}>
+        <div className={headerClass}>
+          <Title id={titleId} className="text-base font-semibold text-text-primary">Date details</Title>
+        </div>
         <p className="mt-2 type-body-secondary text-text-secondary">Select a date to see its Gregorian and Hijri details.</p>
       </section>
     )
@@ -30,8 +35,8 @@ export function DateDetails({ date, inSheet }: DateDetailsProps) {
   }
 
   return (
-    <section aria-labelledby={titleId} className={`rounded-grouped bg-surface-grouped px-4 py-5 sm:px-5${inSheet ? ' pt-12' : ''}`}>
-      <div className="flex items-center justify-between gap-3">
+    <section aria-labelledby={titleId} className={sectionClass}>
+      <div className={headerClass}>
         <Title id={titleId} className="text-base font-semibold text-text-primary">Date details</Title>
         {date.isToday && <span className="type-caption font-semibold text-teal">Today</span>}
       </div>

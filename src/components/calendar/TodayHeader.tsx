@@ -13,19 +13,16 @@ export function TodayHeader({ date, error }: TodayHeaderProps) {
     day: 'numeric',
   })
   return (
-    <section className="flex flex-wrap items-baseline gap-x-4 gap-y-1" aria-label="Today">
-      <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-text-primary sm:text-3xl">
-        {gregorianDate}
-      </h2>
+    <p className="flex min-h-6 flex-wrap items-baseline gap-x-2 type-body-secondary text-text-secondary" aria-label="Today">
+      <span className="font-semibold text-text-primary">{gregorianDate}</span>
       {date ? (
-        <p className="text-lg font-semibold leading-snug text-teal">
-          {date.hijri.day} {date.hijri.monthName} {date.hijri.year}
-        </p>
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{date.hijri.day} {date.hijri.monthName} {date.hijri.year}</span>
+        </>
       ) : (
-        <p className="type-body-secondary text-text-secondary" role="status">
-          {error ? 'Today’s Hijri date is unavailable' : 'Loading today’s Hijri date…'}
-        </p>
+        <span role="status">{error ? 'Hijri date unavailable' : 'Loading Hijri date…'}</span>
       )}
-    </section>
+    </p>
   )
 }
