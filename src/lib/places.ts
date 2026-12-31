@@ -463,3 +463,16 @@ export function formatOpeningHours(osmHours: string): string {
   return formatted
 }
 
+
+/** "middle_eastern;kebab" -> "Middle eastern, kebab". Empty when the data names no cuisine. */
+export function formatCuisine(cuisine?: string): string {
+  if (!cuisine) return ''
+  const label = cuisine.replaceAll('_', ' ').split(';').join(', ')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+/** OSM free-text tag value ("yes", "limited", "sunni_hanafi") to a readable label. */
+export function formatTagValue(value: string): string {
+  const label = value.replaceAll('_', ' ').replaceAll(';', ', ')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}

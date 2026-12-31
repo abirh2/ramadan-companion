@@ -9,6 +9,8 @@ import type { HalalFoodData } from '@/types/places.types'
 import { LocateFixed } from 'lucide-react'
 import {
   createTileLayer,
+  baseMapOptions,
+  addZoomControl,
   getZoomLevel,
   createPlaceIcon,
   createUserIcon,
@@ -49,9 +51,9 @@ export function FoodMap({
     const map = L.map(containerRef.current, {
       center: [userLocation.lat, userLocation.lng],
       zoom: getZoomLevel(searchRadiusMiles),
-      zoomControl: true,
-      attributionControl: true,
+      ...baseMapOptions(),
     })
+    addZoomControl(map)
 
     tileLayerRef.current = createTileLayer(theme).addTo(map)
 
@@ -130,7 +132,7 @@ export function FoodMap({
         type="button"
         onClick={recenterMap}
         aria-label="Recenter map on search location"
-        className="absolute bottom-8 right-3 z-[500] flex size-11 items-center justify-center rounded-control border border-border-subtle bg-surface-elevated text-text-primary shadow-low transition-colors hover:bg-surface-grouped focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
+        className="absolute bottom-[9rem] right-[10px] z-[500] flex size-11 items-center justify-center rounded-control border border-border-subtle bg-surface-elevated text-text-primary shadow-low transition-colors hover:bg-surface-grouped focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
       >
         <LocateFixed className="size-4" aria-hidden="true" />
       </button>

@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { Loader2 } from 'lucide-react'
 import { NearbyExperience } from '@/components/places/NearbyExperience'
 import { MosqueList } from '@/components/places/MosqueList'
 import { MosqueDetailDialog } from '@/components/places/MosqueDetailDialog'
@@ -17,8 +16,8 @@ const MosqueMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center" aria-label="Loading mosque map">
-        <Loader2 className="size-6 animate-spin text-text-tertiary motion-reduce:animate-none" />
+      <div role="status" className="h-full w-full animate-pulse bg-surface-grouped motion-reduce:animate-none">
+        <span className="sr-only">Loading map</span>
       </div>
     ),
   }

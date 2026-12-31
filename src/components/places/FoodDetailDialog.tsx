@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import {
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet'
-import { formatDistance, formatOpeningHours } from '@/lib/places'
+import { formatCuisine, formatDistance, formatOpeningHours } from '@/lib/places'
 import { openMapsApp } from '@/lib/mapDirections'
 import type { HalalFoodData, DistanceUnit } from '@/types/places.types'
 
@@ -26,7 +26,7 @@ export function FoodDetailDialog({ food, distanceUnit, open, onOpenChange }: Foo
       <SheetContent side="bottom" className="max-h-[90dvh] gap-0 overflow-hidden p-0">
         <SheetHeader className="border-b border-border-subtle px-5 pb-4 pt-2 text-left sm:px-6">
           <SheetTitle className="type-section-title pr-12 text-text-primary">{food.name}</SheetTitle>
-          <SheetDescription>{food.cuisine || 'Halal food'} · {formatDistance(food.distanceKm, distanceUnit)} away</SheetDescription>
+          <SheetDescription>{formatCuisine(food.cuisine) || 'Food'} · {formatDistance(food.distanceKm, distanceUnit)} away</SheetDescription>
         </SheetHeader>
 
         <div className="space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
@@ -34,7 +34,7 @@ export function FoodDetailDialog({ food, distanceUnit, open, onOpenChange }: Foo
             <div className="flex items-center gap-2 rounded-grouped bg-teal-muted px-4 py-3 text-sm text-text-primary">
               <UtensilsCrossed className="size-4 text-primary" aria-hidden="true" />
               <span className="font-medium">Listed as halal</span>
-              <span className="text-text-secondary">in source data</span>
+              <span className="text-text-secondary">in map data. Ask the venue to confirm.</span>
             </div>
           )}
 
@@ -49,6 +49,7 @@ export function FoodDetailDialog({ food, distanceUnit, open, onOpenChange }: Foo
             <section aria-labelledby="food-hours-heading">
               <h3 id="food-hours-heading" className="type-label flex items-center gap-2 text-text-primary"><Clock className="size-4 text-text-tertiary" />Hours</h3>
               <p className="type-body-secondary mt-2 whitespace-pre-line text-text-secondary">{formatOpeningHours(food.openingHours)}</p>
+              <p className="type-caption mt-1 text-text-tertiary">Hours from map data. Call to confirm.</p>
             </section>
           )}
 

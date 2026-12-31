@@ -83,7 +83,7 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
         await onLocationSelect(location)
       } else {
         setLocationMessage(
-          'We could not access your location. Search for a city or check location permission.'
+          'Location is off. Turn it on in Settings, or search a city.'
         )
       }
     } catch (error) {
@@ -94,16 +94,17 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
     }
   }, [onLocationSelect])
 
-  const handleBlur = useCallback(() => {
-    // Delay to allow click on suggestions
-    setTimeout(() => {
-      setShowSuggestions(false)
-    }, 200)
-  }, [])
+  // The suggestion list prevents default on pointer down, so a tap never blurs the input first.
+  const handleBlur = useCallback(() => setShowSuggestions(false), [])
 
   const handleSearchKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
       if (!showSuggestions || suggestions.length === 0) return
+      if (event.key === 'Enter' && activeSuggestion < 0) {
+        event.preventDefault()
+        void handleSuggestionClick(suggestions[0])
+        return
+      }
 
       if (event.key === 'ArrowDown') {
         event.preventDefault()
@@ -131,9 +132,11 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
         {/* Search input */}
         <div className="relative flex-1">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
@@ -147,7 +150,8 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
               aria-label="Search for a city or address"
               aria-autocomplete="list"
               aria-expanded={showSuggestions && suggestions.length > 0}
-              aria-controls={suggestionsId}
+              aria-controls={showSuggestions && suggestions.length > 0 ? suggestionsId : undefined}
+              aria-describedby={searchQuery.length > 0 && searchQuery.length < 3 ? `${suggestionsId}-hint` : undefined}
               aria-activedescendant={
                 activeSuggestion >= 0 ? `${suggestionsId}-${activeSuggestion}` : undefined
               }
@@ -155,9 +159,12 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
               className="h-11 w-full rounded-control border border-border-strong bg-surface-primary py-2 pl-10 pr-4 text-text-primary placeholder:text-text-tertiary focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/35"
             />
             {searching && (
-              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" aria-hidden="true" />
             )}
           </div>
+          {searchQuery.length > 0 && searchQuery.length < 3 && (
+            <p id={`${suggestionsId}-hint`} className="type-caption mt-1 text-text-secondary">Type 3 or more letters</p>
+          )}
 
           {/* Suggestions dropdown */}
           {showSuggestions && suggestions.length > 0 && (
@@ -165,11 +172,12 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
               id={suggestionsId}
               role="listbox"
               aria-label="Location suggestions"
+              onMouseDown={(e) => e.preventDefault()}
               className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-grouped border border-border-subtle bg-surface-elevated text-text-primary shadow-medium"
             >
               {suggestions.map((suggestion, index) => (
                 <button
-                  key={index}
+                  key={`${suggestion.lat},${suggestion.lng}`}
                   id={`${suggestionsId}-${index}`}
                   type="button"
                   role="option"
@@ -185,8 +193,8 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
           )}
         </div>
 
-        {/* Use current location button */}
-        <Button
+        {/* Icon button duplicates the empty-state action, so show it only once results are in */}
+        {!emptyTitle && <Button
           variant="outline"
           size="icon-lg"
           className="size-11"
@@ -195,11 +203,11 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
           aria-label={detectingLocation ? 'Detecting current location' : 'Use current location'}
         >
           {detectingLocation ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <Locate className="h-4 w-4" />
+            <Locate className="h-4 w-4" aria-hidden="true" />
           )}
-        </Button>
+        </Button>}
       </div>
 
       {emptyTitle && (
@@ -208,6 +216,7 @@ export function LocationSearch({ onLocationSelect, emptyTitle }: LocationSearchP
           <p className="type-body-secondary mt-1 text-text-secondary">
             Search for a city, or share your location.
           </p>
+          <p className="type-caption mt-1 text-text-tertiary">Used only to find places near you.</p>
           <Button className="mt-4" onClick={handleUseCurrentLocation} disabled={detectingLocation}>
             {detectingLocation ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Locate className="size-4" aria-hidden="true" />}
             Use my location

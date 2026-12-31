@@ -1,8 +1,9 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import Link from 'next/link'
-import { Building2, ListFilter, MapPin, RotateCw, UtensilsCrossed } from 'lucide-react'
+import { Building2, List, ListFilter, Map as MapIcon, MapPin, RotateCw, UtensilsCrossed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -51,7 +52,7 @@ function getRadiusOptions(unit: DistanceUnit) {
 }
 
 function formatKilometers(radiusMiles: number) {
-  return Number((radiusMiles * 1.60934).toFixed(1))
+  return Math.round(radiusMiles * 1.60934)
 }
 
 function radiusLabel(radiusMiles: number, unit: DistanceUnit) {
@@ -59,15 +60,69 @@ function radiusLabel(radiusMiles: number, unit: DistanceUnit) {
   return `${radiusMiles} ${radiusMiles === 1 ? 'mile' : 'miles'}`
 }
 
+function RadioGroup<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+}: {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  className: string
+}) {
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[event.key]
+    if (!step) return
+    event.preventDefault()
+    const index = options.findIndex((option) => option.value === value)
+    const nextIndex = (index + step + options.length) % options.length
+    onChange(options[nextIndex].value)
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[nextIndex]?.focus()
+  }
+  return (
+    <div role="radiogroup" aria-label={label} onKeyDown={move}>
+      <p className="type-label mb-3 text-text-primary" aria-hidden="true">{label}</p>
+      <div className={cn('grid gap-2', className)}>
+        {options.map((option) => {
+          const selected = value === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(option.value)}
+              className={cn(
+                'min-h-11 rounded-control border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35',
+                selected
+                  ? 'border-primary bg-teal-muted text-text-primary'
+                  : 'border-border-subtle bg-surface-primary text-text-secondary hover:bg-surface-grouped'
+              )}
+            >
+              {option.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function NearbyFilters({
   mode,
+  loading,
+  itemCount,
   searchRadiusMiles,
   distanceUnit,
   onRadiusChange,
   onDistanceUnitChange,
 }: Pick<
   NearbyExperienceProps,
-  'mode' | 'searchRadiusMiles' | 'distanceUnit' | 'onRadiusChange' | 'onDistanceUnitChange'
+  'mode' | 'loading' | 'itemCount' | 'searchRadiusMiles' | 'distanceUnit' | 'onRadiusChange' | 'onDistanceUnitChange'
 >) {
   const options = getRadiusOptions(distanceUnit)
   const unitLabel = distanceUnit === 'mi' ? 'miles' : 'kilometers'
@@ -97,58 +152,23 @@ function NearbyFilters({
         </SheetHeader>
 
         <div className="space-y-6 overflow-y-auto px-5 pb-6 pt-5">
-          <fieldset>
-            <legend className="type-label mb-3 text-text-primary">Search radius</legend>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" role="radiogroup">
-              {options.map((option) => {
-                const selected = searchRadiusMiles === option.value
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => void onRadiusChange(option.value)}
-                    className={cn(
-                      'min-h-11 rounded-control border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35',
-                      selected
-                        ? 'border-primary bg-teal-muted text-text-primary'
-                        : 'border-border-subtle bg-surface-primary text-text-secondary hover:bg-surface-grouped'
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="type-label mb-3 text-text-primary">Distance units</legend>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup">
-              {(['mi', 'km'] as const).map((unit) => {
-                const selected = distanceUnit === unit
-                const label = unit === 'mi' ? 'Miles' : 'Kilometers'
-                return (
-                  <button
-                    key={unit}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => void onDistanceUnitChange(unit)}
-                    className={cn(
-                      'min-h-11 rounded-control border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35',
-                      selected
-                        ? 'border-primary bg-teal-muted text-text-primary'
-                        : 'border-border-subtle bg-surface-primary text-text-secondary hover:bg-surface-grouped'
-                    )}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
+          <RadioGroup
+            label="Search radius"
+            className="grid-cols-3 sm:grid-cols-5"
+            options={options}
+            value={searchRadiusMiles}
+            onChange={(value) => void onRadiusChange(value)}
+          />
+          <RadioGroup
+            label="Distance units"
+            className="grid-cols-2"
+            options={[{ value: 'mi' as const, label: 'Miles' }, { value: 'km' as const, label: 'Kilometers' }]}
+            value={distanceUnit}
+            onChange={(value) => void onDistanceUnitChange(value)}
+          />
+          <p className="type-body-secondary text-text-secondary" role="status">
+            {loading ? 'Updating results...' : `Showing ${itemCount} ${itemCount === 1 ? 'place' : 'places'}`}
+          </p>
         </div>
       </SheetContent>
     </Sheet>
@@ -171,6 +191,7 @@ export function NearbyExperience({
   results,
   attribution,
 }: NearbyExperienceProps) {
+  const [view, setView] = useState<'list' | 'map'>('list')
   const itemLabel = mode === 'mosques'
     ? itemCount === 1 ? 'mosque' : 'mosques'
     : itemCount === 1 ? 'halal place' : 'halal places'
@@ -181,7 +202,7 @@ export function NearbyExperience({
         <BackLink href="/more" label="More" />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="type-page-title text-text-primary">Nearby</h1>
+            <h1 className="type-page-title text-text-primary">{mode === 'mosques' ? 'Mosques' : 'Halal food'}</h1>
             <p className="type-body-secondary mt-1 max-w-2xl text-text-secondary">
               Find a mosque or halal food, see the distance, and get directions.
             </p>
@@ -229,17 +250,19 @@ export function NearbyExperience({
               emptyTitle={!loading && !location ? `Find ${mode === 'mosques' ? 'mosques' : 'halal food'} near you` : undefined}
             />
           </div>
-          <NearbyFilters
+          {location && <NearbyFilters
             mode={mode}
+            loading={loading}
+            itemCount={itemCount}
             searchRadiusMiles={searchRadiusMiles}
             distanceUnit={distanceUnit}
             onRadiusChange={onRadiusChange}
             onDistanceUnitChange={onDistanceUnitChange}
-          />
+          />}
         </div>
       </section>
 
-      {loading && (
+      {loading && location && (
         <div className="mt-5 space-y-5" aria-busy="true" aria-label="Loading nearby places">
           <div className="h-[22rem] animate-pulse rounded-surface bg-surface-grouped motion-reduce:animate-none sm:h-[26rem]" />
           <div className="space-y-2">
@@ -254,10 +277,14 @@ export function NearbyExperience({
         <div className="mt-6 flex flex-col gap-4 rounded-grouped border border-border-subtle bg-surface-grouped px-5 py-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
           <div>
             <p className="font-medium text-text-primary">Nearby results are unavailable</p>
-            <p className="type-body-secondary mt-1 text-text-secondary">{error}</p>
+            <p className="type-body-secondary mt-1 text-text-secondary">
+              {typeof navigator !== 'undefined' && !navigator.onLine
+                ? 'You are offline. Connect to the internet and try again.'
+                : 'Map data is busy or unavailable. Try again in a minute, or search another city.'}
+            </p>
           </div>
           {onRetry && (
-            <Button variant="outline" onClick={() => void onRetry()}>
+            <Button onClick={() => void onRetry()}>
               <RotateCw className="size-4" aria-hidden="true" />
               Retry
             </Button>
@@ -267,18 +294,36 @@ export function NearbyExperience({
 
       {!loading && location && !error && (
         <div className="mt-5 space-y-6">
-          <section aria-label={`${mode === 'mosques' ? 'Mosque' : 'Halal food'} map`}>
-            <div className="h-[22rem] overflow-hidden rounded-surface border border-border-subtle bg-surface-grouped sm:h-[26rem]">
-              {map}
-            </div>
-          </section>
-
-          <section aria-labelledby="nearby-results-heading">
+          <div role="group" aria-label="Results view" className="grid w-full grid-cols-2 rounded-grouped border border-border-subtle bg-surface-grouped p-[3px] sm:max-w-xs">
+            {([['list', 'List', List], ['map', 'Map', MapIcon]] as const).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+                className={cn(
+                  'type-label flex min-h-11 items-center justify-center gap-2 rounded-control border border-transparent px-3 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35',
+                  view === id ? 'border-border-subtle bg-surface-primary text-text-primary' : 'text-text-secondary hover:text-text-primary'
+                )}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          {view === 'map' && (
+            <section aria-label={`${mode === 'mosques' ? 'Mosque' : 'Halal food'} map`}>
+              <div className="h-[22rem] overflow-hidden rounded-surface border border-border-subtle bg-surface-grouped sm:h-[26rem]">
+                {map}
+              </div>
+            </section>
+          )}
+          <section aria-labelledby="nearby-results-heading" hidden={view === 'map'}>
             <div className="mb-3 flex items-end justify-between gap-4">
               <div>
                 <h2 id="nearby-results-heading" className="type-section-title text-text-primary">Closest to you</h2>
                 <p className="type-caption mt-1 text-text-secondary" aria-live="polite">
-                  {itemCount} {itemLabel} nearby
+                  {itemCount} {itemLabel} nearby · {mode === 'mosques' ? 'OpenStreetMap data' : 'Community map data'}, coverage varies
                 </p>
               </div>
               <span className="type-caption shrink-0 text-text-tertiary">Nearest first</span>

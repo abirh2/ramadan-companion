@@ -62,6 +62,8 @@ export function createTileLayer(theme: 'light' | 'dark'): L.TileLayer {
     attribution: cfg.attribution,
     maxZoom: cfg.maxZoom,
     detectRetina: true,
+    // Plain OSM tiles are light in every theme; globals.css inverts them in dark mode.
+    className: !CARTO_API_KEY && theme === 'dark' ? 'osm-dark-tiles' : '',
     // CARTO uses subdomains a–d; OSM ignores {s} (no {s} in its URL).
     subdomains: 'abcd',
   })
@@ -86,13 +88,34 @@ export function createPlaceIcon(iconSvg: string, withRing: boolean): L.DivIcon {
   return L.divIcon({
     className: 'place-marker',
     html: `
-      <div class="group relative flex size-9 items-center justify-center rounded-control ${ring} bg-primary text-primary-foreground shadow-low transition-transform hover:scale-105 motion-reduce:transition-none">
+      <div class="group relative flex size-9 items-center justify-center rounded-control ${ring} bg-primary text-primary-foreground shadow-low transition-transform [@media(hover:hover)]:hover:scale-105 motion-reduce:transition-none">
         ${iconSvg}
       </div>
     `,
     iconSize: [36, 36],
     iconAnchor: [18, 36],
   })
+}
+
+/**
+ * Options shared by both maps. On touch devices one finger scrolls the page
+ * (pinch still zooms and pans); reduced motion turns off Leaflet's JS animation.
+ */
+export function baseMapOptions(): L.MapOptions {
+  const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return {
+    zoomControl: false,
+    attributionControl: true,
+    dragging: !L.Browser.mobile,
+    zoomAnimation: !calm,
+    fadeAnimation: !calm,
+    markerZoomAnimation: !calm,
+  }
+}
+
+/** Zoom stack bottom-right, in the same thumb zone as the recenter button. */
+export function addZoomControl(map: L.Map): void {
+  L.control.zoom({ position: 'bottomright' }).addTo(map)
 }
 
 /** DivIcon for the user's search location (small primary dot with white ring). */

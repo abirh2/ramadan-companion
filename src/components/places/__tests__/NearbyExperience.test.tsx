@@ -21,15 +21,25 @@ describe('NearbyExperience', () => {
   it('keeps category, map, and list access visible in the main discovery flow', () => {
     render(<NearbyExperience {...baseProps} />)
 
-    expect(screen.getByRole('heading', { name: 'Nearby' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Mosques' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Mosques' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Halal Food' })).toHaveAttribute(
       'href',
       '/places/food'
     )
-    expect(screen.getByLabelText('Nearby mosque map')).toBeVisible()
     expect(screen.getByLabelText('Mosque results')).toBeVisible()
-    expect(screen.getByText('2 mosques nearby')).toBeVisible()
+    expect(screen.getByText(/2 mosques nearby/)).toBeVisible()
+    expect(screen.queryByLabelText('Nearby mosque map')).not.toBeInTheDocument()
+  })
+  it('shows the map only after choosing the Map view', () => {
+    render(<NearbyExperience {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }))
+    expect(screen.getByLabelText('Nearby mosque map')).toBeVisible()
+    expect(screen.getByLabelText('Mosque results')).not.toBeVisible()
+  })
+  it('hides Filters until a location exists', () => {
+    render(<NearbyExperience {...baseProps} location={null} map={null} results={null} />)
+    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument()
   })
 
   it('moves radius and distance units into one concise filters sheet', () => {
@@ -65,7 +75,7 @@ describe('NearbyExperience', () => {
   it('displays kilometers while keeping radius callbacks in canonical miles', () => {
     render(<NearbyExperience {...baseProps} distanceUnit="km" />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Filters, 4.8 kilometers, kilometers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Filters, 5 kilometers, kilometers' }))
     fireEvent.click(screen.getByRole('radio', { name: '8 km' }))
 
     expect(baseProps.onRadiusChange).toHaveBeenCalledWith(5)

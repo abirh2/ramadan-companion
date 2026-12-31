@@ -734,10 +734,18 @@
 }
 
 /* Keep third-party map controls aligned with the app's touch-target floor. */
-.leaflet-container .leaflet-control-zoom a {
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-in,
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-out {
   width: var(--touch-target-min);
   height: var(--touch-target-min);
   line-height: var(--touch-target-min);
+}
+.leaflet-container .leaflet-control-attribution {
+  font-size: 0.8125rem;
+}
+/* Plain OSM tiles (no CARTO key) in dark mode. Markers sit outside the tile pane. */
+.osm-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
 
 /*

@@ -2,7 +2,7 @@
 
 import { ChevronRight, Navigation, UtensilsCrossed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { formatDistance } from '@/lib/places'
+import { formatCuisine, formatDistance } from '@/lib/places'
 import { openMapsApp } from '@/lib/mapDirections'
 import type { HalalFoodData, DistanceUnit } from '@/types/places.types'
 
@@ -16,12 +16,6 @@ function foodAddress(food: HalalFoodData) {
   return [food.address.street, food.address.city, food.address.state].filter(Boolean).join(', ')
 }
 
-function formatCuisine(cuisine?: string) {
-  if (!cuisine) return 'Halal food'
-
-  const label = cuisine.replaceAll('_', ' ').split(';').join(', ')
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
 
 export function FoodList({ foods, distanceUnit, onFoodClick }: FoodListProps) {
   if (foods.length === 0) {
@@ -38,7 +32,7 @@ export function FoodList({ foods, distanceUnit, onFoodClick }: FoodListProps) {
     <ul className="overflow-hidden rounded-grouped border border-border-subtle bg-surface-primary" aria-label="Nearby halal food">
       {foods.map((food) => {
         const address = foodAddress(food)
-        const category = formatCuisine(food.cuisine)
+        const category = formatCuisine(food.cuisine) || 'Food'
         return (
           <li key={food.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch border-b border-border-subtle last:border-b-0">
             <button
@@ -51,13 +45,13 @@ export function FoodList({ foods, distanceUnit, onFoodClick }: FoodListProps) {
                 <UtensilsCrossed className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-text-primary">{food.name}</span>
+                <span className="line-clamp-2 text-sm font-semibold text-text-primary">{food.name}</span>
                 <span className="type-caption mt-0.5 block text-text-secondary">
                   {category} · {formatDistance(food.distanceKm, distanceUnit)}
                 </span>
-                {address && <span className="type-caption mt-0.5 block truncate text-text-tertiary">{address}</span>}
+                {address && <span className="type-caption mt-0.5 line-clamp-2 text-text-tertiary">{address}</span>}
               </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
             </button>
             <div className="flex items-center border-l border-border-subtle px-2">
               <Button

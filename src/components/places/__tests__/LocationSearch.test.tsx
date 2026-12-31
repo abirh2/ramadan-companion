@@ -61,7 +61,7 @@ describe('LocationSearch', () => {
 
     expect(
       await screen.findByRole('status')
-    ).toHaveTextContent('We could not access your location. Search for a city or check location permission.')
+    ).toHaveTextContent('Location is off. Turn it on in Settings, or search a city.')
   })
 
   it('shows a recovery message when a location search has no matches', async () => {

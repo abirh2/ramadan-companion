@@ -38,7 +38,7 @@ describe('Nearby result lists', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Directions to Masjid Al-Noor' }))
     expect(openMapsApp).toHaveBeenCalledWith(mosque.lat, mosque.lng, mosque.name)
-    expect(screen.getByText('Mosque · 0.7 mi')).toBeVisible()
+    expect(screen.getByText('0.7 mi')).toBeVisible()
   })
 
   it('uses reliable food metadata without claiming certification', () => {
