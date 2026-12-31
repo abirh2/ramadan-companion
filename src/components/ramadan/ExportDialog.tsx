@@ -61,7 +61,7 @@ export default function ExportDialog({ open, onOpenChange, ramadan, weekStart, h
   const size = posterSize(scope, paper)
   const svg = useMemo(() => (model ? renderPosterSvg(model, style, size, hour12) : ''), [model, style, size, hour12])
   const src = svg ? toDataUrl(svg) : ''
-  const fileName = `ramadan-${model?.hijriYear}-${scope === 'week' ? 'week' : 'timetable'}-${style}.png`
+  const fileName = `ramadan-${model?.hijriYear}-${scope === 'week' ? `days-${model?.days[0]?.day}-${model?.days.at(-1)?.day}` : 'timetable'}-${style}.png`
   const pixels = scope === 'week' ? 1080 : 1700
 
   // Print only the poster: hide the app, size the page to the chosen paper.
@@ -110,7 +110,7 @@ export default function ExportDialog({ open, onOpenChange, ramadan, weekStart, h
               <fieldset>
                 <legend className="type-label mb-1.5">Range</legend>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['month', 'Full month'], ['week', 'Share this week']] as const).map(([id, label]) => (
+                  {([['month', 'Full month'], ['week', 'Share these 10 days']] as const).map(([id, label]) => (
                     <Choice key={id} pressed={scope === id} onClick={() => pickScope(id)}>{label}</Choice>
                   ))}
                 </div>
@@ -148,7 +148,7 @@ export default function ExportDialog({ open, onOpenChange, ramadan, weekStart, h
               <div className="mx-auto max-h-[55dvh] overflow-auto rounded-grouped border border-border-subtle bg-surface-grouped p-2">
                 {/* Preview is the exact image that is printed and shared. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img key={`${scope}-${style}-${paper}-${hour12}`} src={src} alt={`Preview of the ${scope === 'week' ? 'weekly' : 'monthly'} timetable poster`} width={size.w} height={size.h} className="mx-auto h-auto max-h-[52dvh] w-auto max-w-full motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150" />
+                <img key={`${scope}-${style}-${paper}-${hour12}`} src={src} alt={`Preview of the ${scope === 'week' ? '10-day' : 'monthly'} timetable poster`} width={size.w} height={size.h} className="mx-auto h-auto max-h-[52dvh] w-auto max-w-full motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150" />
               </div>
             </div>
           </div>

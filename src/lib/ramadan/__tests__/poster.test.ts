@@ -49,8 +49,9 @@ describe('poster content rules', () => {
     expect(svg).toContain('Hijri date adjusted +1 day')
     expect(svg).toContain('>05:30<')
   })
-  it('week poster shows the 7 days from the chosen start, clamped at the end', () => {
-    expect(buildPosterModel(state(30), 'week', 10)!.days.map((d) => d.day)).toEqual([10, 11, 12, 13, 14, 15, 16])
+  it('short poster shows the 10-day group from the chosen start, clamped at the end', () => {
+    expect(buildPosterModel(state(30), 'week', 11)!.days.map((d) => d.day)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
+    expect(buildPosterModel(state(29), 'week', 21)!.days.map((d) => d.day)).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29])
   })
   it('uses true paper proportions', () => {
     expect(posterSize('month', 'letter')).toEqual({ w: 850, h: 1100 })

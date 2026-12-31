@@ -22,7 +22,6 @@ const ExportDialog = dynamic(() => import('./ExportDialog'), { ssr: false })
 
 const HOUR12 = true // The app has no 24-hour setting yet. The export dialog offers one.
 
-const centerStart = (day: number, length: number) => Math.max(1, Math.min(day - 3, length - 6))
 /** First day of the 10-day group (1-10, 11-20, 21-end) that holds `day`. */
 const blockOf = (day: number) => Math.floor((day - 1) / 10) * 10 + 1
 
@@ -106,7 +105,7 @@ export function RamadanToday() {
           </div>
         </div>
       )}
-      {exportMounted && <ExportDialog open={exportOpen} onOpenChange={setExportOpen} ramadan={ramadan} weekStart={centerStart(day, length ?? 29)} hour12={HOUR12} />}
+      {exportMounted && <ExportDialog open={exportOpen} onOpenChange={setExportOpen} ramadan={ramadan} weekStart={blockStart} hour12={HOUR12} />}
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { formatYmd, placeLabel } from './format'
  * Fonts are a system stack because an SVG drawn as an image cannot load the page's web fonts.
  */
 export type PosterStyle = 'arch' | 'dusk' | 'tile'
+/** 'week' is the shareable short poster: one 10-day group (1-10, 11-20, 21-end). */
 export type PosterScope = 'month' | 'week'
 export type Paper = 'letter' | 'a4'
 
@@ -62,7 +63,7 @@ function fitPlace(p: { city: string; region: string }): string {
 /** Build the poster data from the same schedule the page shows. */
 export function buildPosterModel(r: RamadanState, scope: PosterScope, weekStart: number): PosterModel | null {
   if (!r.month || r.schedule.length === 0 || !r.settings) return null
-  const rows = scope === 'week' ? r.schedule.slice(Math.max(0, weekStart - 1), Math.max(0, weekStart - 1) + 7) : r.schedule
+  const rows = scope === 'week' ? r.schedule.slice(Math.max(0, weekStart - 1), Math.max(0, weekStart - 1) + 10) : r.schedule
   const first = rows[0].ymd.slice(0, 4)
   const last = rows[rows.length - 1].ymd.slice(0, 4)
   const p = placeLabel(r.location?.city)
