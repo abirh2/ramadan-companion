@@ -573,15 +573,23 @@
     min-height: 4rem;
     align-items: center;
     gap: 0.75rem;
-    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
     padding: 0.75rem 1rem;
     color: inherit;
     transition: background-color 150ms ease, transform 100ms ease;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .more-row:last-child { border-bottom: 0; }
-  .more-row:active { background: var(--teal-muted); transform: scale(0.99); }
+  /* Inset separator starts at the text, past the 20px icon and 12px gap. */
+  .more-row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 3rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .more-row:active { background: var(--teal-muted); }
 
   .state-change-enter {
     animation: state-change-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);

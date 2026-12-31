@@ -31,8 +31,9 @@ export default function DeleteAccountPage() {
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const confirmMatches = confirmText.trim().toUpperCase() === CONFIRM_TEXT
   const handleDelete = async () => {
-    if (confirmText !== CONFIRM_TEXT) return
+    if (!confirmMatches) return
 
     setDeleting(true)
     setError(null)
@@ -79,10 +80,10 @@ export default function DeleteAccountPage() {
       <div>
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>How to request deletion</CardTitle>
+            <CardTitle className="type-section-title leading-tight">How to request deletion</CardTitle>
           </CardHeader>
           <CardContent>
-            <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground">
+            <ol className="list-decimal pl-5 space-y-2 type-body-secondary text-text-secondary">
               <li>Sign in to your Deen Companion account.</li>
               <li>Review what data will be deleted below.</li>
               <li>Click &quot;Delete my account&quot; and confirm by typing DELETE.</li>
@@ -93,13 +94,13 @@ export default function DeleteAccountPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Data deleted</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Data deleted</CardTitle>
             <CardDescription>
               Removed immediately when you delete your account
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+            <ul className="list-disc pl-5 space-y-1 type-body-secondary text-text-secondary">
               <li>Account credentials (email, OAuth identity)</li>
               <li>Profile settings (display name, location, prayer calculation preferences)</li>
               <li>Charity and donation records</li>
@@ -115,9 +116,9 @@ export default function DeleteAccountPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Data retained</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Data retained</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
+          <CardContent className="type-body-secondary text-text-secondary space-y-2">
             <p>Anonymous feedback that is not linked to your account may be retained.</p>
             <p>Cloud account data is deleted upon successful self-service deletion. Email-based
               requests are processed within 30 days.</p>
@@ -129,9 +130,9 @@ export default function DeleteAccountPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Device-local data</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Device-local data</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
+          <CardContent className="type-body-secondary text-text-secondary space-y-2">
             <p>
               Some data (location, theme, zikr progress, guest prayer tracking) is stored only
               on your device. Self-service deletion clears it from this browser. Uninstalling
@@ -142,15 +143,17 @@ export default function DeleteAccountPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Delete your account</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Delete your account</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" role="status">
+                <span className="sr-only">Loading</span>
+              </div>
             ) : user ? (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Signed in as <span className="font-medium text-foreground">{user.email}</span>
+                <p className="type-body-secondary text-text-secondary">
+                  Signed in as <span className="font-medium text-text-primary">{user.email}</span>
                 </p>
                 <Button
                   variant="destructive"
@@ -165,7 +168,7 @@ export default function DeleteAccountPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
+                <p className="type-body-secondary text-text-secondary">
                   Sign in to delete your account and associated cloud data.
                 </p>
                 <Button onClick={() => setShowLoginModal(true)}>Sign in</Button>
@@ -176,13 +179,13 @@ export default function DeleteAccountPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Cannot sign in?</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Cannot sign in?</CardTitle>
             <CardDescription>
               Email us to request account deletion
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="type-body-secondary text-text-secondary">
               If you cannot access your account, email us with the address associated with
               your Deen Companion account. We will verify ownership and delete your data within
               30 days.
@@ -223,9 +226,16 @@ export default function DeleteAccountPage() {
               placeholder={CONFIRM_TEXT}
               disabled={deleting}
               aria-label={`Type ${CONFIRM_TEXT} to confirm deletion`}
+              aria-describedby="delete-confirm-hint"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
             />
+            <p id="delete-confirm-hint" className="type-caption text-text-secondary">
+              The delete button turns on when you type {CONFIRM_TEXT}.
+            </p>
             {error && (
-              <p className="text-sm text-destructive">{error}</p>
+              <p className="text-sm text-destructive" role="alert">{error}</p>
             )}
           </div>
           <DialogFooter>
@@ -239,7 +249,7 @@ export default function DeleteAccountPage() {
             <Button
               variant="destructive"
               onClick={handleDelete}
-              disabled={deleting || confirmText !== CONFIRM_TEXT}
+              disabled={deleting || !confirmMatches}
             >
               {deleting ? 'Deleting...' : 'Delete my account'}
             </Button>

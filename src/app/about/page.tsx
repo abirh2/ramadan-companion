@@ -22,7 +22,7 @@ function AboutContent() {
 
   const handleTabChange = (value: string) => {
     const url = value === 'app' ? '/about' : `/about?tab=${value}`
-    router.push(url, { scroll: false })
+    router.replace(url, { scroll: false })
   }
 
   const copyEmail = async () => {
@@ -41,11 +41,11 @@ function AboutContent() {
 
       {/* Content */}
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <TabsList className="mb-6 w-full justify-start gap-1 overflow-x-auto">
-            <TabsTrigger value="app" className="flex-none px-4">About App</TabsTrigger>
-            <TabsTrigger value="acknowledgements" className="flex-none px-4">Sources</TabsTrigger>
-            <TabsTrigger value="install" className="flex-none px-4">Install</TabsTrigger>
-            <TabsTrigger value="creator" className="flex-none px-4">Creator</TabsTrigger>
+          <TabsList className="mb-6 grid w-full grid-cols-4">
+            <TabsTrigger value="app" className="px-1">About</TabsTrigger>
+            <TabsTrigger value="acknowledgements" className="px-1">Sources</TabsTrigger>
+            <TabsTrigger value="install" className="px-1">Install</TabsTrigger>
+            <TabsTrigger value="creator" className="px-1">Creator</TabsTrigger>
           </TabsList>
 
           {/* Creator Tab */}
@@ -106,7 +106,7 @@ function AboutContent() {
               <CardContent className="space-y-4">
                 <div>
                   <h2 className="font-semibold mb-2">About</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="type-body-secondary text-text-secondary leading-relaxed">
                     I&apos;m a software developer passionate about building meaningful technology that serves the Muslim community.
                     As a practicing Muslim, I understand the challenges of maintaining daily worship routines in our modern, 
                     fast-paced world. Deen Companion is my contribution to making Islamic practice more accessible and organized.
@@ -115,7 +115,7 @@ function AboutContent() {
 
                 <div>
                   <h2 className="font-semibold mb-2">Education</h2>
-                  <div className="space-y-2 text-sm text-muted-foreground">
+                  <div className="space-y-2 type-body-secondary text-text-secondary">
                     <p>
                       <span className="font-medium text-foreground">MSE in Computer and Information Science</span>
                       <br />
@@ -131,7 +131,7 @@ function AboutContent() {
 
                 <div>
                   <h2 className="font-semibold mb-2">Professional Experience</h2>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="type-body-secondary text-text-secondary">
                     <p>
                       <span className="font-medium text-foreground">Developer I</span>
                       <br />
@@ -148,7 +148,7 @@ function AboutContent() {
 
                 <div>
                   <h2 className="font-semibold mb-2">Notable Projects</h2>
-                  <div className="space-y-3 text-sm text-muted-foreground">
+                  <div className="space-y-3 type-body-secondary text-text-secondary">
                     <div>
                       <p className="font-medium text-foreground">Langmates</p>
                       <p className="type-caption leading-relaxed">
@@ -181,7 +181,7 @@ function AboutContent() {
               <CardContent className="space-y-4">
                 <div>
                   <h2 className="font-semibold mb-2">Mission</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="type-body-secondary text-text-secondary leading-relaxed">
                     Deen Companion (formerly Ramadan Companion) is designed to help Muslims maintain their daily worship routines 
                     throughout the year. Our goal is to provide accurate, accessible tools for prayer times, 
                     Quranic reflection, charitable giving, and spiritual growth—all while respecting your privacy and data.
@@ -189,8 +189,8 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h2 className="font-semibold mb-2">Key Features (V1.2)</h2>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h2 className="font-semibold mb-2">Key Features</h2>
+                  <ul className="space-y-2 type-body-secondary text-text-secondary">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">•</span>
                       <span><strong className="text-foreground">Prayer Times & Qibla:</strong> Accurate prayer times with multiple calculation methods, Qibla compass, and prayer tracking with analytics</span>
@@ -239,12 +239,10 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h2 className="font-semibold mb-2">Technology Stack</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                    Built with modern web technologies for performance, reliability, and user experience:
-                  </p>
+                  <details>
+                  <summary className="min-h-11 cursor-pointer font-semibold">Technical details</summary>
                   <div className="grid grid-cols-2 gap-2 type-caption text-muted-foreground">
-                    <div><span className="font-medium text-foreground">Frontend:</span> Next.js 15, React 19, TypeScript</div>
+                    <div><span className="font-medium text-foreground">Frontend:</span> Next.js 16, React 19, TypeScript</div>
                     <div><span className="font-medium text-foreground">UI:</span> TailwindCSS, shadcn/ui, Lucide Icons</div>
                     <div><span className="font-medium text-foreground">Backend:</span> Next.js API Routes, Supabase</div>
                     <div><span className="font-medium text-foreground">Database:</span> PostgreSQL (Supabase)</div>
@@ -253,11 +251,12 @@ function AboutContent() {
                     <div><span className="font-medium text-foreground">Native Apps:</span> Capacitor (iOS & Android)</div>
                     <div><span className="font-medium text-foreground">Push:</span> Web Push API, Firebase Cloud Messaging</div>
                   </div>
+                  </details>
                 </div>
 
                 <div>
                   <h2 className="font-semibold mb-2">Privacy-First Principles</h2>
-                  <ul className="space-y-1 text-sm text-muted-foreground">
+                  <ul className="space-y-1 type-body-secondary text-text-secondary">
                     <li className="flex items-start gap-2">
                       <span className="text-primary">•</span>
                       <span>Your data is stored securely with Supabase and protected by Row-Level Security</span>
@@ -278,9 +277,9 @@ function AboutContent() {
                 </div>
 
                 <div>
-                  <h2 className="font-semibold mb-2">Roadmap (V1.3+)</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Planned improvements include Islamic events countdown carousel, adhaan audio for prayer notifications,
+                  <h2 className="font-semibold mb-2">Roadmap</h2>
+                  <p className="type-body-secondary text-text-secondary">
+                    Planned improvements include adhaan audio for prayer notifications,
                     expanded notification sound options,
                     community features for sharing reflections, and continued performance optimizations.
                   </p>
@@ -302,7 +301,7 @@ function AboutContent() {
                 {/* Benefits */}
                 <div>
                   <h2 className="font-semibold mb-3">Why Install?</h2>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <ul className="space-y-2 type-body-secondary text-text-secondary">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">✓</span>
                       <span><strong className="text-foreground">Offline access:</strong> Cached content may remain available in browser installations. The iOS app provides an offline zikr counter when its server is unreachable.</span>
@@ -332,7 +331,7 @@ function AboutContent() {
                     <Apple className="h-5 w-5" />
                     <h2 className="font-semibold">iOS (iPhone/iPad)</h2>
                   </div>
-                  <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
+                  <ol className="space-y-2 type-body-secondary text-text-secondary list-decimal list-inside">
                     <li>Open this website in <strong className="text-foreground">Safari</strong></li>
                     <li>Tap the <strong className="text-foreground">Share button</strong> (square with up arrow) at the bottom of the screen</li>
                     <li>Scroll down and tap <strong className="text-foreground">&quot;Add to Home Screen&quot;</strong></li>
@@ -350,7 +349,7 @@ function AboutContent() {
                     <Smartphone className="h-5 w-5" />
                     <h2 className="font-semibold">Android</h2>
                   </div>
-                  <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
+                  <ol className="space-y-2 type-body-secondary text-text-secondary list-decimal list-inside">
                     <li>Open this website in <strong className="text-foreground">Chrome</strong> or <strong className="text-foreground">Edge</strong></li>
                     <li>Tap the <strong className="text-foreground">menu button</strong> (three dots) in the top right</li>
                     <li>Tap <strong className="text-foreground">&quot;Install app&quot;</strong> or <strong className="text-foreground">&quot;Add to Home Screen&quot;</strong></li>
@@ -368,7 +367,7 @@ function AboutContent() {
                     <Monitor className="h-5 w-5" />
                     <h2 className="font-semibold">Desktop (Chrome, Edge, Brave)</h2>
                   </div>
-                  <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
+                  <ol className="space-y-2 type-body-secondary text-text-secondary list-decimal list-inside">
                     <li>Look for the <strong className="text-foreground">install icon</strong> in the address bar (⊕ or 🔽)</li>
                     <li>Click the icon and select <strong className="text-foreground">&quot;Install&quot;</strong></li>
                     <li>The app will open in its own window</li>
@@ -401,7 +400,7 @@ function AboutContent() {
                     <Smartphone className="h-5 w-5" />
                     <h2 className="font-semibold">Native iOS & Android Apps</h2>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-2">
+                  <p className="type-body-secondary text-text-secondary mb-2">
                     Deen Companion also has native iOS and Android apps with additional capabilities including home screen widgets, native prayer notifications, and deeper system integration.
                   </p>
                   <p className="type-caption text-muted-foreground">
@@ -412,7 +411,7 @@ function AboutContent() {
                 {/* After Installation */}
                 <div>
                   <h2 className="font-semibold mb-2">After Installation</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="type-body-secondary text-text-secondary">
                     Once installed, you can launch Deen Companion directly from your home screen or app drawer. 
                     The app will remember your preferences. Some features require an internet connection.
                     Enable notifications from the Prayer Times page to receive reminders at each prayer time.
@@ -687,7 +686,7 @@ function AboutContent() {
 
                 <div className="border-t pt-4">
                   <h2 className="font-semibold mb-3">Important Disclaimers</h2>
-                  <div className="space-y-2 text-sm text-muted-foreground">
+                  <div className="space-y-2 type-body-secondary text-text-secondary">
                     <p className="flex items-start gap-2">
                       <span className="mt-1 text-warning">⚠</span>
                       <span>
@@ -721,7 +720,7 @@ function AboutContent() {
                 </div>
 
                 <div className="border-t pt-4">
-                  <p className="text-sm text-muted-foreground italic text-center">
+                  <p className="type-body-secondary text-text-secondary italic text-center">
                     May Allah accept this humble effort and make it beneficial for the Ummah. Ameen.
                   </p>
                 </div>
@@ -740,7 +739,9 @@ export default function AboutPage() {
   return (
     <Suspense fallback={
       <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" role="status">
+          <span className="sr-only">Loading</span>
+        </div>
       </div>
     }>
       <AboutContent />

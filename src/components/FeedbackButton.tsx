@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare, Loader2, CheckCircle } from 'lucide-react'
+import { MessageSquare, Loader2, CheckCircle, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -106,6 +106,7 @@ export function FeedbackButton({ pagePath, presentation = 'footer' }: FeedbackBu
             <span className="type-body block text-text-primary">Feedback</span>
             <span className="type-caption mt-0.5 block text-text-secondary">Report a problem or suggest an improvement</span>
           </span>
+          <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
         </button>
       )}
 

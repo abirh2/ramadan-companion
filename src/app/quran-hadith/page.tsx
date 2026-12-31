@@ -313,9 +313,9 @@ function QuranHadithContent() {
           </CardHeader>
           <CardContent className="space-y-6">
             {loading && (
-              <div className="flex items-center justify-center py-12">
+              <div className="flex min-h-[16rem] items-center justify-center" role="status">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
-                <span className="sr-only" role="status">Loading daily ayah</span>
+                <span className="sr-only">Loading daily ayah</span>
               </div>
             )}
 
@@ -390,11 +390,7 @@ function QuranHadithContent() {
                 {/* Surah Info Card */}
                 <div className="bg-muted/30 rounded-lg p-4 space-y-2">
                   <h2 className="font-semibold text-sm">About this Surah</h2>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Name</p>
-                      <p className="font-medium">{surah.englishName}</p>
-                    </div>
+                  <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground">Meaning</p>
                       <p className="font-medium">{surah.englishNameTranslation}</p>
@@ -420,11 +416,9 @@ function QuranHadithContent() {
                 </div>
 
                 {/* Share Success Message */}
-                {shareSuccess && (
-                  <div className="text-center text-sm text-success">
-                    ✓ Copied to clipboard
-                  </div>
-                )}
+                <div role="status" className="text-center text-sm text-success empty:hidden">
+                  {shareSuccess && '✓ Copied to clipboard'}
+                </div>
               </>
             )}
           </CardContent>
@@ -480,9 +474,9 @@ function QuranHadithContent() {
           </CardHeader>
           <CardContent className="space-y-6">
             {hadithLoading && (
-              <div className="flex items-center justify-center py-12">
+              <div className="flex min-h-[16rem] items-center justify-center" role="status">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
-                <span className="sr-only" role="status">Loading daily hadith</span>
+                <span className="sr-only">Loading daily hadith</span>
               </div>
             )}
 
@@ -605,11 +599,9 @@ function QuranHadithContent() {
                 </div>
 
                 {/* Share Success Message */}
-                {hadithShareSuccess && (
-                  <div className="text-center text-sm text-success">
-                    ✓ Copied to clipboard
-                  </div>
-                )}
+                <div role="status" className="text-center text-sm text-success empty:hidden">
+                  {hadithShareSuccess && '✓ Copied to clipboard'}
+                </div>
               </>
             )}
           </CardContent>
@@ -628,8 +620,9 @@ export default function QuranHadithPage() {
   // useSearchParams() must be wrapped in a Suspense boundary for the App Router.
   return (
     <Suspense fallback={
-      <div className="container mx-auto flex justify-center px-4 py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="container mx-auto flex justify-center px-4 py-12" role="status">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Loading</span>
       </div>
     }>
       <QuranHadithContent />

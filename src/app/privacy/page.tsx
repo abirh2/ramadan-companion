@@ -33,12 +33,12 @@ export default function PrivacyPage() {
       <div>
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Principles</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Principles</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
+          <CardContent className="space-y-2 type-body-secondary text-text-secondary">
             <p>Deen Companion is built with privacy in mind:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>No ads or third-party tracking scripts</li>
+              <li>No ads and no cross-app tracking. We count page visits and speed with Vercel Analytics</li>
               <li>Most features work without an account</li>
               <li>Zakat calculator inputs are processed locally only and never stored</li>
               <li>Row-Level Security on all Supabase tables</li>
@@ -48,13 +48,13 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>What We Store</CardTitle>
+            <CardTitle className="type-section-title leading-tight">What We Store</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
+          <CardContent className="type-body-secondary text-text-secondary">
             <ul>
               {storedData.map((row) => (
                 <li key={row.data} className="border-t border-border-subtle py-3 first:border-t-0 first:pt-0">
-                  <p className="font-medium text-foreground">{row.data}</p>
+                  <p className="font-medium text-text-primary">{row.data}</p>
                   <dl className="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                     <div>
                       <dt className="type-caption">Stored in</dt>
@@ -73,9 +73,9 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Location and external services</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Location and external services</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
+          <CardContent className="space-y-2 type-body-secondary text-text-secondary">
             <p>
               Location access is optional. If you choose automatic location, your coordinates
               are used for prayer times, Qibla, nearby mosques and halal food. You can instead
@@ -95,9 +95,9 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Analytics</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Analytics</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
+          <CardContent className="type-body-secondary text-text-secondary space-y-2">
             <p>
               We use Vercel Analytics for page visits and Speed Insights for performance
               measurements. Vercel processes these events to help us improve the app.
@@ -108,9 +108,9 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Feedback</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Feedback</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
+          <CardContent className="type-body-secondary text-text-secondary space-y-2">
             <p>
               Feedback submissions (problem reports and suggestions) are stored in Supabase.
               Submissions are anonymous by default. If you are signed in, your user ID may be
@@ -124,9 +124,9 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Delete Your Data</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Delete Your Data</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-4">
+          <CardContent className="type-body-secondary text-text-secondary space-y-4">
             <p>
               Signed-in users can delete their account and all associated cloud data at any time.
               Device-local data is cleared as part of that process.
@@ -139,14 +139,14 @@ export default function PrivacyPage() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle>Contact</CardTitle>
+            <CardTitle className="type-section-title leading-tight">Contact</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
+          <CardContent className="type-body-secondary text-text-secondary">
             <p>
               Questions about this policy:{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-block py-1 text-primary underline underline-offset-2 hover:no-underline"
+                className="inline-flex min-h-11 items-center text-primary underline underline-offset-2 hover:no-underline"
               >
                 {CONTACT_EMAIL}
               </a>

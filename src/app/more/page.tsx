@@ -56,6 +56,11 @@ const moreSections = [
   },
 ] as const
 
+const themeOptions = [
+  { value: 'system', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const
 const aboutItems = [
   { label: 'About Deen Companion', description: 'The project, creator, and install guide', href: '/about', icon: Info },
   { label: 'Quran & Hadith Sources', description: 'Acknowledgements and data sources', href: '/about?tab=acknowledgements', icon: ScrollText },
@@ -91,15 +96,14 @@ function MoreLink({ item }: { item: MoreItem }) {
 export default function MorePage() {
   const { user, profile, loading } = useAuth()
   const { isAdmin } = useAdmin()
-  const { resolvedTheme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false)
   const [loginOpen, setLoginOpen] = useState(false)
-  const isDark = mounted && resolvedTheme === 'dark'
   const accountValue = loading ? 'Loading…' : profile?.display_name || user?.email || undefined
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
-      <header className="mb-8 pt-14">
+      <header className="mb-8">
         <h1 className="type-page-title text-text-primary">More</h1>
         <p className="type-body-secondary mt-2 max-w-[42ch] text-text-secondary">The rest of your companion, organized in one place.</p>
       </header>
@@ -111,9 +115,22 @@ export default function MorePage() {
             <div className="more-group">
               {section.items.map((item) => <MoreLink key={item.href} item={item} />)}
               {section.title === 'Settings' && (
-                <button type="button" className="more-row group w-full text-left" onClick={() => setTheme(isDark ? 'light' : 'dark')} aria-label="Toggle appearance">
-                  <RowContent icon={Palette} label="Appearance" description="Choose a comfortable reading theme" value={mounted ? (isDark ? 'Dark' : 'Light') : undefined} chevron={false} />
-                </button>
+                <div className="more-row flex-wrap">
+                  <RowContent icon={Palette} label="Appearance" description="Choose a comfortable reading theme" chevron={false} />
+                  <div role="group" aria-label="Appearance" className="ml-8 flex w-full gap-1 rounded-lg bg-surface-grouped p-1">
+                    {themeOptions.map(({ value, label }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={mounted && theme === value}
+                        onClick={() => setTheme(value)}
+                        className="type-caption min-h-11 flex-1 rounded-md font-medium text-text-secondary aria-pressed:bg-surface-primary aria-pressed:text-text-primary aria-pressed:shadow-low"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           </section>
@@ -125,7 +142,7 @@ export default function MorePage() {
             {user ? (
               <Link href="/profile" className="more-row group"><RowContent icon={UserRound} label="Profile" description={accountValue || 'Manage your account'} /></Link>
             ) : (
-              <button type="button" className="more-row group w-full text-left" onClick={() => setLoginOpen(true)}><RowContent icon={LogIn} label="Sign In" description="Optional — sync protected features across devices" chevron={false} /></button>
+              <button type="button" className="more-row group w-full text-left" onClick={() => setLoginOpen(true)}><RowContent icon={LogIn} label="Sign In" description="Optional. Sync protected features across devices." /></button>
             )}
             {isAdmin && (
               <Link href="/admin" className="more-row group"><RowContent icon={Shield} label="Admin Dashboard" description="Review feedback and usage" /></Link>
