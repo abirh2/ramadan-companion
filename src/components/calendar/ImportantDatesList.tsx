@@ -56,7 +56,7 @@ export function ImportantDatesList({ dates, onDateClick }: ImportantDatesListPro
                 </p>
               )}
               <p className="type-caption font-medium mt-1">
-                {date.hijriDate.day}th day of the month
+                Day {date.hijriDate.day} of the month
               </p>
               <p className="type-caption text-muted-foreground mt-1 line-clamp-2">
                 {date.description}

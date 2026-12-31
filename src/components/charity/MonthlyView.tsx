@@ -49,7 +49,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
   const monthlyData: MonthData[] = monthNames.map((monthName, index) => {
     const month = index + 1
     const monthDonations = donations.filter((d) => {
-      const date = new Date(d.date)
+      const date = new Date(`${d.date}T12:00:00`)
       return date.getFullYear() === selectedYear && date.getMonth() + 1 === month
     })
 
@@ -69,7 +69,7 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
-    }).format(new Date(dateString))
+    }).format(new Date(`${dateString}T12:00:00`))
   }
 
   const getTypeBadgeClass = (type: string) => {
@@ -94,6 +94,8 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
         <Button
           variant="outline"
           size="icon"
+          aria-label="Previous year"
+          className="size-11"
           onClick={() => setSelectedYear(selectedYear - 1)}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -102,6 +104,8 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
         <Button
           variant="outline"
           size="icon"
+          aria-label="Next year"
+          className="size-11"
           onClick={() => setSelectedYear(selectedYear + 1)}
           disabled={selectedYear >= new Date().getFullYear()}
         >
@@ -126,7 +130,18 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
             >
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-medium flex items-center justify-between">
-                  <span>{monthData.monthName}</span>
+                  {isEmpty ? (
+                    <span>{monthData.monthName}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={(e) => { e.stopPropagation(); toggleMonth(monthKey) }}
+                      className="min-h-11 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {monthData.monthName}
+                    </button>
+                  )}
                   {!isEmpty && (
                     <span className="type-caption bg-primary/10 text-primary px-2 py-1 rounded-full">
                       {monthData.count}
@@ -180,7 +195,8 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                className="h-8 w-8"
+                                aria-label={`Edit ${formatDate(donation.date)} donation`}
+                                className="size-11"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   onEdit(donation)
@@ -191,7 +207,8 @@ export function MonthlyView({ donations, onEdit, onDelete, viewMode, preferredCu
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                aria-label={`Delete ${formatDate(donation.date)} donation`}
+                                className="size-11 text-destructive hover:text-destructive"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   onDelete(donation)
