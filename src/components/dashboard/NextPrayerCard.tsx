@@ -85,9 +85,9 @@ export function NextPrayerCard() {
       <div key={nextLabel} className="state-change-enter relative z-10">
         <div className="flex min-w-0 items-start justify-between gap-4">
           <div>
-            <p className="type-nav text-surface-feature-muted">Next prayer</p>
+            <p className="type-nav text-surface-feature-muted" aria-hidden="true">Next prayer</p>
             <h2 id="next-prayer-heading" className="mt-1 text-[2rem] font-semibold leading-none tracking-[-0.025em] text-surface-feature-foreground">
-              {nextLabel}
+              <span className="sr-only">Next prayer: </span>{nextLabel}
             </h2>
           </div>
           {location && (
@@ -100,7 +100,7 @@ export function NextPrayerCard() {
 
         <div className="mt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <p className="type-feature-number inline-block min-w-[7ch] whitespace-nowrap tabular-nums text-surface-feature-foreground" aria-live="polite" aria-atomic="true">
+            <p className="type-feature-number inline-block min-w-[7ch] whitespace-nowrap tabular-nums text-surface-feature-foreground">
               {compactCountdown}
             </p>
             <p className="type-caption mt-1 text-surface-feature-muted">until prayer</p>
@@ -155,9 +155,8 @@ export function NextPrayerCard() {
           <Link
             href="/times"
             className="type-nav inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-control px-2 text-surface-feature-foreground underline decoration-white/30 underline-offset-4 hover:decoration-white/70"
-            aria-label="View full prayer times and settings"
           >
-            View details
+            View details<span className="sr-only">, full prayer times and settings</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>

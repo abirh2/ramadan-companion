@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { RetryNotice } from '@/components/dashboard/RetryNotice'
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,7 +12,6 @@ import {
   Calendar,
   Users,
   Sparkles,
-  Loader2,
   Music,
 } from 'lucide-react'
 import { useIslamicEvents } from '@/hooks/useIslamicEvents'
@@ -42,6 +42,14 @@ function formatDate(iso: string): string {
   })
 }
 
+/** Spoken form of a countdown, without seconds so it never reads as a ticking clock. */
+function spokenCountdown(t: string | null): string {
+  if (!t) return ''
+  const n = t.match(/\d+/g)?.map(Number) ?? []
+  const [d, h, m] = t.includes('d') ? n : [0, ...n]
+  const part = (v: number, u: string) => `${v} ${u}${v === 1 ? '' : 's'}`
+  return [d && part(d, 'day'), part(h ?? 0, 'hour'), part(m ?? 0, 'minute')].filter(Boolean).join(', ')
+}
 function pluralDays(n: number): string {
   return n === 1 ? '1 day' : `${n} days`
 }
@@ -86,312 +94,226 @@ function getDailyReminder() {
   return DAILY_REMINDERS[dayOfYear % DAILY_REMINDERS.length]
 }
 
-// ── Generic event card ─────────────────────────────────────────────────────
+// ── Cards ──────────────────────────────────────────────────────────────────
+const CARD = 'relative h-full overflow-hidden'
+const TITLE = 'type-eyebrow text-surface-feature-muted'
+const MUTED = 'text-surface-feature-muted'
+
+function FeatureCard({
+  icon,
+  title,
+  decor,
+  children,
+}: {
+  icon: React.ReactNode
+  title: string
+  decor?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <Card variant="feature" className={CARD}>
+      <div className="absolute top-0 right-0 p-4 opacity-10" aria-hidden="true">
+        {decor ?? <div className="flex h-16 w-16 items-center justify-center">{icon}</div>}
+      </div>
+      <CardHeader className="relative z-10 pb-3">
+        <div className="flex items-center gap-2">
+          {icon}
+          <CardTitle className={TITLE}>{title}</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="relative z-10 space-y-3">{children}</CardContent>
+    </Card>
+  )
+}
+
 function GenericEventCard({ event }: { event: IslamicEventWithCountdown }) {
   const isMultiDay = event.durationDays > 1
   const isPast = event.daysUntil < 0
-  const isOngoing = event.isActive
-
   return (
-    <Card
-      variant="feature"
-      className="relative overflow-hidden"
-      role="article"
-      aria-label={
-        isOngoing
-          ? `${event.name} — Day ${event.currentDay ?? 1} of ${event.durationDays}`
-          : `${event.name} — in ${pluralDays(event.daysUntil)}`
-      }
+    <FeatureCard
+      icon={<EventIcon name={event.icon} />}
+      title={event.isActive && isMultiDay ? `${event.name} — Day ${event.currentDay} of ${event.durationDays}` : event.name}
     >
-      {/* Decorative background icon */}
-      <div className="absolute top-0 right-0 p-4 opacity-10" aria-hidden="true">
-        <div className="h-16 w-16 flex items-center justify-center">
-          <EventIcon name={event.icon} />
-        </div>
-      </div>
-
-      <CardHeader className="pb-3 relative z-10">
-        <div className="flex items-center gap-2">
-          <EventIcon name={event.icon} />
-          <CardTitle className="text-xs font-semibold uppercase tracking-widest opacity-80">
-            {isOngoing && isMultiDay
-              ? `${event.name} — Day ${event.currentDay} of ${event.durationDays}`
-              : event.name}
-          </CardTitle>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-3 relative z-10">
-        {isOngoing ? (
-          <>
-            <p className="text-3xl font-bold">{event.arabicName}</p>
-            <p className="text-sm opacity-70">{event.description}</p>
-            {isMultiDay && (
-              <p className="type-caption opacity-50">Ends {formatDate(event.endDate)}</p>
-            )}
-          </>
-        ) : isPast ? (
-          <>
-            <p className="text-sm opacity-70">{event.description}</p>
-          </>
-        ) : (
-          <>
-            <div>
-              <p className="text-xs uppercase tracking-wider mb-1 opacity-70">Starts in</p>
-              <p className="text-3xl font-bold tabular-nums">{pluralDays(event.daysUntil)}</p>
-            </div>
-            <p className="type-caption opacity-60">{formatDate(event.startDate)}</p>
-          </>
-        )}
-      </CardContent>
-    </Card>
+      {event.isActive ? (
+        <>
+          <p className="type-feature-number leading-normal">{event.arabicName}</p>
+          <p className={`type-body-secondary ${MUTED}`}>{event.description}</p>
+          {isMultiDay && <p className={`type-caption ${MUTED}`}>Ends {formatDate(event.endDate)}</p>}
+        </>
+      ) : isPast ? (
+        <p className={`type-body-secondary ${MUTED}`}>{event.description}</p>
+      ) : (
+        <>
+          <div>
+            <p className={`type-caption mb-1 ${MUTED}`}>Starts in</p>
+            <p className="type-feature-number tabular-nums">{pluralDays(event.daysUntil)}</p>
+          </div>
+          <p className={`type-caption ${MUTED}`}>{formatDate(event.startDate)}</p>
+        </>
+      )}
+    </FeatureCard>
   )
 }
 
-// ── Ramadan card (wraps useRamadanCountdown for iftar/suhoor timer) ─────────
+// Ramadan card wraps useRamadanCountdown. The ticking text is hidden from screen
+// readers; a static sentence without seconds replaces it.
 function RamadanEventCard() {
   const countdown = useRamadanCountdown()
+  const moon = <Moon className="h-4 w-4" aria-hidden="true" />
+  const decor = <Moon className="h-16 w-16" />
 
   if (countdown.loading) {
     return (
-      <Card className="rounded-3xl shadow-md border-accent/30" aria-busy="true">
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4 text-accent" aria-hidden="true" />
-            <CardTitle className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
-              Ramadan {countdown.ramadanYear}
-            </CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="py-8 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+      <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear}`} decor={decor}>
+        <div className="space-y-3" role="status">
+          <div className="h-9 w-40 animate-pulse rounded-control bg-white/10" />
+          <div className="h-4 w-32 animate-pulse rounded-control bg-white/10" />
           <span className="sr-only">Loading Ramadan countdown…</span>
-        </CardContent>
-      </Card>
+        </div>
+      </FeatureCard>
     )
   }
 
-  // Before Ramadan
   if (!countdown.isRamadan) {
     return (
-      <Card variant="feature" className="relative overflow-hidden" role="article">
-        <div className="absolute top-0 right-0 p-4 opacity-10" aria-hidden="true">
-          <Moon className="h-16 w-16" />
+      <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear}`} decor={decor}>
+        <div>
+          <p className={`type-caption mb-1 ${MUTED}`}>Starts in</p>
+          <p className="type-feature-number tabular-nums" aria-hidden="true">{countdown.timeUntilEvent ?? '—'}</p>
+          {countdown.timeUntilEvent && <p className="sr-only">Ramadan starts in {spokenCountdown(countdown.timeUntilEvent)}</p>}
         </div>
-        <CardHeader className="pb-3 relative z-10">
-          <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4" aria-hidden="true" />
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest opacity-80">
-              Ramadan {countdown.ramadanYear}
-            </CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3 relative z-10">
-          <div>
-            <p className="text-xs uppercase tracking-wider mb-1 opacity-70">Starts in</p>
-            <p className="text-3xl font-bold tabular-nums" aria-live="polite">
-              {countdown.timeUntilEvent ?? '—'}
-            </p>
-          </div>
-          <p className="type-caption opacity-60">
-            {countdown.ramadanStartDate
-              ? `Expected: ${formatDate(countdown.ramadanStartDate)} · Adjust in Settings`
-              : 'Adjust in Settings'}
-          </p>
-        </CardContent>
-      </Card>
+        <p className={`type-caption ${MUTED}`}>
+          {countdown.ramadanStartDate
+            ? `Expected: ${formatDate(countdown.ramadanStartDate)} · Adjust in Settings`
+            : 'Adjust in Settings'}
+        </p>
+      </FeatureCard>
     )
   }
 
-  // During Ramadan
+  const label = countdown.nextEvent === 'iftar' ? 'Until Iftar (Maghrib)' : 'Until Suhoor ends (Fajr)'
   return (
-    <Card variant="feature" className="relative overflow-hidden" role="article">
-      <div className="absolute top-0 right-0 p-4 opacity-10" aria-hidden="true">
-        <Moon className="h-16 w-16" />
-      </div>
-      <CardHeader className="pb-3 relative z-10">
-        <div className="flex items-center gap-2">
-          <Moon className="h-4 w-4" aria-hidden="true" />
-          <CardTitle className="text-xs font-semibold uppercase tracking-widest opacity-80">
-            Ramadan {countdown.ramadanYear} · Day {countdown.currentRamadanDay}
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3 relative z-10">
-        {countdown.nextEvent && countdown.timeUntilEvent ? (
-          <>
-            <p className="text-4xl font-bold tabular-nums" aria-live="polite">
-              {countdown.timeUntilEvent}
-            </p>
-            <p className="text-sm opacity-70">
-              {countdown.nextEvent === 'iftar'
-                ? 'Until Iftar (Maghrib)'
-                : 'Until Suhoor ends (Fajr)'}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-4xl font-bold">Ramadan Mubarak</p>
-            <p className="text-sm opacity-70">Day {countdown.currentRamadanDay} of 30</p>
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear} · Day ${countdown.currentRamadanDay}`} decor={decor}>
+      {countdown.nextEvent && countdown.timeUntilEvent ? (
+        <>
+          <p className="type-feature-number tabular-nums" aria-hidden="true">{countdown.timeUntilEvent}</p>
+          <p className="sr-only">{spokenCountdown(countdown.timeUntilEvent)} {label.toLowerCase()}</p>
+          <p className={`type-body-secondary ${MUTED}`} aria-hidden="true">{label}</p>
+        </>
+      ) : (
+        <>
+          <p className="type-feature-number">Ramadan Mubarak</p>
+          <p className={`type-body-secondary ${MUTED}`}>Day {countdown.currentRamadanDay} of 30</p>
+        </>
+      )}
+    </FeatureCard>
   )
 }
 
-// ── Daily motivational card ────────────────────────────────────────────────
 function DailyMotivationCard() {
   const reminder = getDailyReminder()
   return (
-    <Card
-      className="rounded-3xl shadow-md border-accent/30 relative overflow-hidden"
-      role="article"
-      aria-label="Daily reminder"
-    >
-      <div className="absolute top-0 right-0 p-4 opacity-5" aria-hidden="true">
-        <Star className="h-16 w-16" />
-      </div>
-      <CardHeader className="pb-3 relative z-10">
-        <div className="flex items-center gap-2">
-          <Star className="h-4 w-4 text-accent" aria-hidden="true" />
-          <CardTitle className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Daily Reminder
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3 relative z-10">
-        <p className="text-sm leading-relaxed font-medium text-foreground">
-          &ldquo;{reminder.text}&rdquo;
-        </p>
-        <p className="type-caption text-muted-foreground">{reminder.source}</p>
-      </CardContent>
-    </Card>
+    <FeatureCard icon={<Star className="h-4 w-4" aria-hidden="true" />} title="Daily Reminder" decor={<Star className="h-16 w-16" />}>
+      <p className="type-body-secondary font-medium text-surface-feature-foreground">&ldquo;{reminder.text}&rdquo;</p>
+      <p className={`type-caption ${MUTED}`}>{reminder.source}</p>
+    </FeatureCard>
   )
 }
 
 // ── Carousel ───────────────────────────────────────────────────────────────
+// Native scroll-snap row: swipe, momentum and RTL come from the browser.
 export function IslamicEventsCarousel() {
-  const { events, loading, error } = useIslamicEvents()
-  const [activeIndex, setActiveIndex] = useState(0)
-
-  // Build the slide list: Islamic events + daily motivation card at the end
-  // The daily motivation card is always included
-  const slides = [...events, { id: '__motivation__' }] as const
-
-  const totalSlides = slides.length
-
-  const prev = useCallback(() => {
-    setActiveIndex((i) => (i - 1 + totalSlides) % totalSlides)
-  }, [totalSlides])
-
-  const next = useCallback(() => {
-    setActiveIndex((i) => (i + 1) % totalSlides)
-  }, [totalSlides])
-
-  // Keep activeIndex in bounds if events change
-  const clampedIndex = Math.min(activeIndex, Math.max(0, totalSlides - 1))
+  const { events, loading, error, refetch } = useIslamicEvents()
+  const scroller = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
 
   if (loading) {
     return (
-      <Card className="rounded-3xl shadow-md border-accent/30" aria-busy="true">
-        <CardHeader className="pb-4">
+      <Card variant="feature" className={`${CARD} min-h-44`} aria-busy="true">
+        <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4 text-accent" aria-hidden="true" />
-            <CardTitle className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
-              Islamic Events
-            </CardTitle>
+            <Moon className="h-4 w-4" aria-hidden="true" />
+            <CardTitle className={TITLE}>Islamic Events</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="py-8 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+        <CardContent className="space-y-3" role="status">
+          <div className="h-9 w-40 animate-pulse rounded-control bg-white/10" />
+          <div className="h-4 w-32 animate-pulse rounded-control bg-white/10" />
           <span className="sr-only">Loading Islamic events…</span>
         </CardContent>
       </Card>
     )
   }
 
-  if (error) {
-    return (
-      <Card className="rounded-3xl shadow-md border-accent/30" aria-live="polite">
-        <CardContent className="py-6 text-center space-y-2">
-          <p className="text-sm text-muted-foreground">Unable to load events</p>
-          <p className="type-caption text-muted-foreground">Check your connection and try refreshing</p>
-        </CardContent>
-      </Card>
-    )
+  if (error) return <RetryNotice title="Unable to load events" onRetry={refetch} />
+
+  const slides = [...events.map((e) => e.id), '__motivation__']
+  const total = slides.length
+  const current = Math.min(index, total - 1)
+
+  const goTo = (i: number) => {
+    const el = scroller.current
+    if (el) el.scrollTo({ left: ((i + total) % total) * el.clientWidth })
+  }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') goTo(current - 1)
+    else if (e.key === 'ArrowRight') goTo(current + 1)
+    else return
+    e.preventDefault()
   }
 
-  const currentSlide = slides[clampedIndex]
-  const isMotivationSlide = 'id' in currentSlide && currentSlide.id === '__motivation__'
-  const isRamadanSlide = !isMotivationSlide && (currentSlide as IslamicEventWithCountdown).flags?.isRamadan
-
   return (
-    <div className="relative" role="region" aria-label="Islamic events carousel">
-      {/* Active card */}
-      <div className="mb-3">
-        {isMotivationSlide ? (
-          <DailyMotivationCard />
-        ) : isRamadanSlide ? (
-          <RamadanEventCard />
-        ) : (
-          <GenericEventCard event={currentSlide as IslamicEventWithCountdown} />
-        )}
+    <section aria-roledescription="carousel" aria-label="Islamic events">
+      <div
+        ref={scroller}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-feature motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((id, i) => {
+          const event = events[i]
+          return (
+            <div
+              key={id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${total}`}
+              className="w-full shrink-0 snap-center snap-always"
+            >
+              {!event ? <DailyMotivationCard /> : event.flags?.isRamadan ? <RamadanEventCard /> : <GenericEventCard event={event} />}
+            </div>
+          )
+        })}
       </div>
-
-      {/* Navigation row */}
-      {totalSlides > 1 && (
-        <div className="flex items-center justify-between px-1">
-          {/* Prev button */}
+      {total > 1 && (
+        <div className="mt-3 flex items-center justify-between px-1">
           <button
-            onClick={prev}
+            type="button"
+            onClick={() => goTo(current - 1)}
             className="flex size-touch shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
-            aria-label="Previous event"
+            aria-label="Previous slide"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
-
-          {/* Dot indicators */}
-          <div className="flex items-center gap-1.5 sm:hidden" aria-hidden="true">
-            {slides.map((s, i) => (
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            {slides.map((id, i) => (
               <span
-                key={'id' in s ? s.id : i}
-                className={`h-1.5 rounded-full ${i === clampedIndex ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/40'}`}
+                key={id}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${i === current ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/40'}`}
               />
             ))}
           </div>
-
-          <div className="hidden items-center gap-0.5 sm:flex" role="tablist" aria-label="Event slides">
-            {slides.map((s, i) => (
-              <button
-                key={'id' in s ? s.id : i}
-                role="tab"
-                aria-selected={i === clampedIndex}
-                aria-label={
-                  'id' in s && s.id === '__motivation__'
-                    ? 'Daily reminder'
-                    : `Slide ${i + 1}`
-                }
-                onClick={() => setActiveIndex(i)}
-                className={`relative size-touch rounded-full before:absolute before:left-1/2 before:top-1/2 before:h-1.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:transition-all ${
-                  i === clampedIndex
-                    ? 'before:w-4 before:bg-primary'
-                    : 'before:w-1.5 before:bg-muted-foreground/40 hover:before:bg-muted-foreground/70'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Next button */}
           <button
-            onClick={next}
+            type="button"
+            onClick={() => goTo(current + 1)}
             className="flex size-touch shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
-            aria-label="Next event"
+            aria-label="Next slide"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
-    </div>
+    </section>
   )
 }

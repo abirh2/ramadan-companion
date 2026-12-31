@@ -131,7 +131,7 @@ function QuranHadithContent() {
   const handleShare = async () => {
     if (!arabic || !translation || !surah) return
 
-    const shareText = `${translation.text}\n\n— Quran ${surah.englishName} (${surah.number}:${numberInSurah})`
+    const shareText = `${translation.text}\n\n— Quran ${surah.englishName} (${surah.number}:${numberInSurah}), ${translation.edition.englishName}`
 
     try {
       if (navigator.share) {
@@ -166,7 +166,7 @@ function QuranHadithContent() {
   const handleCopyQuranTranslation = async () => {
     if (!translation || !surah) return
 
-    const copyText = `${translation.text}\n\n— Quran ${surah.englishName} (${surah.number}:${numberInSurah})`
+    const copyText = `${translation.text}\n\n— Quran ${surah.englishName} (${surah.number}:${numberInSurah}), ${translation.edition.englishName}`
 
     try {
       await navigator.clipboard.writeText(copyText)
@@ -181,7 +181,7 @@ function QuranHadithContent() {
   const handleHadithShare = async () => {
     if (!hadithEnglish || !narrator || !book || !hadithNumber) return
 
-    const shareText = `${hadithEnglish}\n\n${narrator}\n— ${book} ${hadithNumber}`
+    const shareText = `${hadithEnglish}\n\n${narrator}\n— ${book} ${hadithNumber}${status ? ` (${status})` : ''}`
 
     try {
       if (navigator.share) {
@@ -203,7 +203,7 @@ function QuranHadithContent() {
   const handleCopyHadithEnglish = async () => {
     if (!hadithEnglish || !narrator || !book || !hadithNumber) return
 
-    const copyText = `${hadithEnglish}\n\n${narrator}\n— ${book} ${hadithNumber}`
+    const copyText = `${hadithEnglish}\n\n${narrator}\n— ${book} ${hadithNumber}${status ? ` (${status})` : ''}`
 
     try {
       await navigator.clipboard.writeText(copyText)

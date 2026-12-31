@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Heart } from 'lucide-react'
+import { RetryNotice } from '@/components/dashboard/RetryNotice'
 import { LoginModal } from '@/components/auth/LoginModal'
 import { useQuranFavorites } from '@/hooks/useQuranFavorites'
 import { useQuranOfTheDay } from '@/hooks/useQuranOfTheDay'
@@ -91,7 +92,7 @@ export function DailyReflection() {
               aria-pressed={selected === kind}
               className={`type-nav min-h-touch rounded-control-sm px-4 transition-colors ${
                 selected === kind
-                  ? 'bg-surface-primary text-text-primary shadow-hairline'
+                  ? 'bg-surface-primary text-text-primary shadow-hairline dark:bg-surface-elevated dark:ring-1 dark:ring-border-strong'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -111,10 +112,7 @@ export function DailyReflection() {
           )}
 
           {error && !loading && (
-            <div className="rounded-grouped bg-destructive-muted p-4" role="alert">
-              <p className="type-body font-medium text-text-primary">This reflection couldn&apos;t be loaded.</p>
-              <p className="type-caption mt-1 text-text-secondary">Try again later or browse the full library.</p>
-            </div>
+            <RetryNotice title="This reflection couldn't be loaded." onRetry={selected === 'quran' ? quran.refetch : hadith.refetch} />
           )}
 
           {!loading && !error && selected === 'quran' && quran.arabic && quran.translation && quran.surah && (
@@ -128,6 +126,7 @@ export function DailyReflection() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
                 <p className="type-caption text-text-secondary">
                   Surah {quran.surah.englishName} · {quran.surah.number}:{quran.numberInSurah}
+                  {quran.translation.edition.englishName ? ` · ${quran.translation.edition.englishName}` : ''}
                 </p>
                 <Link href="/quran-hadith" className="type-nav inline-flex min-h-touch items-center gap-1.5 rounded-control px-2 text-teal hover:bg-teal-muted">
                   Continue reading
@@ -142,15 +141,15 @@ export function DailyReflection() {
                destination presents hadith text in the same value that was active
                here at the moment of activation (Requirement 11.3). */
             <article aria-label="Hadith reflection of the day">
-              <p className="type-arabic text-right text-text-primary" lang="ar" dir="rtl">
+              <p className="type-arabic line-clamp-5 text-right text-text-primary" lang="ar" dir="rtl">
                 {hadith.hadithArabic}
               </p>
-              <p className="type-body mt-5 text-text-secondary">{hadithTranslation}</p>
+              <p className="type-body mt-5 line-clamp-5 text-text-secondary">{hadithTranslation}</p>
               {hadith.narrator && <p className="type-caption mt-3 text-text-tertiary">{hadith.narrator}</p>}
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
                 <p className="type-caption text-text-secondary">
                   {hadith.book} {hadith.hadithNumber}
-                  {hadith.status ? ` · ${hadith.status}` : ''}
+                  {hadith.status ? ` · Grade: ${hadith.status}` : ''}
                 </p>
                 <Link href={`/quran-hadith?lang=${hadith.selectedLanguage}`} className="type-nav inline-flex min-h-touch items-center gap-1.5 rounded-control px-2 text-teal hover:bg-teal-muted">
                   Continue reading

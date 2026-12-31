@@ -86,7 +86,7 @@ describe('NextPrayerCard', () => {
 
     render(<NextPrayerCard />)
     
-    expect(screen.getByRole('heading', { name: 'Asr' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Next prayer: Asr' })).toBeInTheDocument()
     expect(screen.getByText('2h 15m')).toHaveClass('min-w-[7ch]', 'tabular-nums')
   })
 
@@ -111,7 +111,7 @@ describe('NextPrayerCard', () => {
 
     render(<NextPrayerCard />)
     
-    expect(screen.getByRole('heading', { name: 'Dhuhr' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Next prayer: Dhuhr' })).toBeInTheDocument()
   })
 
   it('displays location when available', () => {

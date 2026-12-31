@@ -26,7 +26,7 @@ export function LocationPrompt({ onSelect, tone = 'default' }: LocationPromptPro
     setMessage(null)
     const geo = await requestGeolocation()
     if (geo) await onSelect(geo.lat, geo.lng, geo.city, 'detected')
-    else setMessage('We could not get your location. Check your permissions or search for a city.')
+    else setMessage('We could not get your location. Allow location access in your browser or device settings, or search for a city.')
     setBusy(false)
   }
 
@@ -66,7 +66,7 @@ export function LocationPrompt({ onSelect, tone = 'default' }: LocationPromptPro
         onClick={useMyLocation}
         disabled={busy}
         variant={feature ? 'secondary' : 'default'}
-        className="mt-5 min-h-touch"
+        className={cn('mt-5 min-h-touch', feature && 'bg-surface-feature-foreground text-surface-feature hover:bg-surface-feature-foreground/90')}
       >
         <LocateFixed className="size-4" aria-hidden="true" />
         Use my location
@@ -80,7 +80,7 @@ export function LocationPrompt({ onSelect, tone = 'default' }: LocationPromptPro
           placeholder="Search for a city"
           autoComplete="off"
         />
-        <Button type="submit" variant="outline" disabled={busy || !query.trim()} className="min-h-touch shrink-0" aria-label="Search">
+        <Button type="submit" variant="outline" disabled={busy || !query.trim()} className={cn('min-h-touch shrink-0', feature && 'border-white/40 bg-transparent text-surface-feature-foreground hover:bg-white/10 hover:text-surface-feature-foreground')} aria-label="Search">
           <Search className="size-4" aria-hidden="true" />
         </Button>
       </form>
