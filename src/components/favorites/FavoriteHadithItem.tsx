@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Heart, Share2, Check, Copy } from 'lucide-react'
 import { removeHadithFavorite, type FavoriteItem } from '@/lib/favorites'
 import { useAuth } from '@/hooks/useAuth'
+import { useUndoableRemove } from '@/hooks/useUndoableRemove'
+import { RemovedNotice } from './RemovedNotice'
 
 interface FavoriteHadithItemProps {
   favorite: FavoriteItem
@@ -14,7 +16,6 @@ interface FavoriteHadithItemProps {
 
 export function FavoriteHadithItem({ favorite, onRemove }: FavoriteHadithItemProps) {
   const { user } = useAuth()
-  const [removing, setRemoving] = useState(false)
   const [shareSuccess, setShareSuccess] = useState(false)
   const [copiedArabic, setCopiedArabic] = useState(false)
   const [copiedEnglish, setCopiedEnglish] = useState(false)
@@ -32,24 +33,16 @@ export function FavoriteHadithItem({ favorite, onRemove }: FavoriteHadithItemPro
     hadithArabic: string
   }
 
-  const handleRemove = async () => {
-    if (!user) return
-
-    setRemoving(true)
-    const { success } = await removeHadithFavorite(
-      user.id,
-      metadata.hadithNumber,
-      metadata.bookSlug
-    )
-
-    if (success) {
-      onRemove()
-    }
-    setRemoving(false)
-  }
+  const { pending, error: removeError, start: handleRemove, undo } = useUndoableRemove(
+    async () =>
+      user
+        ? removeHadithFavorite(user.id, metadata.hadithNumber, metadata.bookSlug)
+        : { success: false, error: 'Sign in again to remove this favorite.' },
+    onRemove
+  )
+  const shareText = `${metadata.hadithEnglish}\n\n${metadata.narrator}\n— ${metadata.book} ${metadata.hadithNumber} · ${metadata.status}`
 
   const handleShare = async () => {
-    const shareText = `${metadata.hadithEnglish}\n\n${metadata.narrator}\n— ${metadata.book} ${metadata.hadithNumber}`
 
     try {
       if (navigator.share) {
@@ -78,10 +71,9 @@ export function FavoriteHadithItem({ favorite, onRemove }: FavoriteHadithItemPro
   }
 
   const handleCopyEnglish = async () => {
-    const copyText = `${metadata.hadithEnglish}\n\n${metadata.narrator}\n— ${metadata.book} ${metadata.hadithNumber}`
 
     try {
-      await navigator.clipboard.writeText(copyText)
+      await navigator.clipboard.writeText(shareText)
       setCopiedEnglish(true)
       setTimeout(() => setCopiedEnglish(false), 2000)
     } catch (err) {
@@ -110,6 +102,8 @@ export function FavoriteHadithItem({ favorite, onRemove }: FavoriteHadithItemPro
       day: 'numeric',
     })
   }
+
+  if (pending) return <RemovedNotice label={`${metadata.book} ${metadata.hadithNumber}`} onUndo={undo} />
 
   return (
     <Card variant="grouped" className="gap-0 py-0">
@@ -197,13 +191,18 @@ export function FavoriteHadithItem({ favorite, onRemove }: FavoriteHadithItemPro
             variant="ghost"
             size="sm"
             onClick={handleRemove}
-            disabled={removing}
-            className="ml-auto text-destructive hover:text-destructive"
+            aria-label={`Remove ${metadata.book} ${metadata.hadithNumber} from favorites`}
+            className="ml-auto text-text-secondary"
           >
-            <Heart className="size-4 fill-current" aria-hidden="true" />
-            {removing ? 'Removing...' : 'Remove'}
+            <Heart className="size-4" aria-hidden="true" />
+            Remove
           </Button>
         </div>
+        {removeError && (
+          <p className="type-caption text-destructive" role="alert">
+            {removeError}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

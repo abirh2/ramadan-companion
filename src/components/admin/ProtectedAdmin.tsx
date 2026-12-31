@@ -1,14 +1,17 @@
 /**
  * Protected admin wrapper component
  * Shows content only if user is an admin
- * Displays 403 message for non-admin users
+ * Signed-out users are offered sign-in; signed-in non-admins see a neutral notice
  */
-
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
+import { Lock } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { LoginModal } from '@/components/auth/LoginModal'
 import { useAdmin } from '@/hooks/useAdmin'
-import { ShieldAlert } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
 
 interface ProtectedAdminProps {
   children: React.ReactNode
@@ -16,7 +19,7 @@ interface ProtectedAdminProps {
 
 /**
  * Wrapper component for admin-only features
- * 
+ *
  * @example
  * <ProtectedAdmin>
  *   <AdminDashboard />
@@ -24,42 +27,45 @@ interface ProtectedAdminProps {
  */
 export function ProtectedAdmin({ children }: ProtectedAdminProps) {
   const { isAdmin, loading } = useAdmin()
+  const { user } = useAuth()
+  const [showLogin, setShowLogin] = useState(false)
 
-  // Loading state
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-[60dvh] items-center justify-center" role="status">
         <div className="text-center">
-          <div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent motion-reduce:animate-[spin_1.5s_linear_infinite]" />
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent motion-reduce:animate-[spin_1.5s_linear_infinite]" aria-hidden="true" />
+          <p className="type-body-secondary text-text-secondary">Loading...</p>
         </div>
       </div>
     )
   }
 
-  // Not authorized
   if (!isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex min-h-[60dvh] items-center justify-center px-4">
         <div className="max-w-md text-center">
-          <ShieldAlert className="mx-auto mb-4 h-16 w-16 text-destructive" />
-          <h1 className="mb-2 text-2xl font-bold">Access Denied</h1>
-          <p className="mb-6 text-muted-foreground">
-            You do not have permission to access this page. This area is restricted to
-            administrators only.
+          <Lock className="mx-auto mb-4 size-8 text-text-secondary" aria-hidden="true" />
+          <h1 className="type-page-title mx-auto mb-2 text-text-primary">Admin area</h1>
+          <p className="type-body-secondary mb-6 text-text-secondary">
+            {user
+              ? 'This area is not available for your account.'
+              : 'Sign in with an administrator account to continue.'}
           </p>
-          <Link
-            href="/"
-            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Return to Home
-          </Link>
+          {user ? (
+            <Button asChild>
+              <Link href="/">Return to Home</Link>
+            </Button>
+          ) : (
+            <>
+              <Button onClick={() => setShowLogin(true)}>Sign in</Button>
+              <LoginModal open={showLogin} onOpenChange={setShowLogin} />
+            </>
+          )}
         </div>
       </div>
     )
   }
 
-  // Authorized - show admin content
   return <>{children}</>
 }
-

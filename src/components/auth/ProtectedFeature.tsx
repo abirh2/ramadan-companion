@@ -43,7 +43,7 @@ export function ProtectedFeature({
               <p className="type-body-secondary mt-1 text-text-secondary">{description}</p>
             </div>
             <Button onClick={() => setShowLoginModal(true)} size="sm" className="shrink-0">
-              Sign In
+              Sign in
             </Button>
           </CardContent>
         </Card>

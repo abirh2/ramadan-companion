@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Heart, Share2, Copy, Check } from 'lucide-react'
 import { removeQuranFavorite } from '@/lib/favorites'
 import { useAuth } from '@/hooks/useAuth'
+import { useUndoableRemove } from '@/hooks/useUndoableRemove'
+import { RemovedNotice } from './RemovedNotice'
 import type { FavoriteItem } from '@/lib/favorites'
 
 interface FavoriteQuranItemProps {
@@ -15,7 +17,6 @@ interface FavoriteQuranItemProps {
 
 export function FavoriteQuranItem({ favorite, onRemove }: FavoriteQuranItemProps) {
   const { user } = useAuth()
-  const [isRemoving, setIsRemoving] = useState(false)
   const [shareSuccess, setShareSuccess] = useState(false)
   const [copiedArabic, setCopiedArabic] = useState(false)
   const [copiedTranslation, setCopiedTranslation] = useState(false)
@@ -30,21 +31,13 @@ export function FavoriteQuranItem({ favorite, onRemove }: FavoriteQuranItemProps
     translationId?: string
   }
 
-  const handleRemove = async () => {
-    if (!user || !metadata.ayahNumber) return
-
-    setIsRemoving(true)
-    try {
-      const { success } = await removeQuranFavorite(user.id, metadata.ayahNumber)
-      if (success) {
-        onRemove()
-      }
-    } catch (error) {
-      console.error('Error removing favorite:', error)
-    } finally {
-      setIsRemoving(false)
-    }
-  }
+  const { pending, error: removeError, start: handleRemove, undo } = useUndoableRemove(
+    async () =>
+      user && metadata.ayahNumber
+        ? removeQuranFavorite(user.id, metadata.ayahNumber)
+        : { success: false, error: 'Could not remove this favorite.' },
+    onRemove
+  )
 
   const handleShare = async () => {
     if (!metadata.translationText || !favorite.title) return
@@ -101,6 +94,10 @@ export function FavoriteQuranItem({ favorite, onRemove }: FavoriteQuranItemProps
       day: 'numeric',
     })
   }
+
+  const name = favorite.title ?? 'Verse'
+
+  if (pending) return <RemovedNotice label={name} onUndo={undo} />
 
   return (
     <Card variant="grouped" className="gap-0 py-0">
@@ -181,13 +178,18 @@ export function FavoriteQuranItem({ favorite, onRemove }: FavoriteQuranItemProps
             variant="ghost"
             size="sm"
             onClick={handleRemove}
-            disabled={isRemoving}
-            className="ml-auto text-destructive hover:text-destructive"
+            aria-label={`Remove ${name} from favorites`}
+            className="ml-auto text-text-secondary"
           >
-            <Heart className="size-4 fill-current" aria-hidden="true" />
-            {isRemoving ? 'Removing...' : 'Remove'}
+            <Heart className="size-4" aria-hidden="true" />
+            Remove
           </Button>
         </div>
+        {removeError && (
+          <p className="type-caption text-destructive" role="alert">
+            {removeError}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

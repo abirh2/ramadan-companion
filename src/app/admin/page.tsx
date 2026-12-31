@@ -16,7 +16,8 @@ import type { FeedbackFilters as Filters } from '@/types/feedback.types'
 import { Shield } from 'lucide-react'
 import { BackLink } from '@/components/BackLink'
 
-export default function AdminPage() {
+/** Rendered only for admins, so feedback is never fetched for other visitors. */
+function AdminDashboard() {
   const [filters, setFilters] = useState<Filters>({})
   const { feedback, loading, error, fetchAllFeedback, updateFeedback } = useFeedback()
 
@@ -29,15 +30,14 @@ export default function AdminPage() {
   }, [filters, fetchAllFeedback])
 
   return (
-    <ProtectedAdmin>
       <div className="container mx-auto px-4 py-6 max-w-7xl">
         <div className="mb-6">
           <BackLink href="/" label="Home" />
           <div className="flex items-center gap-3">
-            <Shield className="h-8 w-8 text-primary" />
+            <Shield className="h-8 w-8 text-primary" aria-hidden="true" />
             <div>
-              <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-              <p className="text-muted-foreground mt-1">
+              <h1 className="type-page-title text-text-primary">Admin Dashboard</h1>
+              <p className="type-body-secondary mt-1 text-text-secondary">
                 Manage feedback and monitor system health
               </p>
             </div>
@@ -62,7 +62,7 @@ export default function AdminPage() {
 
               {/* Feedback count */}
               <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-text-secondary" aria-live="polite">
                   {loading ? (
                     'Loading feedback...'
                   ) : error ? (
@@ -95,6 +95,13 @@ export default function AdminPage() {
             </TabsContent>
         </Tabs>
       </div>
+  )
+}
+
+export default function AdminPage() {
+  return (
+    <ProtectedAdmin>
+      <AdminDashboard />
     </ProtectedAdmin>
   )
 }

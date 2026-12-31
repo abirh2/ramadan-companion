@@ -38,7 +38,7 @@ export default function FavoritesPage() {
 
       <ProtectedFeature
         title="Sign in to view favorites"
-        description="Sign in to save and view your favorite Quran verses and hadiths."
+        description="Signing in saves your favorites and syncs them across your devices. Reading the Quran and hadith stays free without an account."
       >
         <Tabs defaultValue="quran" className="w-full">
           <TabsList className="mx-auto mb-6 grid w-full max-w-md grid-cols-2">

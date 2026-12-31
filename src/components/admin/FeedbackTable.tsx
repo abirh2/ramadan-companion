@@ -33,7 +33,14 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({})
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set())
-
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const setError = (id: string, message: string | null) =>
+    setErrors((prev) => {
+      const next = { ...prev }
+      if (message) next[id] = message
+      else delete next[id]
+      return next
+    })
   const toggleExpanded = (id: string) => {
     const newExpanded = new Set(expandedIds)
     if (newExpanded.has(id)) {
@@ -50,7 +57,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
     value: string | null
   ) => {
     setSavingIds((prev) => new Set(prev).add(id))
-
+    setError(id, null)
     const updateData: FeedbackUpdateData = {
       [field]: value,
     }
@@ -70,7 +77,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
     })
 
     if (!result.success) {
-      alert(`Failed to update: ${result.error}`)
+      setError(id, `Failed to update: ${result.error}`)
     }
   }
 
@@ -79,7 +86,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
     if (notes === undefined) return
 
     setSavingIds((prev) => new Set(prev).add(id))
-
+    setError(id, null)
     const result = await onUpdate(id, {
       admin_notes: notes.trim() || null,
     })
@@ -98,7 +105,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
         return newNotes
       })
     } else {
-      alert(`Failed to save notes: ${result.error}`)
+      setError(id, `Failed to save notes: ${result.error}`)
     }
   }
 
@@ -134,12 +141,15 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
         return (
           <Card key={item.id} className="overflow-hidden">
             {/* Compact row */}
-            <div className="flex items-center gap-3 p-4">
+            <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+             <div className="flex items-center gap-3">
               {/* Expand toggle */}
               <button
                 onClick={() => toggleExpanded(item.id)}
-                className="shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={isExpanded ? 'Collapse' : 'Expand'}
+                className="flex size-11 shrink-0 items-center justify-center rounded-control text-text-secondary hover:text-foreground md:size-8"
+                aria-expanded={isExpanded}
+                aria-controls={`feedback-details-${item.id}`}
+                aria-label={`${isExpanded ? 'Collapse' : 'Expand'} feedback from ${formatDate(item.created_at)}`}
               >
                 {isExpanded ? (
                   <ChevronUp className="h-4 w-4" />
@@ -149,7 +159,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
               </button>
 
               {/* Date */}
-              <div className="w-28 shrink-0 text-xs text-muted-foreground">
+              <div className="w-28 shrink-0 text-xs text-text-secondary">
                 {formatDate(item.created_at)}
               </div>
 
@@ -168,24 +178,27 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
                 )}
               </div>
 
+             </div>
+             <div className="flex min-w-0 flex-col gap-1 md:flex-1 md:flex-row md:items-center md:gap-3">
               {/* Page */}
-              <div className="min-w-0 shrink-0 text-xs text-muted-foreground">
+              <div className="min-w-0 shrink-0 text-xs text-text-secondary">
                 <code className="rounded bg-muted px-1.5 py-0.5">{item.page_path}</code>
               </div>
-
               {/* Content preview */}
-              <div className="min-w-0 flex-1 truncate text-sm">
+              <div className="line-clamp-2 min-w-0 text-sm md:flex-1 md:truncate">
                 {item.content}
               </div>
+             </div>
+             <div className="grid grid-cols-3 gap-2 md:flex md:gap-3">
 
               {/* Status */}
-              <div className="w-32 shrink-0">
+              <div className="md:w-32 md:shrink-0">
                 <Select
                   value={item.status}
                   onValueChange={(value) => handleFieldUpdate(item.id, 'status', value)}
                   disabled={isSaving}
                 >
-                  <SelectTrigger className="h-7 text-xs">
+                  <SelectTrigger aria-label="Status" className="h-11 w-full text-xs md:h-7">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -197,13 +210,13 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
               </div>
 
               {/* Priority */}
-              <div className="w-28 shrink-0">
+              <div className="md:w-28 md:shrink-0">
                 <Select
                   value={item.priority}
                   onValueChange={(value) => handleFieldUpdate(item.id, 'priority', value)}
                   disabled={isSaving}
                 >
-                  <SelectTrigger className="h-7 text-xs">
+                  <SelectTrigger aria-label="Priority" className="h-11 w-full text-xs md:h-7">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -215,7 +228,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
               </div>
 
               {/* Category */}
-              <div className="w-32 shrink-0">
+              <div className="md:w-32 md:shrink-0">
                 <Select
                   value={item.category || 'none'}
                   onValueChange={(value) =>
@@ -223,7 +236,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
                   }
                   disabled={isSaving}
                 >
-                  <SelectTrigger className="h-7 text-xs">
+                  <SelectTrigger aria-label="Category" className="h-11 w-full text-xs md:h-7">
                     <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent>
@@ -236,11 +249,16 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
                   </SelectContent>
                 </Select>
               </div>
+             </div>
             </div>
-
+            {errors[item.id] && (
+              <p className="px-4 pb-3 text-sm text-destructive" role="alert">
+                {errors[item.id]}
+              </p>
+            )}
             {/* Expanded details */}
             {isExpanded && (
-              <div className="border-t bg-muted/30 p-4">
+              <div id={`feedback-details-${item.id}`} className="border-t bg-muted/30 p-4">
                 <div className="space-y-4">
                   {/* Full content */}
                   <div>
@@ -276,6 +294,7 @@ export function FeedbackTable({ feedback, onUpdate }: FeedbackTableProps) {
                       Admin Notes
                     </h4>
                     <textarea
+                      aria-label="Admin notes"
                       value={
                         isEditingNotes
                           ? editingNotes[item.id]

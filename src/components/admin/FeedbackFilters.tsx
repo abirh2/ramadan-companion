@@ -5,6 +5,7 @@
 
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -32,7 +33,14 @@ export function FeedbackFilters({
   onFiltersChange,
   pageOptions,
 }: FeedbackFiltersProps) {
-  const handleFilterChange = (key: keyof Filters, value: string) => {
+  // Debounce search so each key press does not trigger a fetch
+  const [search, setSearch] = useState(filters.search || '')
+  useEffect(() => {
+    if (search === (filters.search || '')) return
+    const id = setTimeout(() => onFiltersChange({ ...filters, search: search || undefined }), 300)
+    return () => clearTimeout(id)
+  }, [search, filters, onFiltersChange])
+const handleFilterChange = (key: keyof Filters, value: string) => {
     onFiltersChange({
       ...filters,
       [key]: value || undefined,
@@ -40,6 +48,7 @@ export function FeedbackFilters({
   }
 
   const clearFilters = () => {
+    setSearch('')
     onFiltersChange({})
   }
 
@@ -55,7 +64,7 @@ export function FeedbackFilters({
           <Filter className="h-4 w-4 text-muted-foreground" />
           <h3 className="text-sm font-medium">Filters</h3>
           {activeFilterCount > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+            <span className="rounded-round bg-primary px-2 py-0.5 type-caption text-primary-foreground">
               {activeFilterCount}
             </span>
           )}
@@ -65,7 +74,7 @@ export function FeedbackFilters({
             variant="ghost"
             size="sm"
             onClick={clearFilters}
-            className="h-8 px-2 text-xs"
+            className="px-2 text-xs"
           >
             <X className="mr-1 h-3 w-3" />
             Clear all
@@ -76,14 +85,14 @@ export function FeedbackFilters({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* Status filter */}
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="filter-status" className="mb-1 block text-xs font-medium text-text-secondary">
             Status
           </label>
           <Select
             value={filters.status || 'all'}
             onValueChange={(value) => handleFilterChange('status', value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="filter-status" className="h-11">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -97,14 +106,14 @@ export function FeedbackFilters({
 
         {/* Priority filter */}
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="filter-priority" className="mb-1 block text-xs font-medium text-text-secondary">
             Priority
           </label>
           <Select
             value={filters.priority || 'all'}
             onValueChange={(value) => handleFilterChange('priority', value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="filter-priority" className="h-11">
               <SelectValue placeholder="All priorities" />
             </SelectTrigger>
             <SelectContent>
@@ -118,14 +127,14 @@ export function FeedbackFilters({
 
         {/* Category filter */}
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="filter-category" className="mb-1 block text-xs font-medium text-text-secondary">
             Category
           </label>
           <Select
             value={filters.category || 'all'}
             onValueChange={(value) => handleFilterChange('category', value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="filter-category" className="h-11">
               <SelectValue placeholder="All categories" />
             </SelectTrigger>
             <SelectContent>
@@ -141,14 +150,14 @@ export function FeedbackFilters({
 
         {/* Page filter */}
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="filter-page" className="mb-1 block text-xs font-medium text-text-secondary">
             Page
           </label>
           <Select
             value={filters.page_path || 'all'}
             onValueChange={(value) => handleFilterChange('page_path', value === 'all' ? '' : value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="filter-page" className="h-11">
               <SelectValue placeholder="All pages" />
             </SelectTrigger>
             <SelectContent>
@@ -165,14 +174,15 @@ export function FeedbackFilters({
 
       {/* Search filter */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+        <label htmlFor="filter-search" className="mb-1 block text-xs font-medium text-text-secondary">
           Search content
         </label>
         <Input
+          id="filter-search"
           placeholder="Search feedback content..."
-          value={filters.search || ''}
-          onChange={(e) => handleFilterChange('search', e.target.value)}
-          className="h-9"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-11"
         />
       </div>
     </div>
