@@ -27,6 +27,10 @@ export interface RamadanCountdown {
   ramadanStartDate: string | null
   loading: boolean
   error: string | null
+  /** Before the month, during it, or after it ended. */
+  phase?: 'before' | 'during' | 'after'
+  /** True when no location is saved, so no suhoor or iftar time is shown. */
+  locationNeeded?: boolean
 }
 
 export interface PrayerTime {

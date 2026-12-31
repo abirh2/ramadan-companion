@@ -1,319 +1,85 @@
-import { renderHook, waitFor } from '@testing-library/react'
+/**
+ * @jest-environment jsdom
+ */
+process.env.TZ = 'America/New_York'
+import { act, renderHook } from '@testing-library/react'
 import { useRamadanCountdown } from '../useRamadanCountdown'
 import { AuthContext } from '@/components/auth/AuthProvider'
-import { AuthContextType } from '@/types/auth.types'
+import type { AuthContextType } from '@/types/auth.types'
 
-// Mock fetch globally
-global.fetch = jest.fn()
+const auth = { user: null, session: null, profile: null, loading: false } as unknown as AuthContextType
+const wrapper = ({ children }: { children: React.ReactNode }) => <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
 
-const mockAuthContext: AuthContextType = {
-  user: { id: '123', email: 'test@example.com' } as AuthContextType['user'],
-  session: {} as AuthContextType['session'],
-  profile: null,
-  loading: false,
-  signIn: jest.fn(),
-  signUp: jest.fn(),
-  signInWithOAuth: jest.fn(),
-  signInWithApple: jest.fn(),
-  signOut: jest.fn(),
-  refreshProfile: jest.fn(),
+// Fixture: New York, ISNA. Ramadan 1447 = 2026-02-18 for 30 days (Umm al-Qura). Fajr 05:30, Maghrib 17:35 on day 1.
+// jest's fake Date breaks praytime's `date.constructor === Date` check, so only timers are faked
+// and "now" comes from a small Date subclass.
+const RealDate = Date
+let fixedNow = 0
+class FixedDate extends RealDate {
+  constructor(...args: [] | [number | string | Date] | [number, number, number?, number?, number?, number?, number?]) {
+    if (args.length === 0) super(fixedNow)
+    else super(...(args as ConstructorParameters<typeof Date>))
+  }
+  static now() { return fixedNow }
+}
+function setNow(iso: string) { fixedNow = RealDate.parse(iso) }
+
+function setup(iso: string, withLocation = true) {
+  jest.useFakeTimers({ doNotFake: ['Date'] })
+  global.Date = FixedDate as unknown as DateConstructor
+  setNow(iso)
+  localStorage.clear()
+  localStorage.setItem('calculation_method', '2')
+  if (withLocation) {
+    localStorage.setItem('location_lat', '40.7128')
+    localStorage.setItem('location_lng', '-74.006')
+    localStorage.setItem('location_city', 'New York, United States')
+  }
+  return renderHook(() => useRamadanCountdown(), { wrapper })
 }
 
-const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <AuthContext.Provider value={mockAuthContext}>
-    {children}
-  </AuthContext.Provider>
-)
+afterEach(() => { global.Date = RealDate; jest.useRealTimers() })
 
-describe('useRamadanCountdown', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    jest.useFakeTimers()
-    // Mock localStorage
-    Storage.prototype.getItem = jest.fn(() => '0')
+describe('useRamadanCountdown (shared Ramadan schedule)', () => {
+  it('counts down to iftar during the day', () => {
+    const { result } = setup('2026-02-18T12:35:00-05:00')
+    expect(result.current).toMatchObject({ isRamadan: true, phase: 'during', currentRamadanDay: 1, nextEvent: 'iftar', timeUntilEvent: '05:00:00', ramadanYear: 1447 })
   })
 
-  afterEach(() => {
-    jest.runOnlyPendingTimers()
-    jest.useRealTimers()
+  it('after iftar, counts to tomorrow\u2019s own Fajr', () => {
+    const { result } = setup('2026-02-18T20:00:00-05:00')
+    expect(result.current).toMatchObject({ nextEvent: 'suhoor', currentRamadanDay: 1 })
+    expect(result.current.timeUntilEvent).toBe('09:28:00') // 20:00 -> 05:28 next day
   })
 
-  describe('Countdown Timer Logic', () => {
-    it('should display detailed countdown before Ramadan starts', async () => {
-      // Set current time to December 1, 2024
-      const mockCurrentDate = new Date('2024-12-01T12:00:00Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      // Mock API response for before Ramadan
-      const mockHijriResponse = {
-        currentHijri: { day: 28, month: 5, year: 1446, monthName: 'Jumādá al-Ūlá' },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 90,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockHijriResponse,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      // Wait for initial data load
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      // Verify initial state
-      expect(result.current.isRamadan).toBe(false)
-      expect(result.current.timeUntilEvent).toMatch(/^\d+d \d+h \d+m \d+s$/)
-      expect(result.current.daysUntilRamadan).toBeGreaterThan(0)
-
-      // Advance time by 1 second
-      jest.advanceTimersByTime(1000)
-
-      await waitFor(() => {
-        expect(result.current.timeUntilEvent).toMatch(/^\d+d \d+h \d+m \d+s$/)
-      })
-    })
-
-    it('should format countdown with correct units (days, hours, minutes, seconds)', async () => {
-      const mockCurrentDate = new Date('2025-02-28T23:59:00Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      const mockHijriResponse = {
-        currentHijri: { day: 28, month: 8, year: 1446, monthName: "Sha'ban" },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 1,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockHijriResponse,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      // Should show "0d 0h 1m 0s" format
-      expect(result.current.timeUntilEvent).toMatch(/\d+d \d+h \d+m \d+s/)
-    })
-
-    it('should update countdown every second', async () => {
-      const mockCurrentDate = new Date('2025-02-28T23:59:50Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      const mockHijriResponse = {
-        currentHijri: { day: 28, month: 8, year: 1446, monthName: "Sha'ban" },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 1,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        json: async () => mockHijriResponse,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      const firstCountdown = result.current.timeUntilEvent
-
-      // Advance time by 5 seconds
-      jest.advanceTimersByTime(5000)
-
-      await waitFor(() => {
-        expect(result.current.timeUntilEvent).not.toBe(firstCountdown)
-      })
-    })
-
-    it('should calculate days correctly for countdown', async () => {
-      // 90 days before Ramadan
-      const mockCurrentDate = new Date('2024-12-01T00:00:00Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      const mockHijriResponse = {
-        currentHijri: { day: 28, month: 5, year: 1446, monthName: 'Jumādá al-Ūlá' },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 90,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockHijriResponse,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      // Hook calculates days from current time, may be 89 or 90 due to calculation timing
-      expect(result.current.daysUntilRamadan).toBeGreaterThanOrEqual(89)
-      expect(result.current.daysUntilRamadan).toBeLessThanOrEqual(90)
-      expect(result.current.timeUntilEvent).toMatch(/\d+d \d+h \d+m \d+s/)
-    })
-
-    it('should update countdown when time advances', async () => {
-      // 5 seconds before Ramadan
-      const mockCurrentDate = new Date('2025-02-28T23:59:55Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      const beforeRamadanResponse = {
-        currentHijri: { day: 29, month: 8, year: 1446, monthName: "Sha'ban" },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 1,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        json: async () => beforeRamadanResponse,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      expect(result.current.isRamadan).toBe(false)
-      const initialCountdown = result.current.timeUntilEvent
-
-      // Advance time by 2 seconds
-      jest.advanceTimersByTime(2000)
-
-      await waitFor(() => {
-        // Countdown should have updated
-        expect(result.current.timeUntilEvent).not.toBe(initialCountdown)
-      })
-    })
+  it('stays correct across the spring-forward night', () => {
+    const { result } = setup('2026-03-07T21:00:00-05:00')
+    expect(result.current.nextEvent).toBe('suhoor')
+    expect(result.current.timeUntilEvent).toBe('08:04:00') // Fajr 06:04 EDT = 10:04Z, now 02:00Z
   })
 
-  describe('During Ramadan', () => {
-    it('should show current Ramadan day', async () => {
-      const mockCurrentDate = new Date('2025-03-10T12:00:00Z')
-      jest.setSystemTime(mockCurrentDate)
-
-      const mockHijriResponse = {
-        currentHijri: { day: 10, month: 9, year: 1446, monthName: 'Ramadan' },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: null,
-        isRamadan: true,
-        currentRamadanDay: 10,
-      }
-
-      const mockPrayerTimesResponse = {
-        code: 200,
-        data: {
-          timings: {
-            Fajr: '05:00',
-            Maghrib: '18:00',
-          },
-        },
-      }
-
-      ;(global.fetch as jest.Mock)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockHijriResponse,
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockPrayerTimesResponse,
-        })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      expect(result.current.isRamadan).toBe(true)
-      expect(result.current.currentRamadanDay).toBe(10)
-    })
+  it('moves to the next day at local midnight', () => {
+    const { result } = setup('2026-02-18T23:59:50-05:00')
+    expect(result.current.currentRamadanDay).toBe(1)
+    setNow('2026-02-19T00:00:05-05:00')
+    act(() => { jest.advanceTimersByTime(15_000) })
+    expect(result.current.currentRamadanDay).toBe(2)
   })
 
-  describe('Error Handling', () => {
-    it('should handle API errors gracefully', async () => {
-      ;(global.fetch as jest.Mock).mockRejectedValueOnce(new Error('Network error'))
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      expect(result.current.error).toBeTruthy()
-    })
-
-    it('should handle invalid API responses', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-      })
-
-      const { result } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      expect(result.current.error).toBeTruthy()
-    })
+  it('shows the time until Ramadan before it starts', () => {
+    const { result } = setup('2026-02-16T00:00:00-05:00')
+    expect(result.current).toMatchObject({ isRamadan: false, phase: 'before', daysUntilRamadan: 2, ramadanStartDate: '2026-02-18' })
+    // Same target as the page: day 1 suhoor (Fajr 05:30), not midnight.
+    expect(result.current.timeUntilEvent).toBe('2 days 5 h')
   })
 
-  describe('Cleanup', () => {
-    it('should clear interval on unmount', async () => {
-      const mockCurrentDate = new Date('2024-12-01T00:00:00Z')
-      jest.setSystemTime(mockCurrentDate)
+  it('reports an ended month after the last day', () => {
+    const { result } = setup('2026-03-25T12:00:00-04:00')
+    expect(result.current).toMatchObject({ isRamadan: false, phase: 'after' })
+  })
 
-      const mockHijriResponse = {
-        currentHijri: { day: 28, month: 5, year: 1446, monthName: 'Jumādá al-Ūlá' },
-        ramadanStart: '2025-03-01T00:00:00.000Z',
-        ramadanEnd: '2025-03-30T00:00:00.000Z',
-        daysUntilRamadan: 90,
-        isRamadan: false,
-        currentRamadanDay: undefined,
-      }
-
-      ;(global.fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        json: async () => mockHijriResponse,
-      })
-
-      const { result, unmount } = renderHook(() => useRamadanCountdown(), { wrapper })
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false)
-      })
-
-      const timerCount = jest.getTimerCount()
-      unmount()
-
-      // After unmount, timers should be cleared
-      expect(jest.getTimerCount()).toBeLessThan(timerCount)
-    })
+  it('does not guess times without a saved location', () => {
+    const { result } = setup('2026-02-18T12:35:00-05:00', false)
+    expect(result.current).toMatchObject({ isRamadan: true, locationNeeded: true, nextEvent: null, timeUntilEvent: null })
   })
 })

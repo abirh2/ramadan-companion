@@ -1,3 +1,5 @@
+import { clearRamadanData } from '@/lib/ramadan/storage'
+
 const LOCAL_USER_DATA_KEYS = [
   'location_lat',
   'location_lng',
@@ -48,4 +50,6 @@ export function clearLocalUserData(): void {
   for (const key of keysToRemove) {
     localStorage.removeItem(key)
   }
+  // Ramadan Today diary, reading plan and confirmed start date.
+  clearRamadanData()
 }

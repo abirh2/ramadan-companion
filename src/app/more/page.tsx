@@ -9,6 +9,7 @@ import {
   BookOpenText,
   Building2,
   CalendarDays,
+  Moon,
   ChevronRight,
   CircleDollarSign,
   Compass,
@@ -27,6 +28,9 @@ import { FeedbackButton } from '@/components/FeedbackButton'
 import { LoginModal } from '@/components/auth/LoginModal'
 import { useAuth } from '@/hooks/useAuth'
 import { useAdmin } from '@/hooks/useAdmin'
+import { useRamadan } from '@/hooks/useRamadan'
+import { diffDays, ramadanDayOf } from '@/lib/ramadan/dates'
+import { formatClock } from '@/lib/ramadan/schedule'
 
 const moreSections = [
   {
@@ -41,6 +45,7 @@ const moreSections = [
     title: 'Tools',
     items: [
       { label: 'Qibla', description: 'Find the prayer direction', href: '/times#qibla', icon: Compass },
+      { label: 'Ramadan Today', description: 'Suhoor, iftar, reading plan, diary, printable timetable', href: '/ramadan', icon: Moon },
       { label: 'Islamic Calendar', description: 'Hijri dates and Islamic events', href: '/calendar', icon: CalendarDays },
       { label: 'Nearby Mosques', description: 'Find mosques near you', href: '/places/mosques', icon: Building2 },
       { label: 'Halal Food', description: 'Find halal food near you', href: '/places/food', icon: Utensils },
@@ -93,6 +98,18 @@ function MoreLink({ item }: { item: MoreItem }) {
   return <Link href={item.href} className="more-row group"><RowContent {...item} /></Link>
 }
 
+/** The Ramadan row shows the one fact that matters now, and falls back to the feature list. */
+function RamadanLink({ item }: { item: MoreItem }) {
+  const { month, phase, schedule, today } = useRamadan()
+  const day = month && phase === 'during' ? ramadanDayOf(today, month) : null
+  const left = month ? diffDays(month.startYmd, today) : 0
+  const live = !month ? null
+    : phase === 'before' ? `Starts in ${left} ${left === 1 ? 'day' : 'days'}${schedule[0] ? ` · first suhoor ${formatClock(schedule[0].fajr)}` : ''}`
+    : phase === 'after' ? 'Ended · timetable and notes saved'
+    : day && schedule[day - 1] ? `Day ${day} · iftar ${formatClock(schedule[day - 1].maghrib)}` : null
+  return <Link href={item.href} className="more-row group"><RowContent {...item} description={live ?? item.description} /></Link>
+}
+
 export default function MorePage() {
   const { user, profile, loading } = useAuth()
   const { isAdmin } = useAdmin()
@@ -113,7 +130,7 @@ export default function MorePage() {
           <section key={section.title} aria-labelledby={`more-${section.title.toLowerCase()}`}>
             <h2 id={`more-${section.title.toLowerCase()}`} className="more-section-title">{section.title}</h2>
             <div className="more-group">
-              {section.items.map((item) => <MoreLink key={item.href} item={item} />)}
+              {section.items.map((item) => item.href === '/ramadan' ? <RamadanLink key={item.href} item={item} /> : <MoreLink key={item.href} item={item} />)}
               {section.title === 'Settings' && (
                 <div className="more-row flex-wrap">
                   <RowContent icon={Palette} label="Appearance" description="Choose a comfortable reading theme" chevron={false} />

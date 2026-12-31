@@ -796,3 +796,11 @@
     background: var(--surface-primary);
   }
 }
+
+/* Ramadan Today poster: while printing, only the poster image is shown. */
+#ramadan-print-root { display: none; }
+@media print {
+  body > *:not(#ramadan-print-root) { display: none !important; }
+  #ramadan-print-root { display: block !important; }
+  #ramadan-print-root img { display: block; width: 100%; height: auto; break-inside: avoid; }
+}

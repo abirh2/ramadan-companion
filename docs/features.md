@@ -3349,3 +3349,6 @@ Click Action: Opens /times page
 - **V1.2:** Snooze functionality
 - **V1.3:** Notification history log
 - **V2.0:** Advanced scheduling (weekday/weekend differences)
+
+## Ramadan Today (`/ramadan`)
+Suhoor and iftar times for the whole month, a Quran reading plan (full, 15 or 10 juz), a private on-device diary, and a printable or shareable timetable (Prayer arch, Mosque at dusk, Blue tile; US Letter or A4; full month or one week). Reached from the Home Ramadan card and More. Times are calculated on the device with the saved location, method and Hijri adjustment. Diary text and reading progress stay in this browser and are removed on account deletion. Spec: `.kiro/specs/ramadan-today/`.

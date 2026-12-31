@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RetryNotice } from '@/components/dashboard/RetryNotice'
 import {
@@ -40,6 +41,11 @@ function formatDate(iso: string): string {
     day: 'numeric',
     year: 'numeric',
   })
+}
+
+/** Spoken form of "38 days 6 h" / "5 h 12 min", without seconds. */
+function spokenStartsIn(t: string): string {
+  return t.replace(/ h\b/, ' hours').replace(/ min\b/, ' minutes').replace(/ \d+ s$/, '')
 }
 
 /** Spoken form of a countdown, without seconds so it never reads as a ticking clock. */
@@ -155,13 +161,18 @@ function GenericEventCard({ event }: { event: IslamicEventWithCountdown }) {
   )
 }
 
-// Ramadan card wraps useRamadanCountdown. The ticking text is hidden from screen
-// readers; a static sentence without seconds replaces it.
+// Ramadan card reads the same schedule as the Ramadan page. The ticking text is hidden from
+// screen readers; a static sentence without seconds replaces it.
 function RamadanEventCard() {
   const countdown = useRamadanCountdown()
   const moon = <Moon className="h-4 w-4" aria-hidden="true" />
-  const decor = <Moon className="h-16 w-16" />
-
+  const decor = false // DESIGN.md: no decorative crescents
+  // The link's ::after covers the whole card, so the whole card opens the page.
+  const open = (
+    <Link href="/ramadan" className="type-nav inline-flex min-h-touch items-center gap-1 rounded-control after:absolute after:inset-0 after:z-20 after:rounded-feature focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-surface-feature-foreground">
+      Open Ramadan Today <ChevronRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  )
   if (countdown.loading) {
     return (
       <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear}`} decor={decor}>
@@ -173,24 +184,30 @@ function RamadanEventCard() {
       </FeatureCard>
     )
   }
-
+  if (countdown.phase === 'after') {
+    return (
+      <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear}`} decor={decor}>
+        <p className="type-feature-number">Ramadan ended</p>
+        <p className={`type-body-secondary ${MUTED}`}>Your timetable, reading and notes are saved on this device.</p>
+        {open}
+      </FeatureCard>
+    )
+  }
   if (!countdown.isRamadan) {
     return (
       <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear}`} decor={decor}>
         <div>
           <p className={`type-caption mb-1 ${MUTED}`}>Starts in</p>
           <p className="type-feature-number tabular-nums" aria-hidden="true">{countdown.timeUntilEvent ?? '—'}</p>
-          {countdown.timeUntilEvent && <p className="sr-only">Ramadan starts in {spokenCountdown(countdown.timeUntilEvent)}</p>}
+          {countdown.timeUntilEvent && <p className="sr-only">Ramadan starts in {spokenStartsIn(countdown.timeUntilEvent)}</p>}
         </div>
         <p className={`type-caption ${MUTED}`}>
-          {countdown.ramadanStartDate
-            ? `Expected: ${formatDate(countdown.ramadanStartDate)} · Adjust in Settings`
-            : 'Adjust in Settings'}
+          {countdown.ramadanStartDate ? `Expected: ${formatDate(countdown.ramadanStartDate)} · Confirm your local start date` : 'Prepare your timetable'}
         </p>
+        {open}
       </FeatureCard>
     )
   }
-
   const label = countdown.nextEvent === 'iftar' ? 'Until Iftar (Maghrib)' : 'Until Suhoor ends (Fajr)'
   return (
     <FeatureCard icon={moon} title={`Ramadan ${countdown.ramadanYear} · Day ${countdown.currentRamadanDay}`} decor={decor}>
@@ -201,15 +218,14 @@ function RamadanEventCard() {
           <p className={`type-body-secondary ${MUTED}`} aria-hidden="true">{label}</p>
         </>
       ) : (
-        <>
-          <p className="type-feature-number">Ramadan Mubarak</p>
-          <p className={`type-body-secondary ${MUTED}`}>Day {countdown.currentRamadanDay} of 30</p>
-        </>
+        <p className={`type-body-secondary ${MUTED}`}>
+          {countdown.locationNeeded ? 'Add your location to see suhoor and iftar times.' : 'Ramadan Mubarak. The last iftar has passed.'}
+        </p>
       )}
+      {open}
     </FeatureCard>
   )
 }
-
 function DailyMotivationCard() {
   const reminder = getDailyReminder()
   return (
@@ -223,7 +239,7 @@ function DailyMotivationCard() {
 // ── Carousel ───────────────────────────────────────────────────────────────
 // Native scroll-snap row: swipe, momentum and RTL come from the browser.
 export function IslamicEventsCarousel() {
-  const { events, loading, error, refetch } = useIslamicEvents()
+  const { events: rawEvents, loading, error, refetch } = useIslamicEvents()
   const scroller = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
 
@@ -247,6 +263,9 @@ export function IslamicEventsCarousel() {
 
   if (error) return <RetryNotice title="Unable to load events" onRetry={refetch} />
 
+  // From 40 days before Ramadan until it ends, the Ramadan card leads. Otherwise keep calendar order.
+  const pinRamadan = (e: IslamicEventWithCountdown) => !!e.flags?.isRamadan && (e.isActive || (e.daysUntil >= 0 && e.daysUntil <= 40))
+  const events = [...rawEvents.filter(pinRamadan), ...rawEvents.filter((e) => !pinRamadan(e))]
   const slides = [...events.map((e) => e.id), '__motivation__']
   const total = slides.length
   const current = Math.min(index, total - 1)

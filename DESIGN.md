@@ -242,6 +242,6 @@ Navigation labels are compact, semibold, and sentence case. Active state uses co
 
 - **Don't** use pure black, cold gray canvases, bright yellow gold, or purple/blue AI gradients.
 - **Don't** stack cards within cards or use shadows on every container.
-- **Don't** use decorative crescents, mosques, or unattributed calligraphy as filler.
+- **Don't** use decorative crescents, mosques, or unattributed calligraphy as filler. Exception: the optional printable and shareable poster styles may use illustration (for example the Mosque at dusk style). App chrome may not.
 - **Don't** rely on color alone for success, warning, selection, or error state.
 - **Don't** use arbitrary radii, one-off shadows, or screen-specific palette values when a semantic role exists.
