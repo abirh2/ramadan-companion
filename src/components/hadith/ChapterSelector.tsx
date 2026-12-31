@@ -52,7 +52,7 @@ export function ChapterSelector({ bookSlug }: ChapterSelectorProps) {
   return (
     <div className="space-y-4">
       {/* Chapter search — a single sticky row above the list, visible while scrolling */}
-      <div className="sticky top-0 z-10 -mx-1 bg-canvas px-1 py-2">
+      <div className="sticky top-[calc(var(--safe-area-top)+3.5625rem)] z-10 -mx-1 bg-canvas px-1 py-2">
         <div className="relative mx-auto w-full max-w-md">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary"

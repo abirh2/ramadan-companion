@@ -20,7 +20,7 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
         <DialogHeader>
           <DialogTitle>Hadith Grading System</DialogTitle>
           <DialogDescription>
-            Understanding the authenticity levels of hadith narrations
+            General explanation of common hadith grades. Not taken from a cited reference.
           </DialogDescription>
         </DialogHeader>
 
@@ -75,15 +75,6 @@ export function HadithGradingDialog({ open, onOpenChange }: HadithGradingDialogP
             <p className="text-sm">
               <span className="font-semibold">Grade assigned by:</span> Grader not stated by the
               data source (HadithAPI)
-            </p>
-          </div>
-          {/* Footer Note */}
-          <div>
-            <p className="type-caption text-muted-foreground italic">
-              Note: These gradings are scholarly assessments by hadith experts (muhaddithin) 
-              who carefully evaluated the chain of narration and narrator reliability. 
-              Understanding these classifications helps Muslims appreciate the rigorous 
-              preservation of prophetic traditions.
             </p>
           </div>
         </div>

@@ -22,6 +22,20 @@ interface ChapterRowProps {
 export function ChapterRow({ chapter, bookSlug, showUrdu = false }: ChapterRowProps) {
   const hasArabicTitle = chapter.chapterArabic?.trim().length > 0
   const hasUrduTitle = chapter.chapterUrdu?.trim().length > 0
+  // Long Arabic titles squeeze the English one into a narrow column, so they stack under it.
+  const stackArabic = hasArabicTitle && chapter.chapterArabic.trim().length > 16
+  const arabicTitle = (
+    <span
+      className={cn(
+        'type-arabic break-words text-text-primary',
+        stackArabic ? 'mt-1 block text-right' : 'min-w-0 max-w-[35%] text-right text-base'
+      )}
+      dir="rtl"
+      lang="ar"
+    >
+      {chapter.chapterArabic}
+    </span>
+  )
 
   return (
     <Link
@@ -40,7 +54,7 @@ export function ChapterRow({ chapter, bookSlug, showUrdu = false }: ChapterRowPr
 
       {/* Titles */}
       <span className="min-w-0 flex-1">
-        <span className="type-nav block text-teal">
+        <span className="type-nav block text-text-primary">
           {chapter.chapterEnglish}
         </span>
         {showUrdu && hasUrduTitle && (
@@ -50,20 +64,8 @@ export function ChapterRow({ chapter, bookSlug, showUrdu = false }: ChapterRowPr
         )}
       </span>
 
-      {/* Trailing Arabic title — omitted entirely (no reserved space) when empty.
-          It must wrap (never force horizontal overflow at 320px), so it is
-          allowed to shrink (`min-w-0`, no `flex-shrink-0`), capped to a share of
-          the row, and broken across lines with `break-words` rather than clipped. */}
-      {hasArabicTitle && (
-        <span
-          className="type-arabic min-w-0 max-w-[45%] break-words text-right text-teal"
-          dir="rtl"
-          lang="ar"
-        >
-          {chapter.chapterArabic}
-        </span>
-      )}
-
+      {/* Short Arabic titles sit trailing; omitted entirely when empty. */}
+      {hasArabicTitle && !stackArabic && arabicTitle}
       <ChevronRight
         className="h-4 w-4 flex-shrink-0 text-text-tertiary"
         aria-hidden="true"

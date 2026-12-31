@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Copy, Heart, Check, X } from 'lucide-react'
+import { LoginModal } from '@/components/auth/LoginModal'
 import { cn } from '@/lib/utils'
 import { useHadithFavorites } from '@/hooks/useHadithFavorites'
 import type { HadithData, HadithLanguageId, HadithFavoriteData } from '@/types/hadith.types'
@@ -43,7 +44,13 @@ export function HadithActionBar({ hadith, selectedLanguage }: HadithActionBarPro
     hadithArabic: hadith.hadithArabic,
   }
 
-  const { isFavorited, toggleFavorite } = useHadithFavorites(hadithFavoriteData)
+  const { isFavorited, toggleFavorite, requiresAuth } = useHadithFavorites(hadithFavoriteData)
+  const [signInPrompt, setSignInPrompt] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const handleFavorite = () => {
+    if (requiresAuth) setSignInPrompt(true)
+    else void toggleFavorite()
+  }
 
   // Byte-identical composed copy-translation string, preserved verbatim.
   const copyTranslationText = `${narratorText}\n\n${translationText}\n\nSource: ${hadith.book.bookName} — ${hadith.book.writerName}\nChapter: ${hadith.chapter.chapterEnglish}\nHadith #${hadith.hadithNumber} (${hadith.status})\n\n* Hadith numbering follows HadithAPI edition`
@@ -93,13 +100,13 @@ export function HadithActionBar({ hadith, selectedLanguage }: HadithActionBarPro
     )
 
   return (
-    <div className="flex items-center gap-1 pt-1">
-      {/* Favorite — toggles via useHadithFavorites; no-ops when not authenticated */}
+    <div className="flex flex-wrap items-center gap-1 pt-1">
+      {/* Favorite — toggles via useHadithFavorites; signed-out users get a sign-in prompt */}
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        onClick={toggleFavorite}
+        onClick={handleFavorite}
         className={cn(targetClasses, isFavorited && 'text-primary')}
         title={favoriteLabel}
         aria-label={favoriteLabel}
@@ -142,6 +149,19 @@ export function HadithActionBar({ hadith, selectedLanguage }: HadithActionBarPro
         {copyIcon(translationState)}
         <span className="sr-only">{copyTranslationLabel}</span>
       </Button>
+      {signInPrompt && requiresAuth && (
+        <p role="status" className="type-caption basis-full text-text-secondary">
+          Sign in to save favorites.{' '}
+          <button
+            type="button"
+            onClick={() => setLoginOpen(true)}
+            className="min-h-11 font-semibold text-primary underline underline-offset-4"
+          >
+            Sign in
+          </button>
+        </p>
+      )}
+      {loginOpen && <LoginModal open onOpenChange={setLoginOpen} />}
     </div>
   )
 }

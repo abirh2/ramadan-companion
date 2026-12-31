@@ -54,21 +54,22 @@ export default async function ChapterHadithsPage({ params }: PageProps) {
   return (
     <div className="bg-canvas">
       <div className="container mx-auto px-4 py-6 max-w-4xl">
-        <ReaderHeader
-          bookSlug={bookSlug}
-          chapterNumber={chapterNumber}
-          bookNameDisplay={bookNameDisplay}
-        />
         {/* HadithList reads the `?lang=` param via useSearchParams, which the
             App Router requires to sit inside a Suspense boundary. */}
         <Suspense
           fallback={
-            <div className="py-12 text-center">
-              <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-border-subtle border-t-primary" />
-            </div>
+            <ReaderHeader
+              bookSlug={bookSlug}
+              chapterNumber={chapterNumber}
+              collectionName={bookNameDisplay}
+            />
           }
         >
-          <HadithList bookSlug={bookSlug} chapterNumber={chapterNumber} />
+          <HadithList
+            bookSlug={bookSlug}
+            chapterNumber={chapterNumber}
+            bookNameDisplay={bookNameDisplay}
+          />
         </Suspense>
       </div>
     </div>

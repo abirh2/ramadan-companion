@@ -33,7 +33,7 @@ export function CollectionRow({ book }: CollectionRowProps) {
     >
       {/* Collection name + writer + optional death year */}
       <span className="min-w-0 flex-1">
-        <span className="type-nav block text-teal">{book.bookName}</span>
+        <span className="type-nav block text-text-primary">{book.bookName}</span>
         <span className="mt-0.5 block text-sm text-text-secondary">
           {book.writerName}
           {deathYear && ` · d. ${deathYear} AH`}

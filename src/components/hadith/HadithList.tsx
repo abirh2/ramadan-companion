@@ -7,6 +7,7 @@ import { Loader2, Info } from 'lucide-react'
 import { HadithItem } from './HadithItem'
 import { HadithLanguageSelector } from './HadithLanguageSelector'
 import { HadithGradingDialog } from './HadithGradingDialog'
+import { ReaderHeader } from './ReaderHeader'
 import { ReturnToTopButton } from './ReturnToTopButton'
 import { useHadithsByChapter } from '@/hooks/useHadithsByChapter'
 import { HADITH_LANGUAGES } from '@/types/hadith.types'
@@ -14,13 +15,16 @@ import { HADITH_LANGUAGES } from '@/types/hadith.types'
 interface HadithListProps {
   bookSlug: string
   chapterNumber: string
+  bookNameDisplay: string
 }
 
-export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
+export function HadithList({ bookSlug, chapterNumber, bookNameDisplay }: HadithListProps) {
   const [gradingDialogOpen, setGradingDialogOpen] = useState(false)
 
   const {
     hadiths,
+    book,
+    chapter,
     loading,
     loadingMore,
     error,
@@ -52,13 +56,25 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
     }
   }, [langParam, selectedLanguage, setLanguage])
 
+  // One fetch feeds both the header and the list.
+  const header = (
+    <ReaderHeader
+      bookSlug={bookSlug}
+      chapterNumber={chapterNumber}
+      collectionName={(book?.bookName || bookNameDisplay).trim()}
+      chapterTitle={!loading && chapter ? chapter.chapterEnglish.trim() : undefined}
+    />
+  )
   // Initial-load spinner — sits on the reading canvas via semantic tokens.
   if (loading) {
     return (
-      <div className="py-12 text-center">
-        <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-border-subtle border-t-primary" />
-        <p className="mt-4 text-text-secondary">Loading hadiths...</p>
-      </div>
+      <>
+        {header}
+        <div className="py-12 text-center" role="status">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-border-subtle border-t-primary motion-reduce:animate-none" aria-hidden="true" />
+          <p className="mt-4 text-text-secondary">Loading hadiths...</p>
+        </div>
+      </>
     )
   }
 
@@ -68,18 +84,24 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
   // already-loaded hadiths are retained (Requirement 10.8).
   if (error && hadiths.length === 0) {
     return (
-      <div className="py-12 text-center">
-        <p className="mb-2 text-destructive">Error loading hadiths</p>
-        <p className="type-caption text-text-tertiary">{error}</p>
-      </div>
+      <>
+        {header}
+        <div className="py-12 text-center">
+          <p className="mb-2 text-destructive">Error loading hadiths</p>
+          <p className="type-caption text-text-tertiary">{error}</p>
+        </div>
+      </>
     )
   }
 
   if (hadiths.length === 0) {
     return (
-      <div className="py-12 text-center">
-        <p className="text-text-secondary">No hadiths found in this chapter</p>
-      </div>
+      <>
+        {header}
+        <div className="py-12 text-center">
+          <p className="text-text-secondary">No hadiths found in this chapter</p>
+        </div>
+      </>
     )
   }
 
@@ -87,29 +109,34 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
   const loadMoreFailed = Boolean(error) && hadiths.length > 0
 
   return (
+    <>
+    {header}
     <div className="space-y-8">
       {/* Quiet reading-controls row: count line, grading-info, language selector.
           Sits on the canvas with no card/box treatment (Requirements 4.6, 7.9). */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="type-caption text-text-secondary">
-          Showing {hadiths.length} of {totalHadiths} hadith{totalHadiths !== 1 ? 's' : ''}
-          {' · '}Numbering follows the HadithAPI edition and may differ from other publications
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-touch"
-            onClick={() => setGradingDialogOpen(true)}
-            aria-label="Learn about hadith grading"
-          >
-            <Info className="h-4 w-4 text-text-secondary" aria-hidden="true" />
-          </Button>
-          <HadithLanguageSelector
-            value={selectedLanguage}
-            onValueChange={setLanguage}
-          />
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <p className="type-caption text-text-secondary">
+            Showing {hadiths.length} of {totalHadiths} hadith{totalHadiths !== 1 ? 's' : ''}
+          </p>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              className="min-h-touch px-2 text-text-secondary"
+              onClick={() => setGradingDialogOpen(true)}
+            >
+              <Info className="h-4 w-4" aria-hidden="true" />
+              About grades
+            </Button>
+            <HadithLanguageSelector
+              value={selectedLanguage}
+              onValueChange={setLanguage}
+            />
+          </div>
         </div>
+        <p className="text-[0.78rem] leading-snug text-text-secondary">
+          Numbering follows the HadithAPI edition and may differ from other publications.
+        </p>
       </div>
 
       {/* Hadith list on the reading canvas. Hairline dividers separate hadiths,
@@ -121,7 +148,11 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
             key={`${hadith.bookSlug}-${hadith.hadithNumber}-${index}`}
             className={index === 0 ? '' : 'border-t border-border-subtle pt-8'}
           >
-            <HadithItem hadith={hadith} selectedLanguage={selectedLanguage} />
+            <HadithItem
+              hadith={hadith}
+              selectedLanguage={selectedLanguage}
+              onOpenGrading={() => setGradingDialogOpen(true)}
+            />
           </div>
         ))}
       </div>
@@ -164,5 +195,6 @@ export function HadithList({ bookSlug, chapterNumber }: HadithListProps) {
         onOpenChange={setGradingDialogOpen}
       />
     </div>
+    </>
   )
 }

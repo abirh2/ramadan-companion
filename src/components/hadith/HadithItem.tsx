@@ -1,8 +1,6 @@
 'use client'
 
-import { useState } from 'react'
 import { AlertTriangle, Check, Info } from 'lucide-react'
-import { HadithGradingDialog } from './HadithGradingDialog'
 import { HadithActionBar } from './HadithActionBar'
 import type { HadithData, HadithLanguageId } from '@/types/hadith.types'
 
@@ -19,10 +17,11 @@ const gradeFor = (status: string) =>
 interface HadithItemProps {
   hadith: HadithData
   selectedLanguage: HadithLanguageId
+  /** Opens the single grading dialog owned by HadithList. */
+  onOpenGrading: () => void
 }
 
-export function HadithItem({ hadith, selectedLanguage }: HadithItemProps) {
-  const [gradingDialogOpen, setGradingDialogOpen] = useState(false)
+export function HadithItem({ hadith, selectedLanguage, onOpenGrading }: HadithItemProps) {
 
   // Translation and narrator for the selected reading language.
   // Arabic is always shown regardless of language (Requirement 8.4).
@@ -57,8 +56,8 @@ export function HadithItem({ hadith, selectedLanguage }: HadithItemProps) {
         {hasStatus ? (
           <button
             type="button"
-            onClick={() => setGradingDialogOpen(true)}
-            className="inline-flex min-h-touch items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+            onClick={onOpenGrading}
+            className="inline-flex min-h-touch min-w-11 items-center justify-center rounded-control px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
             aria-label={`Hadith grade: ${gradeLabel}. Learn what this grade means.`}
           >
             <span
@@ -69,13 +68,17 @@ export function HadithItem({ hadith, selectedLanguage }: HadithItemProps) {
               <Info className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </span>
           </button>
-        ) : null}
+        ) : (
+          <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-[13px] font-medium text-text-secondary">
+            Grade: not provided by source
+          </span>
+        )}
       </div>
 
       {/* Narrator — distinct attribution line immediately above the translation;
           omitted with zero reserved space when empty (Requirement 5.5, 5.6) */}
       {narratorText ? (
-        <p className="type-caption font-medium text-text-secondary break-words">
+        <p className="type-quran-translation text-text-secondary break-words">
           {narratorText}
         </p>
       ) : null}
@@ -105,32 +108,16 @@ export function HadithItem({ hadith, selectedLanguage }: HadithItemProps) {
 
       {/* Reference_Line — secondary, ≥ 15% smaller than translation, ≥ 4.5:1 */}
       {referenceParts.length > 0 ? (
-        <p
-          className="type-caption text-text-tertiary break-words"
-          aria-label={`Source: ${referenceParts.join(', ')}`}
-        >
+        <p className="type-caption text-text-tertiary break-words">
+          <span className="sr-only">Source: </span>
           {referenceParts.join(' · ')}
         </p>
       ) : null}
 
 
-      {/* Grade indicator — exact status value, omitted when empty (Requirement 7.6, 7.7) */}
-      {hasStatus ? (
-        <button
-          type="button"
-          onClick={() => setGradingDialogOpen(true)}
-          className="type-eyebrow inline-flex min-h-touch items-center rounded-control text-text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
-          aria-label={`Hadith grade: ${hadith.status}. Learn what this grade means.`}
-        >
-          {hadith.status}
-        </button>
-      ) : null}
-
       {/* Action bar — favorite / copy-Arabic / copy-translation icon group */}
       <HadithActionBar hadith={hadith} selectedLanguage={selectedLanguage} />
 
-      {/* Grading dialog — reused unchanged (Requirement 7.8) */}
-      <HadithGradingDialog open={gradingDialogOpen} onOpenChange={setGradingDialogOpen} />
     </article>
   )
 }
